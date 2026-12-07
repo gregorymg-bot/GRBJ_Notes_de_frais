@@ -1,0 +1,2131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a72b44">
+<title>GRBJ · Notes de frais</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#232132;background:#f7f6fa;--accent:#a72b44;--line:#e4e0ea}
+*{box-sizing:border-box}body{margin:0}header{background:#241c31;color:white;padding:1.2rem max(1rem,calc((100% - 1060px)/2));display:flex;align-items:center;gap:1rem}
+#logo{width:3.5rem;height:3.5rem;object-fit:contain}header p,h1,h2,h3{margin:0}header p{color:#e4d7ed}h1{font-size:1.35rem}
+main,#paper{max-width:1060px;margin:auto;padding:1rem}nav,.actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}nav{margin-bottom:1rem}
+section,fieldset,.card{border:1px solid var(--line);border-radius:1rem;background:white;padding:1rem;margin:0 0 1rem;min-width:0}
+h2{font-size:1.3rem;margin-bottom:.6rem}h3{font-size:1rem}p{margin:.5rem 0 1rem}.hint{color:#625a6c;font-size:.9rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.wide{grid-column:1/-1}
+label{display:block;font-weight:600}input,select,textarea,button{font:inherit}input:not([type=checkbox]),select,textarea{width:100%;padding:.55rem;border:1px solid #bdb5c8;border-radius:.45rem;background:white;color:inherit}input[type=checkbox]{margin-right:.5rem}
+button,.button{border:1px solid #c8bdce;border-radius:.55rem;background:white;color:#352641;font-weight:700;padding:.55rem .85rem;cursor:pointer;min-height:44px;text-decoration:none}button.primary,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}button:disabled{opacity:.55}
+[hidden]{display:none!important}.summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.total{font-size:1.8rem;font-weight:800;color:var(--accent)}.file{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere;margin:.45rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:.45rem;border-bottom:1px solid var(--line);vertical-align:top}#paper{overflow-wrap:anywhere}#paper img{width:70px}#status{min-height:1.5em;color:var(--accent);font-weight:600}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:1rem}main{padding:.75rem}}
+#paper{max-width:none;background:#ecebf0}#paper .pdf-controls{margin-bottom:1rem}#paper .pdf-attachment{margin:1rem auto 0;padding:0;max-width:190mm;background:white}#paper .pdf-attachment figcaption{font-size:.875rem;margin-bottom:.5rem}#paper .pdf-attachment img{display:block;width:auto;max-width:100%;height:auto;margin:auto}#paper .pdf-warning{font-weight:600}
+#paper .pdf-mark-tools{margin:.5rem 0}#paper .pdf-mark-tools select{width:auto}#paper .pdf-attachment canvas{display:block;width:auto;max-width:100%;height:auto;margin:auto}#paper canvas[data-drawing]{touch-action:none;cursor:crosshair}
+#paper .controls-bar{position:sticky;top:0;z-index:2;background:#ecebf0;padding:.5rem 0}
+/* Feuilles imprimables : reprises des modèles GMG 2025 et « Note de frais – Bénévoles » */
+.sheet-wrap{overflow-x:auto;padding-bottom:.5rem}
+.sheet{background:white;color:#000;font-family:Arial,Helvetica,sans-serif;margin:0 auto 1rem;box-shadow:0 1px 6px #0002;line-height:1.25;border:0;border-radius:0}
+.sheet p{margin:0}.sheet table{font-size:inherit;border-collapse:collapse}.sheet td,.sheet th{border-bottom:0;padding:0;text-align:inherit}
+.waiver-doc{width:190mm;min-height:277mm;padding:8mm 6mm;font-size:8.5pt}
+.waiver-doc h1{color:#000080;font-size:12pt;font-weight:bold;text-align:center;margin:0 0 1.5mm}
+.waiver-doc .u{font-weight:bold;text-decoration:underline;font-size:10pt}.waiver-doc .u+*{margin-top:1.5mm}
+.waiver-doc .idt{width:100%;margin:1mm 0 3mm;table-layout:fixed}.waiver-doc .idt td{padding:.8mm 1mm;vertical-align:top}.waiver-doc .idt .k{font-weight:bold;white-space:nowrap}
+.waiver-doc .txt{margin:1.2mm 0}.waiver-doc .strong{font-weight:bold}
+.waiver-doc .rate{display:flex;justify-content:space-between;align-items:flex-end;font-style:italic;margin:1mm 0 2.5mm}.waiver-doc .rate b{font-style:normal;font-weight:normal;font-size:10pt;white-space:nowrap;margin-left:6mm}
+.w-table{width:100%;table-layout:fixed;font-size:7.5pt}.w-table th,.w-table td{border:1px solid #000!important;padding:1mm 1.2mm!important;vertical-align:middle!important}
+.w-table thead th{background:#e8e8e8;text-align:center;font-weight:bold}.w-table thead small{font-weight:normal;font-size:7.5pt}
+.w-table .c,.w-table .n{text-align:center}.w-table .r{text-align:right}.w-table .paid{font-style:italic;color:#1f3f8f}
+.w-table .ref{color:#555;font-size:6.5pt}.w-table .tot td{font-weight:bold}.w-table .grand td{font-weight:bold;font-size:8.5pt}
+.waiver-doc .sign{margin-top:5mm;font-size:10pt}.waiver-doc .sign-box{height:24mm;width:70mm;margin-top:2mm;border-bottom:1px dotted #999}
+.claim-doc{width:277mm;min-height:190mm;padding:6mm;font-size:8pt}
+.c-head{width:100%;table-layout:fixed;background:#ccc0d9}.c-head td{padding:1.4mm 2mm!important;vertical-align:middle!important}
+.c-head .ver{font-size:6pt;color:#333}.c-head .title{font-size:12pt;font-weight:bold;text-align:center}.c-head .club{font-size:14pt;font-weight:bold;text-align:center;font-family:"Arial Black",Arial,sans-serif}.c-head .addr{font-size:7.5pt;font-weight:bold;text-align:center}
+.c-head .logo{text-align:center}.c-head .logo img{width:auto!important;height:24mm;object-fit:contain}
+.c-head .k{font-weight:bold;font-size:9pt;white-space:nowrap}.c-head .v{background:white;border:1px solid #9b8fb0!important;font-size:9pt;font-weight:bold;color:#1f3f8f;min-height:6mm}
+.c-head .warn{color:#e00000;font-weight:bold}
+.c-table{width:100%;table-layout:fixed;margin-top:2mm}.c-table th,.c-table td{border:1px solid #000!important;padding:.6mm 1.2mm!important;height:4.6mm;vertical-align:middle!important}
+.c-table thead th{background:#ccc0d9;font-weight:bold;text-align:center;font-size:7.5pt}.c-table .r{text-align:right}.c-table .c{text-align:center}
+.c-table .ref{color:#555;font-size:6.5pt}.c-table .paid{font-style:italic}.c-table tfoot td{font-weight:bold;background:#ccc0d9}.c-table tfoot .w{background:white}
+.c-table .red{color:#e00000;text-align:center;background:white}
+.c-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;margin-top:3mm}
+.c-sign{border-collapse:collapse;width:120mm}.c-sign td{border:1px solid #000!important;padding:1.5mm!important;height:9mm;font-size:7.5pt}.c-sign td:first-child{width:42mm;text-align:center;font-weight:bold}
+.c-net{display:flex;align-items:center;gap:3mm;font-weight:bold;font-style:italic}.c-net output{background:#ccc0d9;border:1px solid #000;padding:2mm 4mm;font-style:normal;min-width:32mm;text-align:right}
+@page{size:A4 portrait;margin:8mm}
+@page claim{size:A4 landscape;margin:7mm}
+@media print{:root,body{background:white}header,main,#toast{display:none!important}#paper{display:block!important;padding:0;background:white}#paper button{display:none}
+  .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}
+  .w-table tr,.c-table tr{break-inside:avoid}.sign,.c-foot{break-inside:avoid}
+  #paper .pdf-controls{display:none!important}#paper .pdf-annex{break-before:page}#paper .pdf-attachment{break-inside:avoid;max-width:none}#paper .pdf-attachment+.pdf-attachment{break-before:page}#paper .pdf-attachment figcaption{max-height:24mm;overflow:hidden}#paper .pdf-attachment img,#paper .pdf-attachment canvas{max-height:240mm;object-fit:contain}}
+/* Ergonomie mobile */
+.savebar{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 14px #24193a1f}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}nav button{padding:.45rem .2rem;font-size:.85rem}.row-head h3{font-size:.88rem}}
+@media(max-width:600px){.savebar{padding:.55rem .7rem;gap:.35rem;border-radius:.8rem .8rem 0 0;margin:0 -.75rem}.savebar .total{font-size:1.35rem}.savebar #totalLabel{font-size:.8rem}.savebar .actions{width:100%;flex-wrap:nowrap;gap:.35rem}.savebar .actions button{flex:1;padding:.45rem .3rem;font-size:.85rem}.savebar .fiscal{font-size:.75rem}.savebar>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.6rem}}
+#toast{position:fixed;left:50%;bottom:6.5rem;transform:translateX(-50%);max-width:min(92vw,640px);background:#241c31;color:white;padding:.7rem 1rem;border-radius:.7rem;box-shadow:0 6px 20px #0004;z-index:20;font-weight:600}
+.autosave{font-size:.8rem;color:#625a6c}
+.draft{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:.7rem;padding:.4rem .5rem;margin:.4rem 0}
+.draft .open{flex:1;text-align:left;border:0;background:none;font-weight:600;padding:.4rem}.draft small{display:block;font-weight:400;color:#625a6c}
+.draft.current{border-color:var(--accent);background:#a72b440a}
+.chip{display:inline-block;border-radius:999px;padding:.05rem .55rem;font-size:.75rem;font-weight:700;background:#efe9f3;color:#4a3b5c;margin-left:.3rem}
+.ratehelp{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .2rem}.ratehelp button{min-height:36px;padding:.3rem .6rem;font-size:.85rem}
+#lines .card{padding:.55rem .8rem;margin-bottom:.5rem}.row-head{display:flex;gap:.5rem;align-items:center;cursor:pointer;list-style:none;min-height:40px}.row-head::-webkit-details-marker{display:none}.row-head::before{content:"▸";color:var(--accent);font-weight:800}details[open]>.row-head::before{content:"▾"}.row-head h3{font-size:.95rem;flex:1;font-weight:650}.row-files{font-size:.8rem;color:#625a6c;white-space:nowrap}.row-files.missing{color:#b3261e;font-weight:700}details[open]>.row-head{margin-bottom:.6rem}
+.fiscal{font-size:.9rem;color:#4a3b5c}
+#markDialog{width:min(100vw,980px);max-width:100vw;height:min(100dvh,100vh);max-height:100dvh;padding:0;border:0;border-radius:.8rem;display:none;flex-direction:column;overflow:hidden}
+#markDialog[open]{display:flex}#markDialog::backdrop{background:#120d1acc}
+.mark-head{padding:.6rem .8rem .2rem;border-bottom:1px solid var(--line)}.mark-head h2{font-size:1rem;margin:0 0 .4rem;overflow-wrap:anywhere}
+.mark-tools{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-bottom:.35rem}.mark-tools button{min-height:38px;padding:.3rem .6rem;font-size:.88rem}
+.mark-tools button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.sw{display:inline-block;width:.9rem;height:.9rem;margin-right:.35rem;vertical-align:-2px;border-radius:2px}.sw.circle{border:2px solid #d0021b;border-radius:2px}.sw.hl{background:#ffe600}.sw.mask{background:#000}
+#markStage{flex:1;overflow:auto;background:#3a3344;padding:.5rem;-webkit-overflow-scrolling:touch}
+#markCanvas{display:block;margin:0 auto;max-width:none;height:auto;background:white;user-select:none;-webkit-user-select:none}
+.mark-foot{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:flex-end;padding:.5rem .8rem;border-top:1px solid var(--line)}.mark-foot #markCount{margin-right:auto}
+@media(max-width:600px){#markDialog{border-radius:0}.mark-head{padding:.45rem .5rem 0}.mark-head h2{font-size:.9rem;margin-bottom:.3rem}.mark-head>.hint{display:none}.mark-tools{gap:.25rem;margin-bottom:.3rem}.mark-tools button{min-height:34px;padding:.2rem .45rem;font-size:.8rem}.mark-foot{flex-wrap:nowrap;gap:.3rem;padding:.4rem .5rem}.mark-foot button{flex:1;min-width:0;padding:.4rem .2rem;font-size:.82rem}.mark-foot #markCount{display:none}#markStage{padding:.25rem}}
+.tools-panel{border:1px solid var(--line);border-radius:.7rem;padding:.8rem;margin:.75rem 0}.tools-panel>summary{cursor:pointer;font-weight:750}.tools-panel[open]>summary{margin-bottom:.8rem}.route-buttons{margin:.75rem 0}.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.35rem;max-height:15rem;overflow:auto;padding:.45rem}.dates label{font-weight:500;min-height:32px}.route-actions{margin-top:.7rem}.route-results label{margin:.55rem 0}.subhead{margin:.8rem 0 .4rem}.compact{margin:.4rem 0}.card>summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header><img id="logo" alt="Logo GRBJ" hidden><div><h1>Notes de frais GRBJ</h1><p>Gymnastique Rythmique de Bourgoin-Jallieu</p></div></header>
+<main>
+<nav aria-label="Espaces"><button id="entryTab" aria-pressed="true">Mes notes</button><button id="waiverTab" aria-pressed="false">Abandon de frais</button><button id="officeTab" aria-pressed="false">Comptabilité</button></nav>
+<div id="status" role="status" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="entry">
+<section><div class="summary"><h2 id="entryHeading">Mes notes</h2><button type="button" id="newNote">Nouvelle note</button></div><div id="mine"></div></section>
+<form id="form">
+<section><h2>Déclaration</h2><div class="grid">
+<label class="wide" id="noteType">Type de note<select name="type"><option value="volunteer">Remboursement bénévole</option><option value="employee">Remboursement salarié</option><option value="waiver" hidden>Abandon de frais bénévole</option></select></label>
+<label>Nom et prénom<input name="person" required autocomplete="name"></label>
+<label><span id="noteYearTitle">Année</span><input name="year" type="number" min="2000" max="2100" required inputmode="numeric"></label>
+<label id="monthField">Mois (facultatif)<select name="month"><option value="">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label>
+<label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
+<datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"></datalist>
+<label class="wide">Adresse<textarea name="address" rows="2" autocomplete="street-address" placeholder="N° et rue, puis code postal et commune"></textarea></label>
+<label>Organisme<input name="org" required value="Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)"></label>
+<label>Fait à<input name="place" placeholder="Commune de signature"></label>
+<label>Le<input name="signDate" type="date"></label>
+</div><details class="tools-panel" id="profilesBox"><summary>Profils, domiciles et véhicules enregistrés</summary>
+<div class="grid"><label>Profil<select id="profileSelect"></select></label><div class="actions"><button type="button" id="useProfile">Utiliser pour cette note</button></div></div>
+<div class="grid"><label>Nom du déclarant<input id="profileName" autocomplete="off"></label><label>Adresse du domicile<input id="profileHome" autocomplete="off"></label></div>
+<h3 class="subhead">Véhicules du profil</h3><div id="profileVehicles"></div>
+<div class="grid"><label>Marque et modèle<input id="vehicleName"></label><label>Immatriculation<input id="vehiclePlate"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1"></label></div>
+<div class="actions route-actions"><button type="button" id="appendVehicle">Ajouter ce véhicule au profil</button></div>
+<h3 class="subhead">Lieux favoris du profil</h3><div id="profilePlaces"></div>
+<div class="grid"><label>Nom du lieu<input id="placeName"></label><label>Adresse du lieu<input id="placeAddress"></label></div>
+<div class="actions route-actions"><button type="button" id="appendPlace">Ajouter ce lieu au profil</button></div>
+<div class="actions route-actions"><button class="primary" type="button" id="saveProfile">Enregistrer le profil</button></div>
+<p class="hint compact">Les profils sont conservés dans le navigateur.</p>
+<h3 class="subhead">Lieux de l’association</h3>
+<p class="hint compact">Ces adresses sont proposées au départ et à l’arrivée, pour tous les déclarants.</p>
+<ul id="clubPlaceDirectory"></ul>
+</details><p id="employeeHint" class="hint" hidden>Frais professionnels au réel sur justificatifs. Pour une allocation forfaitaire, renseignez la base retenue par le club et soumettez-la à la comptabilité. <a href="https://www.urssaf.fr/accueil/employeur/beneficier-exonerations/frais-professionnels.html" target="_blank" rel="noopener">Règles Urssaf</a></p></section>
+<section><h2>Dépenses et déplacements</h2>
+<details class="tools-panel" id="agendaBox"><summary>Importer une compétition ou une réunion depuis un agenda</summary>
+<label>Export d’agenda Google (.ics ou .zip)<input id="agendaFile" type="file" accept=".ics,.zip,text/calendar,application/zip"></label>
+<p class="hint compact">Les événements de l’année de la note sont proposés. Seul l’événement choisi préremplit un trajet. <a href="https://support.google.com/calendar/answer/37111?hl=fr" target="_blank" rel="noopener">Exporter depuis Google Agenda</a></p>
+<p id="agendaStatus" class="hint compact" role="status"></p>
+<div id="agendaResults" hidden><label>Rechercher par titre ou lieu<input id="agendaSearch" type="search" placeholder="Compétition, réunion, gymnase…"></label><div id="agendaList" class="dates"></div></div>
+</details>
+<details class="tools-panel" id="tripBox"><summary>Ajouter un trajet ou une série de trajets</summary>
+<fieldset id="annualSeasons" hidden>
+<legend>Périodes des deux saisons du club</legend>
+<p class="hint compact">Préparez une série pour chaque saison dans la même déclaration annuelle. Ajustez les dates et choisissez le jour, le lieu et le véhicule propres à chaque série.</p>
+<div id="annualSeasonFields" class="grid"></div>
+</fieldset>
+<div class="grid">
+<label class="wide">Objet du déplacement<input id="tripPurpose" list="tripPurposes" placeholder="Entraînement, encadrement, réunion…"></label>
+<datalist id="tripPurposes"><option value="Entraînement"><option value="Encadrement"><option value="Aide à l’entraînement"><option value="Réunion"></datalist>
+<label>Lieu de départ enregistré<select id="tripFromPlace"></select></label>
+<label>Lieu d’arrivée enregistré<select id="tripToPlace"></select></label>
+<label>Adresse de départ<input id="tripFrom" autocomplete="off"></label>
+<label>Adresse d’arrivée<input id="tripTo" autocomplete="off"></label>
+<label>Type de trajet<select id="tripDirection"><option value="return">Aller-retour</option><option value="oneway">Aller simple</option></select></label>
+<label>Véhicule enregistré<select id="tripVehicle"></select></label>
+<label class="wide">Véhicule utilisé, immatriculation et puissance fiscale<input id="tripVehicleText"></label>
+</div>
+<div class="actions route-buttons"><button type="button" id="googleRoutes">Calculer avec Google Maps</button><a id="openGoogle" class="button" target="_blank" rel="noopener">Ouvrir Google Maps</a><a id="openGoogleReturn" class="button" target="_blank" rel="noopener">Voir le retour</a></div>
+<details class="tools-panel"><summary>Activer le calcul Google Maps</summary><label>Clé Google Maps Platform pour cette page<input id="googleKey" type="password" autocomplete="off" spellcheck="false"></label><p class="hint compact">Le calcul intégré utilise une clé autorisée pour le site. Les adresses de départ et d’arrivée sont envoyées à Google au lancement du calcul. Sans clé, choisissez le trajet dans Google Maps, puis reportez sa distance totale.</p></details>
+<div id="routeResults" class="route-results" hidden></div>
+<div class="grid">
+<label>Distance totale par déplacement (km)<input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"></label>
+<label>Taux retenu (€/km)<input id="tripRate" type="number" min=".0001" step=".0001" inputmode="decimal"></label>
+<label>Péage par déplacement (€)<input id="tripTolls" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label>Référence du barème<input id="tripBasis"></label>
+<div id="tripRateHelp" class="wide ratehelp"></div>
+<label>Répétition<select id="tripFrequency"><option value="0">Trajet unique</option><option value="7">Chaque semaine</option><option value="14">Toutes les deux semaines</option></select></label>
+<label><span id="tripStartTitle">Date du trajet</span><input id="tripStart" type="date"></label>
+<label id="tripEndLabel" hidden>Fin de la période<input id="tripEnd" type="date"></label>
+<label id="tripWeekdayLabel" hidden>Jour du trajet<select id="tripWeekday"><option value="">Même jour que le début de la période</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
+<label id="schoolBreakLabel" class="wide" hidden><input id="skipSchoolBreaks" type="checkbox" checked>Décocher les vacances et le pont de l’Ascension (académie de Grenoble, zone A)</label>
+</div>
+<div class="actions route-actions"><button type="button" id="previewTrips">Vérifier les dates</button></div>
+<div id="tripPreview" hidden><p id="tripCount" class="hint"></p><div id="tripDates" class="dates"></div><p id="tripYearCounts" class="hint"></p><div class="actions route-actions"><button class="primary" type="button" id="insertTrips">Ajouter les trajets cochés</button></div></div>
+<p id="tripStatus" class="hint compact" role="status"></p>
+</details>
+<div id="lines"></div><div class="actions"><button id="addLine" class="primary" type="button">+ Ajouter une dépense</button><button id="collapseLines" type="button">Replier les dépenses</button></div></section>
+<section id="waiverBox" hidden><h2>Renonciation au remboursement</h2><label><input type="checkbox" name="waiver">Je renonce expressément au remboursement des frais détaillés dans cette déclaration au profit de l’association indiquée.</label><p class="hint">Signez la déclaration exportée et transmettez-la avec ses justificatifs.</p></section>
+<section class="summary savebar"><div><div id="totalLabel">Total</div><output id="total" class="total"></output><div id="fiscalNote" class="fiscal" hidden></div><div id="autosave" class="autosave" aria-live="polite"></div></div><div class="actions"><button type="button" id="save">Enregistrer</button><button type="button" id="print">Aperçu PDF</button><button class="primary" type="button" id="export">Envoyer</button></div></section>
+</form>
+</div>
+<div id="office" hidden>
+<section><h2>Comptabilité</h2><p class="hint">Importez les dossiers transmis depuis les smartphones. Le registre est conservé dans ce navigateur.</p>
+<div class="actions"><button id="importButton">Importer un dossier</button><button id="csv">Exporter le registre CSV</button><button id="backup">Sauvegarder le registre et ses pièces</button></div>
+<input id="importFile" type="file" accept=".json,application/json" hidden>
+</section>
+<section><h2>Registre</h2><div class="grid"><label>Rechercher<input id="search" type="search" placeholder="Nom, organisme ou année"></label><label>État<select id="filter"><option value="">Tous les états</option><option>À contrôler</option><option>À corriger</option><option>Validée</option><option>Remboursée</option><option>Abandon enregistré</option></select></label></div><div id="register"></div></section>
+<section id="detail" hidden></section>
+<section><h2>Logo du club</h2><label>Charger le nouveau logo pour ce navigateur<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.ai"></label><p class="hint">Formats PNG, JPEG, WebP ou Illustrator avec aperçu PDF.</p></section>
+</div>
+</main>
+<article id="paper" hidden></article>
+<dialog id="markDialog" aria-labelledby="markTitle">
+<div class="mark-head">
+<h2 id="markTitle"></h2>
+<div class="mark-tools" role="toolbar" aria-label="Outils d’annotation">
+<button type="button" data-tool="circle"><span class="sw circle"></span>Encadrer</button>
+<button type="button" data-tool="highlight"><span class="sw hl"></span>Surligner</button>
+<button type="button" data-tool="mask"><span class="sw mask"></span>Masquer</button>
+<button type="button" data-tool="erase">Gomme</button>
+<button type="button" data-tool="">Déplacer</button>
+</div>
+<div class="mark-tools">
+<span class="hint compact">Zoom</span><button type="button" data-zoom="1">1×</button><button type="button" data-zoom="1.5">1,5×</button><button type="button" data-zoom="2.5">2,5×</button>
+<button type="button" id="markPrev" aria-label="Page précédente">‹</button><span id="markPage" class="hint compact"></span><button type="button" id="markNext" aria-label="Page suivante">›</button>
+</div>
+<p class="hint compact">Tracez un cadre au doigt ou à la souris autour de la dépense. Utilisez « Déplacer » et le zoom pour viser une ligne précise. La pièce d’origine n’est pas modifiée.</p>
+</div>
+<div id="markStage"><canvas id="markCanvas"></canvas></div>
+<div class="mark-foot"><span id="markCount" class="hint compact"></span><button type="button" id="markUndo">↶ Annuler</button><button type="button" id="markClear">Tout effacer</button><button type="button" id="markCancel">Fermer</button><button type="button" class="primary" id="markSave">Enregistrer</button></div>
+</dialog>
+<template id="rowTemplate"><article class="card">
+<details data-row-details open><summary class="row-head"><h3></h3><span class="row-files"></span></summary>
+<div class="grid">
+<label>Catégorie<select data-field="category"><option>Déplacement kilométrique</option><option>Péage</option><option>Parking</option><option>Hôtel</option><option>Repas</option><option>Train / Métro / Car</option><option>Divers sur justificatif</option><option value="Allocation forfaitaire">Allocation forfaitaire (salarié)</option></select></label>
+<label>Date<input data-field="date" type="date" required></label>
+<label class="wide">Objet<input data-field="purpose" required placeholder="Compétition, réunion, entraînement…"></label>
+<label data-mile class="wide">Trajet<input data-field="route" placeholder="Départ → arrivée → retour"></label>
+<label data-real>Lieu<input data-field="place" placeholder="Commune ou établissement"></label>
+<label data-real>Fournisseur<input data-field="vendor"></label>
+<label data-real>Montant TTC (€)<input data-field="amount" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label data-mile>Distance totale (km)<input data-field="km" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label data-mile>Péage (€)<input data-field="tolls" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label data-mile class="wide">Véhicule, immatriculation et puissance fiscale<input data-field="vehicle" placeholder="Citroën Berlingo · AB-123-CD · 6 CV"></label>
+<label data-mile>Taux retenu (€/km)<input data-field="rate" type="number" min="0" step=".0001" inputmode="decimal"></label>
+<label data-mile data-flat>Référence du barème ou du forfait<input data-field="basis"></label>
+<div data-mile class="wide ratehelp" data-ratehelp></div>
+<details class="wide tools-panel"><summary>Part déjà remboursée</summary><label>Montant déjà remboursé (€)<input data-field="paid" type="number" min="0" step=".01" inputmode="decimal"></label><p class="hint compact">Par exemple un remboursement du comité ou du club. Le solde seul est retenu.</p></details>
+</div>
+<p class="hint">Justificatifs de cette dépense</p><div data-files></div>
+<div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button></div>
+<input data-pick="photo" type="file" accept="image/*" capture="environment" hidden>
+<input data-pick="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
+<p data-message class="hint" role="status"></p><div data-review hidden></div>
+<div class="actions route-actions"><button data-action="remove" type="button">Supprimer cette dépense</button><button data-action="fold" type="button">Replier</button></div></details></article></template>
+<script type="module">
+// Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
+const DEFAULT_LOGO = "logo-grbj.webp";
+const cdn = "https://cdn.jsdelivr.net/npm/";
+let pdfEngine;
+async function pdfDocument(file) {
+  pdfEngine ??= import(cdn + "pdfjs-dist@4.10.38/build/pdf.min.mjs").then(pdf => {
+    pdf.GlobalWorkerOptions.workerSrc = cdn + "pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+    return pdf;
+  }).catch(error => { pdfEngine = null; throw error; });
+  return (await pdfEngine).getDocument({data: await file.arrayBuffer(), isEvalSupported: false}).promise;
+}
+
+async function renderPage(page, width) {
+  const scale = width / page.getViewport({scale: 1}).width;
+  const viewport = page.getViewport({scale});
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  await page.render({canvasContext: canvas.getContext("2d"), viewport}).promise;
+  return canvas;
+}
+
+let ocrLibrary;
+function loadOcr() {
+  ocrLibrary ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = cdn + "tesseract.js@5.1.1/dist/tesseract.min.js";
+    script.onload = () => resolve(window.Tesseract);
+    script.onerror = () => { script.remove(); reject(new Error("Moteur OCR indisponible")); };
+    document.head.append(script);
+  }).catch(error => { ocrLibrary = null; throw error; });
+  return ocrLibrary;
+}
+
+async function recognize(file, progress) {
+  let worker, pdf;
+  async function scan(image) {
+    if (!worker) {
+      const {createWorker} = await loadOcr();
+      worker = await createWorker("fra+eng", 1, {
+        workerPath: cdn + "tesseract.js@5.1.1/dist/worker.min.js",
+        corePath: cdn + "tesseract.js-core@5.1.1",
+        logger: info => {
+          if (info.status === "recognizing text") progress("Reconnaissance du texte · " + Math.round(100 * info.progress) + " %");
+        }
+      });
+    }
+    return (await worker.recognize(image)).data.text;
+  }
+  try {
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) return await scan(file);
+    pdf = await pdfDocument(file);
+    const pages = [];
+    for (let index = 1; index <= pdf.numPages; index++) {
+      progress("Lecture de la page " + index + " sur " + pdf.numPages);
+      const page = await pdf.getPage(index);
+      const {items} = await page.getTextContent();
+      let text = items.map(i => (i.str || "") + (i.hasEOL ? "\n" : " ")).join("");
+      if (text.trim().length < 20) text = await scan(await renderPage(page, 1700));
+      pages.push(text);
+      page.cleanup();
+    }
+    return pages.join("\n\n");
+  } finally {
+    if (worker) await worker.terminate();
+    if (pdf) await pdf.destroy();
+  }
+}
+
+function extract(raw) {
+  const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const matches = [...raw.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2}|\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b/g)];
+  const dates = [...new Set(matches.map(match => {
+    const [,d,m,y,year,month,day] = match;
+    const iso = [year || (y.length === 2 ? "20" + y : y), (month || m).padStart(2,"0"), (day || d).padStart(2,"0")].join("-");
+    const date = new Date(iso);
+    return Number.isNaN(+date) || date.toISOString().slice(0,10) !== iso ? "" : iso;
+  }).filter(Boolean))];
+  const totals = lines.filter(line => /\b(?:total\s+(?:t\.?t\.?c\.?|des frais(?: engagés)?)|net\s+[àa]\s+payer|montant\s+(?:t\.?t\.?c\.?|payé)|total)\b/i.test(line) && !/\b(?:TVA|HT|hors taxes|distance)\b/i.test(line));
+  const amounts = [...new Set(totals.flatMap(line => {
+    const values = line.match(/\d+(?:[ \u00a0\u202f]\d{3})*[,.]\d{2}(?!\d)/g) || [];
+    return values.slice(-1).map(value => value.replace(/\s/g,"").replace(",","."));
+  }))];
+  const vendor = lines.find(line => /\p{L}{3}/u.test(line) && !/^(?:facture|ticket|reçu|note de frais|déclaration|date|page)\b/i.test(line) && line.length <= 90) || "";
+  return {dates, amounts, vendor};
+}
+
+const dayMs = 86_400_000;
+
+function annualSeasons(year, saved) {
+  const y=String(year);
+  if (!/^\d{4}$/.test(y)) return [];
+  return [
+    {key:"spring", title:"Fin de saison "+(Number(y)-1)+"–"+y, start:y+"-01-01", end:y+"-07-31"},
+    {key:"autumn", title:"Début de saison "+y+"–"+(Number(y)+1), start:y+"-09-01", end:y+"-12-31"}
+  ].map(period=>({...period,...(saved?.year===y ? saved[period.key] : {})}));
+}
+
+function tripDates(start, end, frequency, year, weekday=null) {
+  const first = Date.parse(start + "T00:00:00Z");
+  const last = Date.parse((frequency ? end : start) + "T00:00:00Z");
+  if (!Number.isFinite(first) || !Number.isFinite(last) || first > last)
+    throw new Error("Indiquez une période avec une date de fin égale ou postérieure au premier trajet.");
+  if (![0,7,14].includes(frequency)) throw new Error("Fréquence de déplacement inconnue.");
+  const firstYear=Number(start.slice(0,4)), lastYear=frequency?Number(end.slice(0,4)):firstYear;
+  if (lastYear-firstYear>1 || Number(year)<firstYear || Number(year)>lastYear)
+    throw new Error("Choisissez une période couvrant l’année de la note et, si nécessaire, une année civile voisine.");
+  const dates = [];
+  const offset=frequency && weekday!==null ? (weekday-new Date(first).getUTCDay()+7)%7 : 0;
+  for (let date = first+offset*dayMs; date <= last; date += (frequency || 1) * dayMs)
+    dates.push(new Date(date).toISOString().slice(0,10));
+  return dates;
+}
+
+function sameTrip(a,b) {
+  const normalized = value => String(value ?? "").trim().replace(/\s+/g," ").toLocaleLowerCase("fr");
+  return a.category === b.category && ["date","purpose","route","vehicle"].every(k => normalized(a[k]) === normalized(b[k]));
+}
+
+function mapsDirections(origin, destination) {
+  const mapValue = location => typeof location === "string" ? location : location.lat + "," + location.lng;
+  const params = new URLSearchParams({api:"1", origin:mapValue(origin), destination:mapValue(destination), travelmode:"driving"});
+  return "https://www.google.com/maps/dir/?" + params;
+}
+
+let googleLoader;
+function loadGoogle(key) {
+  if (googleLoader) return googleLoader;
+  googleLoader = new Promise((resolve,reject) => {
+    const script = document.createElement("script");
+    const callback = "grbjGoogleMapsReady";
+    const fail = () => {
+      clearTimeout(timer);
+      script.remove();
+      delete window[callback];
+      reject(new Error("Le service Google Maps n’a pas pu être chargé."));
+    };
+    const timer = setTimeout(fail,15_000);
+    window[callback] = () => {
+      clearTimeout(timer);
+      delete window[callback];
+      resolve(window.google.maps);
+    };
+    script.src = "https://maps.googleapis.com/maps/api/js?" + new URLSearchParams({
+      key, v:"weekly", loading:"async", callback, language:"fr", region:"FR"
+    });
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch(error => { googleLoader = null; throw error; });
+  return googleLoader;
+}
+
+async function fetchGoogleRoutes(key, origin, destination) {
+  const maps = window.google?.maps?.importLibrary ? window.google.maps : await loadGoogle(key);
+  const {Route} = await maps.importLibrary("routes");
+  const response = await Route.computeRoutes({
+    origin, destination, travelMode:"DRIVING", region:"fr", language:"fr",
+    computeAlternativeRoutes:true, fields:["description","distanceMeters","durationMillis"]
+  });
+  const routes = (response.routes || []).filter(r=>Number.isFinite(r.distanceMeters) && r.distanceMeters > 0);
+  if (!routes.length) throw new Error("Aucun trajet routier trouvé. Vérifiez les adresses.");
+  return routes;
+}
+
+function roundTripKm(outbound, inbound=0) {
+  return (Math.round((outbound + inbound) / 10) / 100).toFixed(2);
+}
+
+// Zone A. Le jour de reprise est hors vacances. Le premier samedi est proposé décoché.
+const schoolBreaks = [
+  ["2021-12-18","2022-01-03","Noël"],
+  ["2022-02-12","2022-02-28","Hiver"],
+  ["2022-04-16","2022-05-02","Printemps"],
+  ["2022-05-27","2022-05-29","Pont de l’Ascension"],
+  ["2022-07-07","2022-09-01","Été"],
+  ["2022-10-22","2022-11-07","Toussaint"],
+  ["2022-12-17","2023-01-03","Noël"],
+  ["2023-02-04","2023-02-20","Hiver"],
+  ["2023-04-08","2023-04-24","Printemps"],
+  ["2023-05-19","2023-05-21","Pont de l’Ascension"],
+  ["2023-07-08","2023-09-04","Été"],
+  ["2023-10-21","2023-11-06","Toussaint"],
+  ["2023-12-23","2024-01-08","Noël"],
+  ["2024-02-17","2024-03-04","Hiver"],
+  ["2024-04-13","2024-04-29","Printemps"],
+  ["2024-05-10","2024-05-12","Pont de l’Ascension"],
+  ["2024-07-06","2024-09-02","Été"],
+  ["2024-10-19","2024-11-04","Toussaint"],
+  ["2024-12-21","2025-01-06","Noël"],
+  ["2025-02-22","2025-03-10","Hiver"],
+  ["2025-04-19","2025-05-05","Printemps"],
+  ["2025-05-30","2025-06-01","Pont de l’Ascension"],
+  ["2025-07-05","2025-09-01","Été"],
+  ["2025-10-18","2025-11-03","Toussaint"],
+  ["2025-12-20","2026-01-05","Noël"],
+  ["2026-02-07","2026-02-23","Hiver"],
+  ["2026-04-04","2026-04-20","Printemps"],
+  ["2026-05-15","2026-05-17","Pont de l’Ascension"],
+  ["2026-07-04","2026-09-01","Été"],
+  ["2026-10-17","2026-11-02","Toussaint"],
+  ["2026-12-19","2027-01-04","Noël"],
+  ["2027-02-13","2027-03-01","Hiver"],
+  ["2027-04-10","2027-04-26","Printemps"],
+  ["2027-05-07","2027-05-08","Pont de l’Ascension"],
+  ["2027-07-03","2027-09-02","Été"]
+];
+
+function schoolDay(date) {
+  const period=schoolBreaks.find(([start,end])=>date>=start && date<end);
+  return {label:period?.[2]||"", known:date>="2022-01-01" && date<="2027-09-02"};
+}
+
+const agendaCdn="https://cdn.jsdelivr.net/npm/";
+const maxCalendarBytes=25*1024*1024;
+const parisDate=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Paris",year:"numeric",month:"2-digit",day:"2-digit"});
+
+function agendaDate(time) {
+  if (!time) return "";
+  if (time.isDate || time.zone?.tzid==="floating")
+    return [time.year,time.month,time.day].map((part,i)=>String(part).padStart(i?2:4,"0")).join("-");
+  return parisDate.format(time.toJSDate());
+}
+
+async function agendaTexts(file) {
+  if (file.size>maxCalendarBytes) throw new Error("Choisissez un export d’agenda de 25 Mo maximum.");
+  if (!/\.zip$/i.test(file.name)) return [await file.text()];
+  const {unzipSync}=await import(agendaCdn+"fflate@0.8.2/esm/browser.js");
+  let total=0;
+  const files=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter(entry){
+    if (!/\.ics$/i.test(entry.name)) return false;
+    total+=entry.originalSize;
+    if (total>maxCalendarBytes) throw new Error("Les fichiers d’agenda décompressés dépassent 25 Mo.");
+    return true;
+  }});
+  const decoder=new TextDecoder();
+  return Object.values(files).map(bytes=>decoder.decode(bytes));
+}
+
+function parseAgenda(ICAL,texts,year) {
+  const events=new Map();
+  let remainingOccurrences=100_000;
+  const first=year+"-01-01";
+  const last=year+"-12-31";
+  for (const text of texts) {
+    const calendar=new ICAL.Component(ICAL.parse(text));
+    if (calendar.name!=="vcalendar") throw new Error("Le fichier ne contient pas un agenda iCalendar.");
+    const components=calendar.getAllSubcomponents("vevent");
+    for (const zone of calendar.getAllSubcomponents("vtimezone")) {
+      const timezone=new ICAL.Timezone({component:zone});
+      if (timezone.tzid) ICAL.TimezoneService.register(timezone);
+    }
+    const overrides=new Map();
+    const add=(event,time,sourceTime=time)=>{
+      if (event.component.getFirstPropertyValue("status")==="CANCELLED" || !time) return;
+      const date=agendaDate(time);
+      if (date<first || date>last) return;
+      const title=event.summary?.trim()||"Événement sans titre";
+      const location=event.location?.trim()||"";
+      const key=event.uid ? event.uid+"|"+sourceTime.toString() : [date,title,location].join("|");
+      events.set(key,{date,title,location});
+    };
+    for (const component of components) {
+      const event=new ICAL.Event(component);
+      if (!event.recurrenceId) continue;
+      overrides.set(event.uid+"|"+event.recurrenceId.toString(),event);
+      add(event,event.startDate,event.recurrenceId);
+    }
+    for (const component of components) {
+      const event=new ICAL.Event(component);
+      if (event.recurrenceId || !event.startDate || event.component.getFirstPropertyValue("status")==="CANCELLED") continue;
+      if (!event.isRecurring()) { add(event,event.startDate); continue; }
+      const iterator=event.iterator();
+      for (let occurrence=iterator.next(); occurrence && agendaDate(occurrence)<=last; occurrence=iterator.next()) {
+        if (--remainingOccurrences<0) throw new Error("L’export contient trop d’occurrences. Exportez un agenda plus ciblé.");
+        if (!overrides.has(event.uid+"|"+occurrence.toString())) add(event,occurrence);
+      }
+    }
+  }
+  return [...events.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"fr"));
+}
+
+async function readAgenda(file,year) {
+  const [calendar,texts]=await Promise.all([import(agendaCdn+"ical.js@2.2.1/+esm"),agendaTexts(file)]);
+  if (!texts.length) throw new Error("Cette archive ne contient aucun fichier .ics.");
+  return parseAgenda(calendar.default,texts,year);
+}
+
+
+const $ = id => document.getElementById(id);
+const form = $("form");
+const rows = $("lines");
+const categories = {volunteer:"Remboursement bénévole", employee:"Remboursement salarié", waiver:"Abandon de frais bénévole"};
+const mileage = "Déplacement kilométrique";
+const fixed = "Allocation forfaitaire";
+const euro = new Intl.NumberFormat("fr-FR", {style:"currency",currency:"EUR"});
+const id = () => crypto.randomUUID();
+const today = () => new Date().toLocaleDateString("sv-SE", {timeZone:"Europe/Paris"});
+const cents = n => Math.round((Number(n || 0) + Number.EPSILON) * 100);
+const gross = l => l.category === mileage ? cents(Number(l.km) * Number(l.rate)) + cents(l.tolls) : cents(l.amount);
+const net = l => Math.max(0, gross(l) - cents(l.paid));
+const lineSum = note => note.lines.reduce((a,l) => a + net(l), 0);
+const sum = note => lineSum(note) + (note.type==="waiver" ? fiscalPart(note).cents : 0);
+const money = n => euro.format(n / 100);
+let toastTimer;
+const status = s => {
+  const toast=$("toast");
+  clearTimeout(toastTimer);
+  toast.textContent=s||"";
+  toast.hidden=!s;
+  if (s) toastTimer=setTimeout(()=>{ toast.hidden=true; },s.length>90?9000:5000);
+};
+const legacyCategories = {"Dépense sur justificatif":"Divers sur justificatif","Hébergement":"Hôtel","Transport":"Train / Métro / Car"};
+// Colonnes du modèle « Note de frais – Bénévoles » (version 09/09/2023)
+const columns = [["toll","Péage"],["parking","Parking"],["hotel","Hotel"],["meal","Repas"],["train","Train/Métro"],["misc","Divers"]];
+const columnOf = {"Péage":"toll","Parking":"parking","Hôtel":"hotel","Repas":"meal","Train / Métro / Car":"train","Divers sur justificatif":"misc","Allocation forfaitaire":"misc"};
+function normalizeLine(line) {
+  line.files?.forEach(file=>{ file.id||=crypto.randomUUID(); });
+  if (legacyCategories[line.category]) {
+    line.category=legacyCategories[line.category];
+    if (line.route && !line.place) { line.place=line.route; delete line.route; }
+  }
+  return line;
+}
+// Barème kilométrique fiscal des voitures thermiques et hybrides : publié en 2024, reconduit à l’identique
+// pour les revenus 2024 et 2025. [jusqu’à 5 000 km, (d × a) + b de 5 001 à 20 000 km, au-delà de 20 000 km]
+const fiscalScale = {3:[0.529,0.316,1065,0.370],4:[0.606,0.340,1330,0.407],5:[0.636,0.357,1395,0.427],6:[0.665,0.374,1457,0.447],7:[0.697,0.394,1515,0.470]};
+const fiscalScaleYears = [2023,2024,2025];
+const vehiclePower = text => { const match=String(text||"").match(/(\d{1,2})\s*CV/i); return match ? Math.min(7,Math.max(3,Number(match[1]))) : null; };
+const frNumber = (n,digits=3) => Number(n).toLocaleString("fr-FR",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+function fiscalBasis(power,year) {
+  return "Barème kilométrique fiscal "+year+" · "+(power===7?"7 CV et plus":power===3?"3 CV et moins":power+" CV")+" · jusqu’à 5 000 km";
+}
+// Part forfaitaire du barème fiscal au-delà de 5 000 km, pour une déclaration d’abandon tenue au barème fiscal.
+function fiscalPart(note) {
+  const trips=note.lines.filter(l=>l.category===mileage && net(l)>0 && Number(l.km)>0);
+  const km=trips.reduce((a,l)=>a+Number(l.km),0);
+  const result={km,cents:0,applies:false,detail:""};
+  if (note.type!=="waiver" || km<=5000 || !trips.length) return result;
+  const powers=new Set(trips.map(l=>vehiclePower(l.vehicle)));
+  const power=[...powers][0];
+  if (powers.size!==1 || !power) { result.detail="Distance supérieure à 5 000 km : vérifiez le barème, les véhicules ont des puissances différentes ou non renseignées."; return result; }
+  const [first,a,b,beyond]=fiscalScale[power];
+  if (!trips.every(l=>Number(l.rate)===first)) { result.detail="Distance supérieure à 5 000 km : le taux saisi n’est pas celui du barème fiscal, aucune part forfaitaire n’est calculée."; return result; }
+  const charged=trips.reduce((s,l)=>s+cents(Number(l.km)*Number(l.rate)),0);
+  const scale=km<=20000 ? cents(km*a+b) : cents(km*beyond);
+  result.cents=scale-charged;
+  result.applies=true;
+  result.detail=(km<=20000?"Barème "+power+" CV de 5 001 à 20 000 km : (d × "+frNumber(a)+") + "+b.toLocaleString("fr-FR")+" €":"Barème "+power+" CV au-delà de 20 000 km : d × "+frNumber(beyond))+" pour "+km.toLocaleString("fr-FR")+" km.";
+  return result;
+}
+const org = "Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)";
+let drafts = [], register = [], working, selected, running = 0;
+let entryMode = "reimburse";
+const parkedNotes = new Map();
+const db = new Promise((resolve,reject) => {
+  const request = indexedDB.open("grbj-frais",1);
+  request.onupgradeneeded = () => {
+    for (const name of ["drafts","register","config"]) request.result.createObjectStore(name,{keyPath:"id"});
+  };
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(request.error);
+});
+async function transaction(store, mode, action) {
+  const tx = (await db).transaction(store,mode);
+  const result = action(tx.objectStore(store));
+  return new Promise((resolve,reject) => {
+    tx.oncomplete = () => resolve(result?.result);
+    tx.onabort = tx.onerror = () => reject(tx.error);
+  });
+}
+const all = store => transaction(store,"readonly",s => s.getAll());
+const put = (store,values) => transaction(store,"readwrite",s => values.forEach(v=>s.put(v)));
+const cleanLine = () => ({date:today(), category:"Divers sur justificatif", files:[]});
+let lastProfileId = "";
+function fresh(type="volunteer") {
+  const note={id:id(), type, person:"", address:"", place:"", org, year:today().slice(0,4), month:"", imputation:"", signDate:"", waiver:false, lines:[cleanLine()]};
+  const profile=profiles.find(p=>p.id===lastProfileId);
+  if (profile) {
+    const previous=drafts.filter(d=>d.profileId===profile.id && d.place).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0];
+    Object.assign(note,{profileId:profile.id,person:profile.name,address:profile.home,place:previous?.place||""});
+  }
+  return note;
+}
+
+function node(tag,text,parent) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (parent) parent.append(element);
+  return element;
+}
+function button(text,parent,fn) {
+  const b = node("button",text,parent);
+  b.type = "button";
+  b.onclick = async () => {
+    try { await fn(); } catch(error) { status(error.message || "Une erreur est survenue."); }
+  };
+  return b;
+}
+function fileLink(file,parent) {
+  const link = node("a",file.name,parent);
+  link.href = URL.createObjectURL(file.blob);
+  link.download = file.name;
+  link.dataset.objectUrl = "";
+  return link;
+}
+function clear(parent) {
+  parent.querySelectorAll("[data-object-url]").forEach(element => URL.revokeObjectURL(element.dataset.objectUrl || element.href || element.src));
+  parent.replaceChildren();
+}
+function freeze(active) {
+  running += active ? 1 : -1;
+  for (const name of ["newNote","export","print","save","entryTab","waiverTab"]) $(name).disabled = running > 0;
+  $("mine").querySelectorAll("button").forEach(b=>b.disabled=running>0);
+}
+function update() {
+  $("waiverBox").hidden = working.type !== "waiver";
+  $("noteType").hidden = working.type === "waiver";
+  $("noteYearTitle").textContent = working.type === "waiver" ? "Année civile de la déclaration" : "Année";
+  $("employeeHint").hidden = working.type !== "employee";
+  $("monthField").hidden = $("imputationField").hidden = working.type === "waiver";
+  $("totalLabel").textContent = working.type === "waiver" ? "Total abandonné" : "Total à rembourser";
+  $("total").value = money(sum(working));
+  const part = fiscalPart(working);
+  $("fiscalNote").hidden = !part.detail;
+  $("fiscalNote").textContent = part.detail + (part.applies ? " Part forfaitaire : "+money(part.cents)+"." : "");
+  scheduleAutosave();
+}
+let autosaveTimer;
+function scheduleAutosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(autosave, 1500);
+}
+const worthSaving = note => !!(note.person?.trim() || note.lines.some(l => l.purpose || l.amount || l.km || l.files?.length));
+async function autosave() {
+  if (!working || running || !isDirty() || !worthSaving(working)) return;
+  try {
+    await save();
+    $("autosave").textContent = "Enregistré automatiquement à " + new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  } catch { $("autosave").textContent = "Enregistrement automatique impossible dans ce navigateur."; }
+}
+function renderNote(note) {
+  working = structuredClone(note);
+  working.lines.forEach(normalizeLine);
+  $("autosave").textContent = working.updated ? "Dernier enregistrement : " + new Date(working.updated).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"}) : "";
+  for (const input of form.querySelectorAll("[name]")) {
+    if (input.type === "checkbox") input.checked = !!working[input.name];
+    else input.value = working[input.name] ?? "";
+  }
+  clear(rows);
+  working.lines.forEach(addRow);
+  update();
+}
+form.oninput = event => {
+  const {name, type, value, checked} = event.target;
+  if (!name) return;
+  working[name] = type === "checkbox" ? checked : value;
+  if (name === "type") [...rows.children].forEach(row => row.refresh());
+  update();
+};
+form.onsubmit = event => event.preventDefault();
+
+function addRow(line) {
+  const row = $("rowTemplate").content.firstElementChild.cloneNode(true);
+  const fields = Object.fromEntries([...row.querySelectorAll("[data-field]")].map(f=>[f.dataset.field,f]));
+  const files = row.querySelector("[data-files]");
+  const message = row.querySelector("[data-message]");
+  const review = row.querySelector("[data-review]");
+  const remove = row.querySelector('[data-action="remove"]');
+  const details = row.querySelector("[data-row-details]");
+  details.open = !line.bulkTrip && !line.purpose;
+  const rateHelp = row.querySelector("[data-ratehelp]");
+  for (const [key,field] of Object.entries(fields)) {
+    field.value = line[key] ?? (key === "category" ? cleanLine().category : "");
+    field.oninput = () => {
+      line[key] = field.value;
+      if (["route","category","km"].includes(key)) line.distanceSource="";
+      if (key === "category" && line.category === mileage && !line.vehicle) fillLineVehicle();
+      row.refresh(); update();
+    };
+  }
+  function fillLineVehicle() {
+    const vehicle=profiles.find(p=>p.id===working.profileId)?.vehicles?.[0];
+    if (!vehicle) return;
+    line.vehicle=fields.vehicle.value=vehicleLabel(vehicle);
+  }
+  row.refresh = () => {
+    const isMileage = line.category === mileage;
+    const isFixed = line.category === fixed;
+    for (const label of row.querySelectorAll("[data-real],[data-mile],[data-flat]")) {
+      label.hidden = label.hasAttribute("data-real") ? isMileage : !isMileage && !(isFixed && label.hasAttribute("data-flat"));
+      label.querySelectorAll("input,select").forEach(input => input.disabled = label.hidden);
+    }
+    fields.category.querySelector('option[value="Allocation forfaitaire"]').disabled = working.type !== "employee";
+    fields.amount.required = !isMileage;
+    fields.km.required = fields.rate.required = fields.vehicle.required = isMileage;
+    fields.basis.required = isMileage || isFixed;
+    showRateHelp(rateHelp, line.vehicle, working.year, (rate, basis) => {
+      line.rate=fields.rate.value=rate; line.basis=fields.basis.value=basis; row.refresh(); update();
+    });
+    const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
+    row.querySelector("h3").textContent = [date, line.purpose || line.category, money(net(line))].join(" · ");
+    const needsFile = !isMileage && !isFixed;
+    const badge = row.querySelector(".row-files");
+    badge.textContent = line.files.length ? "📎 "+line.files.length : needsFile ? "justificatif manquant" : "";
+    badge.className = "row-files"+(needsFile && !line.files.length ? " missing" : "");
+  };
+  function showFiles() {
+    clear(files);
+    for (const file of line.files) {
+      const wrapper = node("div","",files);
+      wrapper.className = "file";
+      fileLink(file,wrapper);
+      const count=markCount(file);
+      button(count?"Annotations ("+count+")":"Encadrer / masquer",wrapper,async()=>{
+        if (await editMarks(file,(line.purpose||line.category)+" · "+file.name)) { showFiles(); update(); status(markCount(file)?"Annotations enregistrées. Elles figureront sur le PDF.":"Annotations retirées."); }
+      });
+      button("Lire les données",wrapper,()=>read(file));
+      button("Retirer la pièce",wrapper,()=>{ line.files.splice(line.files.indexOf(file),1); clear(review); review.hidden=true; showFiles(); update(); });
+    }
+    row.refresh();
+  }
+  row.showFiles=showFiles;
+  async function read(file) {
+    if (row.dataset.busy) return;
+    row.dataset.busy = "1";
+    freeze(true);
+    remove.disabled=true;
+    review.hidden=true;
+    try {
+      message.textContent = "Préparation de la lecture…";
+      const raw = await recognize(new File([file.blob],file.name,{type:file.blob.type}), value=>message.textContent=value);
+      const result = extract(raw);
+      clear(review);
+      node("h3","Vérifier la lecture",review);
+      for (const [key,label,values] of [["date","Date",result.dates],["amount","Montant TTC",result.amounts],["vendor","Fournisseur",[result.vendor].filter(Boolean)]]) {
+        for (const value of values.slice(0,12)) {
+          if (key==="amount" && line.category===mileage) continue;
+          button(label+" · "+value,review,()=>{ line[key]=fields[key].value=value; row.refresh(); update(); });
+        }
+      }
+      const details=node("details","",review);
+      node("summary","Texte lu",details);
+      const area=node("textarea","",details);
+      area.value=raw; area.readOnly=true; area.rows=8; area.setAttribute("aria-label","Texte reconnu");
+      review.hidden=false;
+      message.textContent=raw.trim() ? "Sélectionnez les valeurs à reprendre et vérifiez-les sur le justificatif." : "Aucun texte lisible. Vous pouvez saisir les champs manuellement.";
+    } catch {
+      message.textContent="Lecture indisponible pour ce fichier. La pièce reste jointe. Réessayez ou saisissez les données.";
+    } finally { delete row.dataset.busy; remove.disabled=false; freeze(false); }
+  }
+  for (const kind of ["photo","file"]) {
+    const input=row.querySelector('[data-pick="'+kind+'"]');
+    row.querySelector('[data-action="'+kind+'"]').onclick=()=>input.click();
+    input.onchange=()=>{
+      if (row.dataset.busy) { input.value=""; return; }
+      const added=[...input.files].filter(f=>f.size<=20*1024*1024 && (f.type.startsWith("image/") || f.type==="application/pdf" || /\.pdf$/i.test(f.name))).map(f=>({id:id(),name:f.name,blob:f,marks:{}}));
+      const missing=input.files.length-added.length;
+      input.value="";
+      line.files.push(...added);
+      showFiles();
+      update();
+      message.textContent=missing ? "Certaines pièces ont été ignorées. Utilisez une image ou un PDF de 20 Mo maximum." : "";
+      if (added.length===1 && !missing) void read(added[0]);
+    };
+  }
+  row.querySelector('[data-action="fold"]').onclick=()=>{ details.open=false; row.scrollIntoView({block:"nearest"}); };
+  remove.onclick=()=>{
+    if ((line.purpose || line.files.length) && !confirm("Supprimer cette dépense"+(line.files.length?" et ses justificatifs":"")+" ?")) return;
+    working.lines.splice(working.lines.indexOf(line),1);
+    clear(row); row.remove();
+    [...rows.children].forEach(r=>r.refresh());
+    update();
+  };
+  rows.append(row); row.refresh(); showFiles();
+}
+$("addLine").onclick=()=>{
+  const previous=working.lines.at(-1);
+  const line=cleanLine();
+  if (previous?.date) line.date=previous.date;
+  working.lines.push(line);
+  addRow(line);
+  const row=rows.lastElementChild;
+  row.querySelector("[data-row-details]").open=true;
+  row.scrollIntoView({behavior:"smooth",block:"start"});
+  row.querySelector('[data-field="category"]').focus({preventScroll:true});
+  update();
+};
+$("collapseLines").onclick=()=>rows.querySelectorAll("[data-row-details]").forEach(d=>d.open=false);
+function showRateHelp(container, vehicle, year, apply) {
+  clear(container);
+  const power=vehiclePower(vehicle);
+  if (!power) { node("span","Indiquez la puissance fiscale du véhicule, par exemple « 6 CV », pour proposer le barème fiscal.",container).className="hint"; return; }
+  const y=Number(year), rate=fiscalScale[power][0];
+  button("Barème fiscal "+(power===7?"7 CV et +":power+" CV")+" : "+frNumber(rate)+" €/km",container,()=>apply(String(rate),fiscalBasis(power,y)));
+  if (!fiscalScaleYears.includes(y)) node("span","Barème intégré : revenus "+fiscalScaleYears.join(", ")+". Vérifiez celui de "+y+".",container).className="hint";
+}
+
+function validate() {
+  for (const field of form.querySelectorAll("[name],#lines [data-field]")) {
+    if (field.checkValidity()) continue;
+    const details=field.closest("[data-row-details]");
+    if (details) details.open=true;
+    field.reportValidity();
+    return false;
+  }
+  if (!working.lines.length || sum(working)<=0) { status("Ajoutez au moins une dépense avec un solde positif."); return false; }
+  const misplaced=working.lines.find(l=>l.date.slice(0,4)!==String(working.year) || (working.type!=="waiver" && working.month && l.date.slice(5,7)!==working.month));
+  if (misplaced) {
+    status("La dépense du "+misplaced.date.split("-").reverse().join("/")+" est hors de la période de la note. Corrigez sa date ou la période.");
+    openRow(working.lines.indexOf(misplaced));
+    return false;
+  }
+  const checks=[
+    [l=>cents(l.paid)>gross(l),"La part déjà remboursée dépasse le montant de cette dépense."],
+    [l=>working.type!=="employee" && l.category===fixed,"L’allocation forfaitaire est réservée aux notes de salarié. Changez la catégorie."],
+    [l=>l.category!==mileage && l.category!==fixed && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."]
+  ];
+  for (const [test,message] of checks) {
+    const index=working.lines.findIndex(test);
+    if (index<0) continue;
+    status(message);
+    openRow(index);
+    return false;
+  }
+  if (working.type==="waiver" && !working.waiver) {
+    status("Cochez la renonciation au remboursement.");
+    $("waiverBox").scrollIntoView({behavior:"smooth",block:"center"});
+    return false;
+  }
+  return true;
+}
+function openRow(index) {
+  const row=rows.children[index];
+  if (!row) return;
+  row.querySelector("[data-row-details]").open=true;
+  row.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function showDrafts() {
+  const parent=$("mine"); clear(parent);
+  const matching=drafts.filter(note=>(note.type==="waiver")===(entryMode==="waiver"));
+  if (!matching.length) node("p",entryMode==="waiver"?"Aucune déclaration enregistrée. Remplissez la déclaration ci-dessous : elle s’enregistre automatiquement.":"Aucune note enregistrée. Remplissez la note ci-dessous : elle s’enregistre automatiquement.",parent).className="hint";
+  matching.sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")));
+  for (const note of matching) {
+    const row=node("div","",parent);
+    row.className="draft"+(note.id===working?.id?" current":"");
+    const open=button("",row,async()=>{
+      if (running || note.id===working.id) return;
+      if (isDirty() && worthSaving(working)) await save();
+      renderNote(note);
+      $("form").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    open.className="open";
+    const period=note.type==="waiver"?"Année "+note.year:(note.month?monthName(note.month)+" ":"")+note.year;
+    open.append((note.person||"Sans nom")+" · "+period);
+    if (note.exported) node("span","transmise",open).className="chip";
+    node("small",money(sum(note))+" · "+note.lines.length+" ligne(s)"+(note.updated?" · modifiée le "+new Date(note.updated).toLocaleDateString("fr-FR"):""),open);
+    open.disabled=running>0;
+    const remove=button("Supprimer",row,async()=>{
+      if (!confirm("Supprimer définitivement ce brouillon du téléphone ? Les dossiers déjà transmis à la comptabilité ne sont pas concernés.")) return;
+      await transaction("drafts","readwrite",s=>s.delete(note.id));
+      drafts=await all("drafts");
+      if (note.id===working.id) renderNote(fresh(entryMode==="waiver"?"waiver":"volunteer"));
+      showDrafts();
+      status("Brouillon supprimé.");
+    });
+    remove.setAttribute("aria-label","Supprimer le brouillon "+(note.person||"")+" "+period);
+    remove.disabled=running>0;
+  }
+}
+const monthName = m => new Date(2000,Number(m)-1,1).toLocaleDateString("fr-FR",{month:"long"}).replace(/^./,c=>c.toUpperCase());
+let baseline="";
+function fingerprint(note) {
+  return JSON.stringify(note, (_key,value)=>value instanceof Blob ? [value.name,value.size,value.type] : value);
+}
+function isDirty(){ return working && fingerprint(working)!==baseline; }
+const loadNote=renderNote;
+renderNote=function(note){ loadNote(note); resetTripForm(); baseline=fingerprint(working); showDrafts(); };
+async function save() {
+  const note=structuredClone(working);
+  note.updated=new Date().toISOString();
+  await put("drafts",[note]);
+  baseline=fingerprint(note);
+  working.updated=note.updated;
+  drafts=await all("drafts");
+  showDrafts();
+}
+$("save").onclick=async()=>{ try { await save(); status("Brouillon enregistré."); } catch { status("Impossible d’enregistrer le brouillon dans ce navigateur."); } };
+$("newNote").onclick=async()=>{
+  try { if (isDirty() && worthSaving(working)) await save(); }
+  catch { if (!confirm("Le brouillon en cours n’a pas pu être enregistré. Le quitter quand même ?")) return; }
+  renderNote(fresh(entryMode==="waiver"?"waiver":"volunteer"));
+  status(entryMode==="waiver"?"Nouvelle déclaration prête.":"Nouvelle note prête.");
+};
+
+function download(blob,name) {
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url; link.download=name; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30_000);
+}
+function dataUrl(blob) {
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+async function pack(notes,kind) {
+  const clean=[];
+  for (const note of notes) {
+    const lines=[];
+    for (const line of note.lines) {
+      const files=[];
+      for (const file of line.files) files.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),data:await dataUrl(file.blob)});
+      lines.push({...line,files});
+    }
+    clean.push({...note,lines});
+  }
+  const blob=new Blob([JSON.stringify({format:"grbj-frais-v1",kind,notes:clean})],{type:"application/json"});
+  return {blob,name:kind==="register" ? "GRBJ-registre-"+today()+".json" : fileStem(notes[0])+".json"};
+}
+function fileStem(note) {
+  const who=String(note.person||"").normalize("NFD").replace(/\p{M}/gu,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+  const kind=note.type==="waiver"?"abandon":note.type==="employee"?"salarie":"note";
+  return ["GRBJ",kind,note.year+(note.type!=="waiver" && note.month?"-"+note.month:""),who,note.id.slice(0,6)].filter(Boolean).join("-");
+}
+async function deliver({blob,name},title) {
+  const file=new File([blob],name,{type:blob.type});
+  if (navigator.canShare?.({files:[file]}) && matchMedia("(pointer:coarse)").matches) {
+    try { await navigator.share({files:[file],title}); return "shared"; }
+    catch(error) { if (error.name==="AbortError") return "cancelled"; }
+  }
+  download(blob,name);
+  return "downloaded";
+}
+$("export").onclick=async()=>{
+  if (!validate()) return;
+  freeze(true);
+  try {
+    working.exported=new Date().toISOString();
+    await save();
+    const result=await deliver(await pack([working],"note"),"Dossier "+categories[working.type]+" "+working.year);
+    status(result==="cancelled" ? "Envoi annulé. Le dossier reste enregistré sur ce téléphone."
+      : result==="shared" ? "Dossier partagé. La comptabilité l’importe dans l’espace Comptabilité."
+      : "Dossier téléchargé ("+fileStem(working)+".json). Envoyez ce fichier à la comptabilité.");
+  }
+  catch { status("Échec de l’export du dossier."); }
+  finally { freeze(false); }
+};
+
+let preparingPaper=false;
+// Annotations des justificatifs : coordonnées relatives (0 à 1) par page, conservées avec la pièce.
+const markModes = {circle:"Encadrer", highlight:"Surligner", mask:"Masquer en noir"};
+function drawAttachmentMark(context,mark,width=context.canvas.width,height=context.canvas.height) {
+  const x=mark.x*width, y=mark.y*height, w=mark.w*width, h=mark.h*height;
+  if (mark.mode==="circle") {
+    context.strokeStyle="#d0021b";
+    context.lineWidth=Math.max(3,width/300);
+    // Cadre rectangulaire légèrement arrondi, tracé à l’extérieur de la zone pour ne pas couvrir le texte.
+    const pad=context.lineWidth/2, r=Math.min(context.lineWidth*2,w/4,h/4);
+    context.beginPath();
+    if (context.roundRect) context.roundRect(x-pad,y-pad,w+2*pad,h+2*pad,r);
+    else context.rect(x-pad,y-pad,w+2*pad,h+2*pad);
+    context.stroke();
+  } else {
+    context.fillStyle=mark.mode==="mask"?"#000":"rgba(255,230,0,0.42)";
+    const left=Math.floor(x), top=Math.floor(y);
+    context.fillRect(left,top,Math.ceil(x+w)-left,Math.ceil(y+h)-top);
+  }
+}
+function sanitizeMarks(value) {
+  const result={};
+  if (!value || typeof value!=="object") return result;
+  for (const [page,list] of Object.entries(value)) {
+    if (!/^\d{1,3}$/.test(page) || !Array.isArray(list)) continue;
+    const clean=list.filter(m=>m && Object.hasOwn(markModes,m.mode) && ["x","y","w","h"].every(k=>Number.isFinite(m[k]) && m[k]>=0 && m[k]<=1))
+      .slice(0,200).map(({mode,x,y,w,h})=>({mode,x,y,w,h}));
+    if (clean.length) result[page]=clean;
+  }
+  return result;
+}
+const markCount = file => Object.values(file.marks||{}).reduce((a,list)=>a+list.length,0);
+const isPdf = file => file.blob.type==="application/pdf" || /\.pdf$/i.test(file.name);
+// Pages d’une pièce sous forme d’images (une pour une photo, une par page pour un PDF).
+async function filePages(file) {
+  if (!isPdf(file)) return [file.blob];
+  const pdf=await pdfDocument(file.blob);
+  try {
+    const pages=[];
+    for (let pageNumber=1; pageNumber<=pdf.numPages; pageNumber++) {
+      const page=await pdf.getPage(pageNumber);
+      const box=page.getViewport({scale:1});
+      const canvas=await renderPage(page,Math.min(1600,2200*box.width/box.height));
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.9));
+      canvas.width=canvas.height=0;
+      page.cleanup();
+      if (!blob) throw new Error("Page illisible");
+      pages.push(blob);
+    }
+    return pages;
+  } finally { await pdf.destroy(); }
+}
+async function loadImage(blob) {
+  const image=new Image();
+  const url=URL.createObjectURL(blob);
+  image.src=url;
+  try { await image.decode(); } finally { URL.revokeObjectURL(url); }
+  return image;
+}
+function imageCanvas(image,limit=2400) {
+  const canvas=document.createElement("canvas");
+  const ratio=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight));
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+  return canvas;
+}
+function paintPage(canvas,image,marks=[],pending) {
+  const context=canvas.getContext("2d",{alpha:false});
+  context.fillStyle="#fff";
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  marks.forEach(mark=>drawAttachmentMark(context,mark));
+  if (pending?.w && pending.h) drawAttachmentMark(context,pending);
+}
+
+// Éditeur plein écran : entourer ou surligner les dépenses retenues, masquer les autres.
+let markEditorOpen=false;
+async function editMarks(file,title) {
+  if (markEditorOpen) return false;
+  markEditorOpen=true;
+  const dialog=$("markDialog"), stage=$("markStage"), canvas=$("markCanvas");
+  $("markTitle").textContent=title;
+  $("markPage").textContent="Chargement de la pièce…";
+  for (const id of ["markPrev","markNext","markUndo","markClear","markSave"]) $(id).disabled=true;
+  dialog.showModal();
+  let images;
+  try { images=await Promise.all((await filePages(file)).map(loadImage)); }
+  catch {
+    dialog.close(); markEditorOpen=false;
+    status(isPdf(file)?"Impossible d’ouvrir ce PDF. Vérifiez la connexion internet, puis réessayez.":"Impossible d’ouvrir cette image.");
+    return false;
+  }
+  const marks=structuredClone(sanitizeMarks(file.marks));
+  let page=1, tool="circle", zoom=1, drag=null, pending=null;
+  const list=()=>marks[page]||=[];
+  function setTool(value) {
+    tool=value;
+    for (const b of dialog.querySelectorAll("[data-tool]")) b.setAttribute("aria-pressed",b.dataset.tool===tool);
+    canvas.style.touchAction=tool?"none":"auto";
+    canvas.style.cursor=tool==="erase"?"not-allowed":tool?"crosshair":"grab";
+  }
+  function setZoom(value) {
+    zoom=value;
+    canvas.style.width=(100*zoom)+"%";
+    for (const b of dialog.querySelectorAll("[data-zoom]")) b.setAttribute("aria-pressed",Number(b.dataset.zoom)===zoom);
+  }
+  function show() {
+    const image=images[page-1];
+    const fresh=imageCanvas(image,2000);
+    canvas.width=fresh.width; canvas.height=fresh.height;
+    redraw();
+    $("markPage").textContent=images.length>1?"Page "+page+" / "+images.length:"";
+    $("markPrev").disabled=page<=1; $("markNext").disabled=page>=images.length;
+  }
+  function redraw() {
+    paintPage(canvas,images[page-1],marks[page]||[],pending);
+    $("markUndo").disabled=!(marks[page]?.length);
+    $("markClear").disabled=!markTotal();
+    $("markCount").textContent=markTotal()?markTotal()+" annotation(s)":"Aucune annotation";
+  }
+  const markTotal=()=>Object.values(marks).reduce((a,l)=>a+l.length,0);
+  function position(event) {
+    const bounds=canvas.getBoundingClientRect();
+    return {x:Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width)),y:Math.max(0,Math.min(1,(event.clientY-bounds.top)/bounds.height))};
+  }
+  canvas.onpointerdown=event=>{
+    if (!tool || drag || event.button>0) return;
+    const point=position(event);
+    if (tool==="erase") {
+      const items=list();
+      for (let i=items.length-1;i>=0;i--) {
+        const m=items[i];
+        if (point.x>=m.x && point.x<=m.x+m.w && point.y>=m.y && point.y<=m.y+m.h) { items.splice(i,1); redraw(); break; }
+      }
+      return;
+    }
+    event.preventDefault();
+    canvas.setPointerCapture(event.pointerId);
+    drag={...point,id:event.pointerId};
+  };
+  canvas.onpointermove=event=>{
+    if (drag?.id!==event.pointerId) return;
+    const end=position(event);
+    pending={mode:tool,x:Math.min(drag.x,end.x),y:Math.min(drag.y,end.y),w:Math.abs(drag.x-end.x),h:Math.abs(drag.y-end.y)};
+    redraw();
+  };
+  canvas.onpointerup=event=>{
+    if (drag?.id!==event.pointerId) return;
+    if (pending && pending.w*canvas.width>=4 && pending.h*canvas.height>=4) list().push(pending);
+    drag=pending=null;
+    redraw();
+  };
+  canvas.onpointercancel=()=>{ drag=pending=null; redraw(); };
+  for (const b of dialog.querySelectorAll("[data-tool]")) b.onclick=()=>setTool(b.dataset.tool);
+  for (const b of dialog.querySelectorAll("[data-zoom]")) b.onclick=()=>setZoom(Number(b.dataset.zoom));
+  $("markPrev").onclick=()=>{ page--; show(); stage.scrollTo(0,0); };
+  $("markNext").onclick=()=>{ page++; show(); stage.scrollTo(0,0); };
+  $("markUndo").onclick=()=>{ marks[page]?.pop(); redraw(); };
+  $("markClear").onclick=()=>{ if (confirm("Effacer toutes les annotations de cette pièce ?")) { for (const key of Object.keys(marks)) delete marks[key]; redraw(); } };
+  $("markSave").disabled=false;
+  setTool("circle"); setZoom(1); show();
+  stage.scrollTo(0,0);
+  return new Promise(resolve=>{
+    const finish=saved=>{
+      dialog.onclose=null;
+      if (dialog.open) dialog.close();
+      canvas.width=canvas.height=0;
+      markEditorOpen=false;
+      if (saved) file.marks=sanitizeMarks(marks);
+      resolve(saved);
+    };
+    $("markSave").onclick=()=>finish(true);
+    $("markCancel").onclick=()=>{
+      const changed=JSON.stringify(sanitizeMarks(marks))!==JSON.stringify(sanitizeMarks(file.marks));
+      if (!changed || confirm("Abandonner les modifications des annotations ?")) finish(false);
+    };
+    dialog.oncancel=event=>{ event.preventDefault(); $("markCancel").click(); };
+    dialog.onclose=()=>finish(false);
+  });
+}
+
+// Annexe du PDF : chaque page avec ses annotations, et un bouton pour les modifier depuis l’aperçu.
+async function renderAttachment(group,file,caption,onEdit) {
+  clear(group);
+  const pages=await filePages(file);
+  const marks=sanitizeMarks(file.marks);
+  for (const [index,blob] of pages.entries()) {
+    const image=await loadImage(blob);
+    const figure=node("figure","",group);
+    figure.className="pdf-attachment";
+    node("figcaption",caption+(pages.length>1?" · page "+(index+1)+"/"+pages.length:""),figure);
+    const canvas=imageCanvas(image);
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",caption);
+    paintPage(canvas,image,marks[index+1]||[]);
+    figure.append(canvas);
+  }
+  if (onEdit) {
+    const tools=node("div","",group);
+    tools.className="actions pdf-controls pdf-mark-tools";
+    button(markCount(file)?"Modifier les annotations ("+markCount(file)+")":"Encadrer, surligner ou masquer sur cette pièce",tools,async()=>{
+      if (await editMarks(file,caption)) {
+        await onEdit(file);
+        await renderAttachment(group,file,caption,onEdit);
+      }
+    });
+  }
+}
+const frDate = iso => iso ? iso.split("-").reverse().join("/") : "";
+const longDate = iso => new Date((iso||today())+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const kmText = km => { const n=Number(km); return n ? n.toLocaleString("fr-FR",{maximumFractionDigits:2}) : ""; };
+function el(tag,className,text,parent) {
+  const element=node(tag,text??"",parent);
+  if (className) element.className=className;
+  return element;
+}
+function cell(tr,text,className,span) {
+  const td=el("td",className,text,tr);
+  if (span) td.colSpan=span;
+  return td;
+}
+function pieceRefs(line,index) {
+  return line.files.map((_,fileIndex)=>"Pièce "+(index+1)+"."+(fileIndex+1)).join(", ");
+}
+function vehiclesOf(lines) {
+  const found=new Map();
+  for (const line of lines.filter(l=>l.category===mileage && String(l.vehicle||"").trim())) {
+    const key=line.vehicle.trim().replace(/\s+/g," ");
+    const item=found.get(key)||{text:key,from:line.date,to:line.date};
+    if (line.date<item.from) item.from=line.date;
+    if (line.date>item.to) item.to=line.date;
+    found.set(key,item);
+  }
+  return [...found.values()].sort((a,b)=>a.from.localeCompare(b.from)).map(item=>{
+    const parts=item.text.split(/\s*[·|,;]\s*/).filter(Boolean);
+    const plate=parts.find(p=>/^[A-Z]{2}[- ]?\d{3}[- ]?[A-Z]{2}$/i.test(p)||/^\d{1,4}\s?[A-Z]{1,3}\s?\d{2,3}$/i.test(p))||"";
+    const name=parts.filter(p=>p!==plate && !/^\d{1,2}\s*CV$/i.test(p)).join(" ")||item.text;
+    return {...item,name,plate:plate.toUpperCase(),power:vehiclePower(item.text)};
+  });
+}
+function rateLines(note,lines) {
+  const groups=new Map();
+  for (const line of lines.filter(l=>l.category===mileage && Number(l.rate)>0)) {
+    const key=Number(line.rate)+"|"+(line.basis||"").trim();
+    if (!groups.has(key)) groups.set(key,{rate:Number(line.rate),basis:(line.basis||"").trim()});
+  }
+  return [...groups.values()].map(({rate,basis})=>{
+    const fiscal=basis.match(/^Barème kilométrique fiscal (\d{4}) · (.+?) · jusqu’à 5 000 km$/);
+    const title=fiscal ? "Barème des frais kilométriques "+fiscal[1]+" - véhicule "+fiscal[2].replace(/ /g,"").replace("CVet","CV et ")+" (< à 5000 km)" : (basis||"Taux kilométrique retenu");
+    return {title,rate};
+  });
+}
+function waiverSheet(note,lines) {
+  const sheet=el("section","sheet waiver-doc");
+  el("h1","","Déclaration de frais engagés dans le cadre d’une activité bénévole - Année "+note.year,sheet);
+  el("p","u","Bénévole :",sheet);
+  const identity=el("table","idt","",sheet);
+  const idCols=el("colgroup","","",identity);
+  [14,86].forEach(w=>{ el("col","","",idCols).style.width=w+"%"; });
+  let tr=el("tr","","",identity);
+  cell(tr,"Nom, prénom :","k"); cell(tr,note.person);
+  tr=el("tr","","",identity);
+  cell(tr,"Adresse :","k");
+  const address=cell(tr,"");
+  String(note.address||"").split(/\n|,\s*(?=\d{5}\b)/).map(s=>s.trim()).filter(Boolean).forEach((part,i)=>{ if (i) address.append(el("br")); address.append(part); });
+  const vehicles=vehiclesOf(lines);
+  if (vehicles.length) {
+    el("p","u","Véhicule utilisé :",sheet);
+    const table=el("table","idt","",sheet);
+    const cols=el("colgroup","","",table);
+    (vehicles.length>1?[14,30,20,14,11,11]:[14,30,22,34]).forEach(w=>{ el("col","","",cols).style.width=w+"%"; });
+    for (const vehicle of vehicles) {
+      tr=el("tr","","",table);
+      cell(tr,"Marque :","k"); cell(tr,vehicle.name);
+      cell(tr,vehicle.plate?"N° immatriculation :":"","k"); cell(tr,vehicle.plate);
+      if (vehicles.length>1) { cell(tr,frDate(vehicle.from)); cell(tr,frDate(vehicle.to)); }
+    }
+    el("p","txt","Je certifie avoir utilisé mon véhicule personnel lors des déplacements dont les caractéristiques sont précisées ci-dessous et inhérents à ces déplacements.",sheet);
+  }
+  el("p","txt strong","Je déclare renoncer au remboursement des frais, engagés dans le cadre de mon activité bénévole, au profit de l’association",sheet);
+  el("p","strong",note.org,sheet);
+  el("p","txt","La présente déclaration est établie en vertu des dispositions de l’article 200 du CGI.",sheet);
+  for (const {title,rate} of rateLines(note,lines)) {
+    const line=el("div","rate","",sheet);
+    const text=el("span","",title,line);
+    text.append(el("br"),"ouvrant droit à réduction fiscale "+(Number(note.year)+1));
+    el("b","",frNumber(rate)+" € /km",line);
+  }
+  const table=el("table","w-table","",sheet);
+  const widths=[14,26,26,11,10,13];
+  const colgroup=el("colgroup","","",table);
+  widths.forEach(w=>{ el("col","","",colgroup).style.width=w+"%"; });
+  const head=el("tr","","",el("thead","","",table));
+  el("th","","Date",head);
+  const object=el("th","","",head); el("span","","Objet",object); object.append(" "); el("small","","(réunion, intervention, représentation, match, manifestation, etc.)",object);
+  el("th","","Lieu, trajet, itinéraire ou Intitulé autres frais que déplacements",head);
+  el("th","","Distance totale en km",head);
+  el("th","","Frais de péages",head);
+  el("th","","Montant des Frais engagés",head);
+  const body=el("tbody","","",table);
+  for (const [index,line] of lines.entries()) {
+    tr=el("tr",cents(line.paid)?"paid":"","",body);
+    const isMileage=line.category===mileage;
+    cell(tr,frDate(line.date),"c");
+    const what=cell(tr,line.purpose||line.category);
+    if (cents(line.paid)) what.append(el("br"),"(déjà remboursé : "+money(cents(line.paid))+")");
+    const refs=pieceRefs(line,index);
+    if (refs) { what.append(el("br")); el("span","ref",refs,what); }
+    cell(tr,isMileage ? line.route : [line.category===fixed?"Allocation forfaitaire":line.category,line.place,line.vendor].filter(Boolean).join(" – "));
+    cell(tr,isMileage && net(line)>0 ? kmText(line.km) : "","c");
+    const tolls=isMileage ? cents(line.tolls) : line.category==="Péage" ? cents(line.amount) : 0;
+    cell(tr,tolls?money(tolls):"","r");
+    cell(tr,money(net(line)),"r");
+  }
+  const part=fiscalPart(note);
+  tr=el("tr","","",body);
+  cell(tr,""); cell(tr,""); cell(tr,"");
+  const label=cell(tr,"Distance totale parcourue","c"); label.style.fontStyle="italic"; label.style.fontWeight="bold";
+  cell(tr,""); cell(tr,"");
+  tr=el("tr","tot","",body);
+  cell(tr,"");
+  cell(tr,"Part forfaitaire barème kilométrique 5001 à 20 000 km","",2);
+  cell(tr,kmText(part.km)||"0","c"); cell(tr,"km"); cell(tr,money(part.cents),"r");
+  tr=el("tr","grand","",body);
+  cell(tr,"Total des frais engagés sur la période","c",5); cell(tr,money(sum(note)),"r");
+  const sign=el("div","sign","",sheet);
+  el("p","","Fait à "+(note.place||"………………………")+" le "+longDate(note.signDate),sign);
+  el("div","sign-box","",sign);
+  return sheet;
+}
+function claimSheet(note,lines) {
+  const sheet=el("section","sheet claim-doc");
+  const head=el("table","c-head","",sheet);
+  const widths=[31,19,14,36];
+  const colgroup=el("colgroup","","",head);
+  widths.forEach(w=>{ el("col","","",colgroup).style.width=w+"%"; });
+  const vehicles=vehiclesOf(lines).map(v=>[v.name,v.plate,v.power?v.power+" CV":""].filter(Boolean).join(" · "));
+  const period=(note.month?monthName(note.month)+" ":"")+note.year;
+  const rowsData=[["Période :",period],["Imputation :",note.imputation||""],["Véhicule :",vehicles.join(" / ")||(lines.some(l=>l.category===mileage)?"":"Sans objet")],["NOM Prénom :",note.person]];
+  rowsData.forEach(([key,value],index)=>{
+    const tr=el("tr","","",head);
+    if (!index) {
+      const left=cell(tr,""); left.rowSpan=4;
+      el("div","ver",note.type==="employee"?"Note de frais · salarié":"Note de frais · bénévole",left);
+      el("div","title","REMBOURSEMENT DE FRAIS",left);
+      el("div","club","GRBJ",left);
+      const address=el("div","addr","161 Avenue des Marronniers",left);
+      address.append(el("br"),"38300 BOURGOIN-JALLIEU");
+      const logo=cell(tr,"","logo"); logo.rowSpan=4;
+      if (!$("logo").hidden && $("logo").src) { const image=el("img","","",logo); image.src=$("logo").src; image.alt="Logo GRBJ"; }
+    }
+    cell(tr,key,"k");
+    const valueCell=cell(tr,value,"v");
+    if (key==="NOM Prénom :" && note.address) { valueCell.append(el("br")); el("span","",String(note.address).replace(/\s*\n\s*/g,", "),valueCell).style.cssText="font-weight:normal;font-size:7.5pt;color:#000"; }
+  });
+  const table=el("table","c-table","",sheet);
+  const colgroup2=el("colgroup","","",table);
+  [9,15,28,7,6.6,6.6,6.6,6.6,7,7].forEach(w=>{ el("col","","",colgroup2).style.width=w+"%"; });
+  const thead=el("thead","","",table);
+  let tr=el("tr","","",thead);
+  el("th","","DEPLACEMENTS",tr).colSpan=3;
+  el("th","","DEBOURS",tr).colSpan=7;
+  tr=el("tr","","",thead);
+  ["Date","Lieu","Objet","Kms",...columns.map(c=>c[1])].forEach(h=>el("th","",h,tr));
+  const body=el("tbody","","",table);
+  const totals=Object.fromEntries(columns.map(([key])=>[key,0]));
+  let km=0, kmCents=0, paid=0;
+  for (const [index,line] of lines.entries()) {
+    tr=el("tr",cents(line.paid)?"paid":"","",body);
+    const isMileage=line.category===mileage;
+    cell(tr,frDate(line.date),"c");
+    cell(tr,isMileage?line.route:line.place);
+    const what=cell(tr,[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.vendor?"("+line.vendor+")":""].filter(Boolean).join(" "));
+    if (line.category===fixed && line.basis) what.append(" – "+line.basis);
+    if (cents(line.paid)) what.append(el("br"),"Déjà remboursé : "+money(cents(line.paid)));
+    const refs=pieceRefs(line,index);
+    if (refs) { what.append(el("br")); el("span","ref",refs,what); }
+    const values={};
+    if (isMileage) {
+      km+=Number(line.km)||0;
+      kmCents+=cents(Number(line.km)*Number(line.rate));
+      if (cents(line.tolls)) values.toll=cents(line.tolls);
+    } else values[columnOf[line.category]||"misc"]=cents(line.amount);
+    paid+=Math.min(cents(line.paid),gross(line));
+    cell(tr,isMileage?kmText(line.km):"","c");
+    for (const [key] of columns) {
+      totals[key]+=values[key]||0;
+      cell(tr,values[key]?money(values[key]):"","r");
+    }
+  }
+  for (let i=lines.length;i<14;i++) { tr=el("tr","","",body); for (let c=0;c<10;c++) cell(tr,""); }
+  const foot=el("tbody","","",table);
+  foot.className="foot";
+  const rates=[...new Set(lines.filter(l=>l.category===mileage).map(l=>Number(l.rate)))];
+  tr=el("tr","","",foot);
+  cell(tr,"TOTAL","r",3); cell(tr,kmText(km)+" km","c");
+  for (const [key] of columns) cell(tr,money(totals[key]),"r");
+  tr=el("tr","","",foot);
+  cell(tr,"Prix unitaire"+(rates.length>1?" (selon les lignes)":""),"r",3);
+  cell(tr,rates.length===1?frNumber(rates[0])+" €":rates.length?"variable":"","c");
+  cell(tr,"Joindre tous les justificatifs de paiement","red",6);
+  tr=el("tr","","",foot);
+  cell(tr,"TOTAL indemnités kilométriques","r",3); cell(tr,money(kmCents),"r"); cell(tr,"","w",6);
+  for (const row of foot.rows) for (const td of row.cells) { td.style.background=td.classList.contains("red")||td.classList.contains("w")?"white":"#ccc0d9"; td.style.fontWeight="bold"; }
+  const footer=el("div","c-foot","",sheet);
+  const left=el("div","","",footer);
+  el("p","","Fait à "+(note.place||"………………………")+" le "+longDate(note.signDate),left).style.marginBottom="2mm";
+  const sign=el("table","c-sign","",left);
+  for (const label of ["Signature","Visa du trésorier","Date de paiement - n° CB"]) { const row=el("tr","","",sign); cell(row,label); cell(row,""); }
+  const right=el("div","","",footer);
+  if (paid) el("p","","Déjà remboursé : "+money(paid),right).style.cssText="text-align:right;margin-bottom:2mm";
+  const netBox=el("div","c-net","",right);
+  el("span","","Net à rembourser",netBox);
+  el("output","",money(sum(note)),netBox);
+  return sheet;
+}
+async function printNote(note,onMarks) {
+  if (preparingPaper) return;
+  preparingPaper=true;
+  freeze(true);
+  const paper=$("paper"); clear(paper);
+  const previousFocus=document.activeElement;
+  const controls=node("div","",paper);
+  controls.className="actions pdf-controls controls-bar";
+  const printButton=button("Imprimer / Enregistrer en PDF",controls,()=>window.print());
+  printButton.disabled=true;
+  const close=button("Fermer l’aperçu",controls,()=>{
+    paper.hidden=true;
+    clear(paper);
+    previousFocus?.focus();
+  });
+  close.disabled=true;
+  const hint=node("p","Vérifiez la déclaration, puis touchez « Imprimer / Enregistrer en PDF » et choisissez « Enregistrer au format PDF ». Sous chaque justificatif, un bouton permet d’encadrer ou de surligner les dépenses concernées et de masquer les autres.",paper);
+  hint.className="pdf-controls hint";
+  const lines=note.lines.map(l=>normalizeLine({...l})).sort((x,y)=>x.date.localeCompare(y.date));
+  const wrap=node("div","",paper);
+  wrap.className="sheet-wrap";
+  wrap.append(note.type==="waiver" ? waiverSheet(note,lines) : claimSheet(note,lines));
+  const attachments=lines.flatMap((line,index)=>line.files.map((file,fileIndex)=>({
+    file,caption:"Pièce "+(index+1)+"."+(fileIndex+1)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name
+  })));
+  const failures=[];
+  try {
+    if (attachments.length) {
+      const annex=node("div","",paper);
+      annex.className="pdf-annex";
+      node("h2","Justificatifs",annex);
+      for (const [index,{file,caption}] of attachments.entries()) {
+        status("Préparation du PDF · pièce "+(index+1)+"/"+attachments.length);
+        const group=node("div","",annex);
+        try { await renderAttachment(group,file,caption,onMarks); }
+        catch { group.remove(); failures.push(caption); }
+      }
+    }
+    if (failures.length) {
+      const warning=node("div","",paper);
+      warning.className="pdf-warning";
+      node("p","Pièces à transmettre séparément : ces fichiers n’ont pas pu être intégrés au PDF.",warning);
+      const list=node("ul","",warning);
+      failures.forEach(caption=>node("li",caption,list));
+      controls.after(warning);
+      status(failures.length+" pièce(s) non intégrée(s). Consultez la liste dans l’aperçu.");
+    } else status("Aperçu du PDF prêt.");
+    paper.hidden=false;
+    printButton.disabled=false;
+    close.disabled=false;
+    printButton.focus();
+    paper.scrollIntoView({block:"start"});
+  } finally { preparingPaper=false; freeze(false); }
+}
+$("print").onclick=async()=>{
+  if (!validate()) return;
+  try {
+    await printNote(structuredClone(working),file=>{
+      const target=working.lines.flatMap(l=>l.files).find(f=>f.id===file.id);
+      if (!target) return;
+      target.marks=file.marks;
+      [...rows.children].forEach(row=>row.showFiles?.());
+      update();
+    });
+  }
+  catch { status("Impossible de préparer le PDF. Réessayez."); }
+};
+
+const states=["À contrôler","À corriger","Validée","Remboursée","Abandon enregistré"];
+function showRegister() {
+  const parent=$("register"); clear(parent);
+  const query=$("search").value.trim().toLocaleLowerCase("fr");
+  const filter=$("filter").value;
+  const matching=register.filter(n=>(!filter||n.state===filter) && [n.person,n.org,n.year,categories[n.type]].join(" ").toLocaleLowerCase("fr").includes(query));
+  node("p",matching.length+" dossier(s) · "+money(matching.reduce((a,n)=>a+sum(n),0)),parent);
+  for (const note of matching) {
+    const row=node("div","",parent); row.className="file";
+    button(note.person+" · "+note.year+" · "+categories[note.type]+" · "+money(sum(note))+" · "+note.state,row,()=>showDetail(note.id));
+  }
+}
+function showDetail(key) {
+  selected=key;
+  const note=register.find(n=>n.id===key);
+  const panel=$("detail"); clear(panel); panel.hidden=false;
+  node("h2",note.person+" · "+categories[note.type],panel);
+  node("p",note.org+" · "+(note.month?monthName(note.month)+" ":"")+note.year+(note.imputation?" · "+note.imputation:"")+" · "+money(sum(note)),panel);
+  const part=fiscalPart(note);
+  if (part.detail) node("p",part.detail+(part.applies?" Part forfaitaire : "+money(part.cents)+".":""),panel).className="hint";
+  for (const l of note.lines) {
+    const card=node("article","",panel); card.className="card";
+    node("h3",l.date+" · "+l.purpose+" · "+money(net(l)),card);
+    node("p",[legacyCategories[l.category]||l.category,l.vendor,l.place,l.route,l.vehicle,l.km?l.km+" km × "+l.rate+" €/km":"",cents(l.tolls)?"péage "+money(cents(l.tolls)):"",l.basis,l.distanceSource,cents(l.paid)?"déjà remboursé "+money(cents(l.paid)):""].filter(Boolean).join(" · "),card);
+    l.files.forEach(f=>{
+      f.id||=id();
+      const row=node("div","",card); row.className="file"; fileLink(f,row);
+      if (markCount(f)) node("span",markCount(f)+" annotation(s)",row).className="chip";
+    });
+  }
+  const label=node("label","État comptable",panel);
+  const select=node("select","",label);
+  for (const state of states.filter(s=>note.type==="waiver"?s!=="Remboursée":s!=="Abandon enregistré")) node("option",state,select).value=state;
+  select.value=note.state;
+  const comment=node("textarea","",node("label","Commentaire comptable",panel));
+  comment.value=note.comment||"";
+  const actions=node("div","",panel); actions.className="actions";
+  button("Enregistrer le contrôle",actions,async()=>{
+    const updated={...note,state:select.value,comment:comment.value,reviewed:new Date().toISOString()};
+    await put("register",[updated]); register=await all("register"); showRegister(); showDetail(key); status("Contrôle enregistré.");
+  });
+  button("PDF avec justificatifs",actions,()=>printNote(note,async()=>{
+    await put("register",[note]);
+    register=await all("register");
+    showDetail(note.id);
+  }));
+}
+
+async function unpackNote(source) {
+  if (!source || !Object.hasOwn(categories,source.type) || !/^[\da-f-]{36}$/i.test(source.id) ||
+      typeof source.person!=="string" || !source.person.trim() || !Array.isArray(source.lines) || !source.lines.length)
+    throw new Error("Dossier incomplet ou format incorrect.");
+  const lines=[];
+  for (const l of source.lines) {
+    if (!l || !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || !Array.isArray(l.files) ||
+        !["amount","km","rate","tolls","paid"].every(k=>Number.isFinite(Number(l[k]||0)) && Number(l[k]||0)>=0))
+      throw new Error("Une ligne du dossier est illisible.");
+    const files=[];
+    for (const f of l.files) {
+      if (typeof f.name!=="string" || typeof f.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data))
+        throw new Error("Une pièce jointe est illisible.");
+      files.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:f.name,marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
+    }
+    lines.push({...l,files});
+  }
+  return {...source,lines,state:"À contrôler",comment:""};
+}
+$("importButton").onclick=()=>$("importFile").click();
+$("importFile").onchange=async event=>{
+  const file=event.target.files[0]; event.target.value="";
+  if (!file) return;
+  $("importButton").disabled=true;
+  try {
+    const payload=JSON.parse(await file.text());
+    if (payload.format!=="grbj-frais-v1" || !["note","register"].includes(payload.kind) || !Array.isArray(payload.notes))
+      throw new Error("Choisissez un dossier exporté depuis Notes de frais GRBJ.");
+    const seen=new Set(register.map(note=>note.id));
+    const incoming=[];
+    let skipped=0;
+    for (const source of payload.notes) {
+      if (seen.has(source?.id)) {
+        const existing=register.find(n=>n.id===source.id);
+        const editable=existing && ["À contrôler","À corriger"].includes(existing.state);
+        if (payload.kind!=="note" || !editable || !(source.updated>existing.updated)) { skipped++; continue; }
+      }
+      const note=await unpackNote(source);
+      if (payload.kind==="register" && states.includes(source.state)) {
+        note.state=source.state;
+        note.comment=String(source.comment||"");
+      }
+      seen.add(note.id);
+      incoming.push(note);
+    }
+    if (incoming.length) await put("register",incoming);
+    register=await all("register"); showRegister();
+    if (incoming.length===1) showDetail(incoming[0].id);
+    status(incoming.length+" dossier(s) importé(s). "+(skipped ? skipped+" dossier(s) déjà présent(s) ou validé(s)." : ""));
+  } catch(error) {
+    status(error instanceof SyntaxError ? "Le fichier ne contient pas un dossier JSON lisible." : error.message);
+  } finally { $("importButton").disabled=false; }
+};
+$("backup").onclick=async()=>{
+  try { download(...Object.values(await pack(register,"register"))); status("Sauvegarde du registre téléchargée."); }
+  catch { status("Impossible d’exporter la sauvegarde."); }
+};
+$("csv").onclick=()=>{
+  const quote=value=>{
+    const string=String(value??"");
+    const safe=/^[\s]*[=+\-@]/.test(string) ? "'"+string : string;
+    return '"'+safe.replaceAll('"','""')+'"';
+  };
+  const lines=[["Référence","Type","Nom","Organisme","Année","Solde (€)","État","Commentaire"],
+    ...register.map(n=>[n.id,categories[n.type],n.person,n.org,n.year,(sum(n)/100).toFixed(2).replace(".",","),n.state,n.comment])];
+  download(new Blob(["\ufeff"+lines.map(l=>l.map(quote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"GRBJ-registre.csv");
+};
+$("search").oninput=$("filter").onchange=showRegister;
+function tab(mode) {
+  const office=mode==="office";
+  if (!office && mode!==entryMode) {
+    parkedNotes.set(entryMode,{note:working,baseline});
+    entryMode=mode;
+    const saved=parkedNotes.get(mode);
+    renderNote(saved?.note||fresh(mode==="waiver"?"waiver":"volunteer"));
+    if (saved) baseline=saved.baseline;
+    $("entryHeading").textContent=mode==="waiver"?"Abandon de frais":"Mes notes";
+    $("newNote").textContent=mode==="waiver"?"Nouvelle déclaration":"Nouvelle note";
+    showDrafts();
+  }
+  $("entry").hidden=office; $("office").hidden=!office;
+  $("officeTab").setAttribute("aria-pressed",office);
+  $("entryTab").setAttribute("aria-pressed",mode==="reimburse");
+  $("waiverTab").setAttribute("aria-pressed",mode==="waiver");
+  status("");
+}
+$("entryTab").onclick=()=>tab("reimburse");
+$("waiverTab").onclick=()=>tab("waiver");
+$("officeTab").onclick=()=>tab("office");
+let logoUrl;
+function setLogo(blob) {
+  if (logoUrl) URL.revokeObjectURL(logoUrl);
+  logoUrl=URL.createObjectURL(blob);
+  $("logo").src=logoUrl; $("logo").hidden=false;
+}
+$("logoFile").onchange=async event=>{
+  const file=event.target.files[0]; event.target.value="";
+  if (!file) return;
+  let document;
+  try {
+    let blob=file;
+    if (!/^image\/(?:png|jpeg|webp)$/.test(file.type)) {
+      document=await pdfDocument(file);
+      const canvas=await renderPage(await document.getPage(1),450);
+      blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    }
+    await put("config",[{id:"logo",blob}]);
+    setLogo(blob); status("Logo enregistré.");
+  } catch { status("Logo illisible. Chargez une image PNG, JPEG ou WebP."); }
+  finally { if (document) await document.destroy(); }
+};
+
+const clubPlaces = [
+  {label:"Palais des Sports",address:"161 avenue des Marronniers, 38300 Bourgoin-Jallieu"},
+  {label:"Gymnase de l’Oiselet",address:"59-41 rue Jean Jaurès, 38300 Bourgoin-Jallieu",coordinates:{lat:45.589230,lng:5.269186},mapUrl:"https://maps.app.goo.gl/JQDzH46TYMiN96rj7"},
+  {label:"Gymnase Pierre Folliet",address:"Boulevard des Tuileries, 38300 Bourgoin-Jallieu",mapUrl:"https://maps.app.goo.gl/UbwaqNRHbrTfSpW48"}
+];
+for (const place of clubPlaces) {
+  const item=node("li",place.label+" · "+place.address,$("clubPlaceDirectory"));
+  if (!place.mapUrl) continue;
+  item.append(" · ");
+  const link=node("a","Voir sur Google Maps",item);
+  link.href=place.mapUrl;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+}
+let profiles = [];
+let profileDraft;
+let distanceSource = "";
+let routeRequest = 0;
+let agendaEvents = [];
+let agendaRequest = 0;
+const value = key => $(key).value.trim();
+const tripMessage = text => { $("tripStatus").textContent = text; };
+const vehicleLabel = v => [v.name,v.plate,v.power+" CV"].join(" · ");
+
+function options(control, placeholder, entries) {
+  control.replaceChildren(new Option(placeholder,""));
+  entries.forEach(([label,value]) => control.add(new Option(label,value)));
+}
+
+function fillProfileList(key) {
+  options($("profileSelect"),"Nouveau profil",profiles.map(p=>[p.name,p.id]));
+  $("profileSelect").value = key || "";
+}
+
+function showProfile(profile) {
+  profileDraft = profile ? structuredClone(profile) : {id:"",name:"",home:"",vehicles:[],places:[]};
+  $("profileName").value = profileDraft.name;
+  $("profileHome").value = profileDraft.home;
+  for (const key of ["vehicleName","vehiclePlate","vehiclePower","placeName","placeAddress"]) $(key).value="";
+  showProfileLists();
+}
+
+function showProfileLists() {
+  for (const [key,items,describe] of [
+    ["profileVehicles",profileDraft.vehicles,vehicleLabel],
+    ["profilePlaces",profileDraft.places,p=>p.label+" · "+p.address]
+  ]) {
+    const container = $(key);
+    clear(container);
+    items.forEach((item,index)=>{
+      const row = node("div",describe(item),container);
+      row.className="file";
+      const remove = button("Retirer",row,()=>{ items.splice(index,1); showProfileLists(); });
+      remove.setAttribute("aria-label","Retirer "+describe(item));
+    });
+  }
+}
+
+$("profileSelect").onchange=()=>showProfile(profiles.find(p=>p.id===value("profileSelect")));
+$("appendVehicle").onclick=()=>{
+  const name=value("vehicleName"), plate=value("vehiclePlate").toUpperCase(), power=Number(value("vehiclePower"));
+  if (!name || !plate || !Number.isInteger(power) || power<1) {
+    status("Renseignez le modèle, l’immatriculation et la puissance fiscale du véhicule.");
+    return;
+  }
+  const position=profileDraft.vehicles.findIndex(v=>v.plate===plate);
+  if (position<0) profileDraft.vehicles.push({name,plate,power});
+  else profileDraft.vehicles[position]={name,plate,power};
+  for (const key of ["vehicleName","vehiclePlate","vehiclePower"]) $(key).value="";
+  showProfileLists();
+  status("Véhicule ajouté au profil en cours. Enregistrez le profil pour le conserver.");
+};
+$("appendPlace").onclick=()=>{
+  const label=value("placeName"), address=value("placeAddress");
+  if (!label || !address) { status("Renseignez le nom et l’adresse du lieu favori."); return; }
+  const position=profileDraft.places.findIndex(p=>p.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
+  if (position<0) profileDraft.places.push({label,address});
+  else profileDraft.places[position]={label,address};
+  $("placeName").value=$("placeAddress").value="";
+  showProfileLists();
+  status("Lieu ajouté au profil en cours. Enregistrez le profil pour le conserver.");
+};
+$("saveProfile").onclick=async()=>{
+  const name=value("profileName"), home=value("profileHome");
+  if (!name) { status("Renseignez le nom du profil."); return; }
+  if (["vehicleName","vehiclePlate","vehiclePower","placeName","placeAddress"].some(value)) {
+    status("Ajoutez le véhicule ou le lieu en cours au profil avant l’enregistrement.");
+    return;
+  }
+  const profile={...structuredClone(profileDraft),id:profileDraft.id||"profile:"+id(),name,home};
+  $("saveProfile").disabled=true;
+  try {
+    await put("config",[profile]);
+    profiles=(await all("config")).filter(p=>p.id.startsWith("profile:"));
+    fillProfileList(profile.id); showProfile(profile);
+    if (!working.person?.trim() || working.profileId===profile.id) { applyProfile(profile); status("Profil enregistré et appliqué à la note."); }
+    else { fillTripLists(); status("Profil enregistré. Touchez « Utiliser pour cette note » pour reprendre ses coordonnées."); }
+  } catch { status("Impossible d’enregistrer le profil dans ce navigateur."); }
+  finally { $("saveProfile").disabled=false; }
+};
+$("useProfile").onclick=()=>{
+  const profile=profiles.find(p=>p.id===value("profileSelect"));
+  if (!profile) { status("Sélectionnez un profil enregistré."); return; }
+  applyProfile(profile);
+  status("Profil appliqué à la note. Il sera repris pour les prochaines notes.");
+};
+function applyProfile(profile) {
+  working.profileId=profile.id;
+  working.person=form.elements.person.value=profile.name;
+  working.address=form.elements.address.value=profile.home;
+  lastProfileId=profile.id;
+  put("config",[{id:"lastProfile",value:profile.id}]).catch(()=>{});
+  fillTripLists();
+  $("tripFrom").value=profile.home;
+  $("tripFromPlace").value=profile.home;
+  preselectVehicle();
+  resetRoute();
+  update();
+}
+function preselectVehicle() {
+  const vehicles=profiles.find(p=>p.id===working.profileId)?.vehicles||[];
+  $("tripVehicleText").value=$("tripVehicle").value=vehicles.length===1?vehicleLabel(vehicles[0]):"";
+}
+
+function fillTripLists() {
+  const profile=profiles.find(p=>p.id===working.profileId);
+  const home=oneLine(working.address);
+  const personal=[...(home?[{label:"Domicile du déclarant",address:home}]:[]),...(profile?.places||[])];
+  for (const key of ["tripFromPlace","tripToPlace"]) {
+    const old=value(key);
+    const select=$(key);
+    options(select,"Saisir une adresse",[]);
+    for (const [label,places] of [["Lieux de l’association",clubPlaces],["Lieux personnels",personal]]) {
+      if (!places.length) continue;
+      const group=document.createElement("optgroup");
+      group.label=label;
+      for (const place of places) group.append(new Option(place.label,place.address));
+      select.append(group);
+    }
+    select.value=[...clubPlaces,...personal].some(p=>p.address===old)?old:"";
+  }
+  const vehicles=(profile?.vehicles||[]).map(vehicleLabel);
+  const old=value("tripVehicle");
+  options($("tripVehicle"),"Saisir un véhicule",vehicles.map(v=>[v,v]));
+  $("tripVehicle").value=vehicles.includes(old)?old:"";
+}
+
+function routeLocation(address) {
+  return clubPlaces.find(place=>place.address===address)?.coordinates || address;
+}
+
+function updateMapLinks() {
+  const from=value("tripFrom"), to=value("tripTo");
+  const visible=!!(from && to && from!==to);
+  $("openGoogle").hidden=!visible;
+  $("openGoogleReturn").hidden=!visible || value("tripDirection")!=="return";
+  $("openGoogle").href=visible?mapsDirections(routeLocation(from),routeLocation(to)):"";
+  $("openGoogleReturn").href=visible?mapsDirections(routeLocation(to),routeLocation(from)):"";
+}
+
+function invalidateTrips() { $("tripPreview").hidden=true; refreshTripRateHelp(); }
+function refreshTripRateHelp() {
+  showRateHelp($("tripRateHelp"),value("tripVehicleText"),working.year,(rate,basis)=>{
+    $("tripRate").value=rate; $("tripBasis").value=basis; $("tripPreview").hidden=true;
+  });
+}
+const oneLine = text => String(text||"").trim().replace(/\s*\n\s*/g,", ");
+function resetRoute() {
+  routeRequest++;
+  $("googleRoutes").disabled=false;
+  $("routeResults").hidden=true;
+  clear($("routeResults"));
+  $("tripKm").value="";
+  distanceSource="";
+  tripMessage("");
+  updateMapLinks();
+  invalidateTrips();
+}
+function setTripYear() {
+  const year=String(working.year);
+  if (!/^\d{4}$/.test(year)) return;
+  const recurring=value("tripFrequency")!=="0";
+  for (const name of ["tripStart","tripEnd"]) {
+    const input=$(name);
+    input.min=(recurring ? Number(year)-1 : year)+"-01-01";
+    input.max=(recurring ? Number(year)+1 : year)+"-12-31";
+    if (!input.value || input.value<input.min || input.value>input.max) input.value=today().startsWith(year+"-")?today():year+"-01-01";
+  }
+}
+function showAnnualSeasons() {
+  const box=$("annualSeasons");
+  const parent=$("annualSeasonFields");
+  clear(parent);
+  const seasons=annualSeasons(working.year,working.seasonPeriods);
+  box.hidden=working.type!=="waiver" || !seasons.length;
+  if (box.hidden) return;
+  const year=String(working.year);
+  for (const season of seasons) {
+    const card=node("div","",parent);
+    card.className="tools-panel";
+    node("h3",season.title,card);
+    const fields={};
+    for (const [field,title] of [["start","Du"],["end","Au"]]) {
+      const input=node("input","",node("label",title,card));
+      input.type="date";
+      input.min=year+"-01-01"; input.max=year+"-12-31"; input.required=true;
+      input.value=season[field];
+      input.oninput=()=>{
+        const periods=working.seasonPeriods?.year===year ? working.seasonPeriods : {year};
+        working.seasonPeriods={...periods,[season.key]:{start:fields.start.value,end:fields.end.value}};
+      };
+      fields[field]=input;
+    }
+    const actions=node("div","",card);
+    actions.className="actions route-actions";
+    button("Utiliser cette période",actions,()=>{
+      if (!fields.start.reportValidity() || !fields.end.reportValidity()) return;
+      if (fields.start.value>fields.end.value) { tripMessage("La date de fin doit suivre la date de début."); return; }
+      if (value("tripFrequency")==="0") $("tripFrequency").value="7";
+      showRecurrence();
+      $("tripStart").value=fields.start.value;
+      $("tripEnd").value=fields.end.value;
+      tripMessage(season.title+" · période reprise. Vérifiez le jour et les autres éléments du trajet.");
+      $("tripPurpose").focus();
+    });
+  }
+}
+function resetTripForm() {
+  for (const key of ["tripPurpose","tripFrom","tripTo","tripVehicleText","tripRate","tripTolls","tripBasis","tripStart","tripEnd","tripFromPlace","tripToPlace","tripVehicle"]) $(key).value="";
+  $("tripFrequency").value="0";
+  $("tripDirection").value="return";
+  $("tripEndLabel").hidden=true;
+  $("tripWeekdayLabel").hidden=true;
+  $("tripWeekday").value="";
+  $("tripStartTitle").textContent="Date du trajet";
+  $("schoolBreakLabel").hidden=true;
+  $("skipSchoolBreaks").checked=true;
+  fillProfileList(working.profileId);
+  showProfile(profiles.find(p=>p.id===working.profileId));
+  fillTripLists();
+  if (working.address) $("tripFromPlace").value=$("tripFrom").value=oneLine(working.address);
+  preselectVehicle();
+  setTripYear();
+  showAnnualSeasons();
+  resetRoute();
+  clearAgenda();
+}
+form.elements.address.addEventListener("input",fillTripLists);
+form.elements.year.addEventListener("input",()=>queueMicrotask(()=>{setTripYear(); showAnnualSeasons(); invalidateTrips(); clearAgenda();}));
+for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripTo"],["tripVehicle","tripVehicleText"]]) {
+  $(select).onchange=()=>{
+    $(input).value=value(select);
+    if (input==="tripVehicleText") invalidateTrips();
+    else resetRoute();
+  };
+}
+for (const [input,select] of [["tripFrom","tripFromPlace"],["tripTo","tripToPlace"]])
+  $(input).oninput=()=>{ $(select).value=""; resetRoute(); };
+$("tripDirection").onchange=resetRoute;
+$("tripKm").oninput=()=>{ distanceSource=""; invalidateTrips(); };
+$("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; invalidateTrips(); };
+function showRecurrence() {
+  const single=value("tripFrequency")==="0";
+  $("tripEndLabel").hidden=$("schoolBreakLabel").hidden=$("tripWeekdayLabel").hidden=single;
+  $("tripStartTitle").textContent=single?"Date du trajet":"Début de la période";
+  setTripYear();
+  invalidateTrips();
+}
+$("tripFrequency").onchange=showRecurrence;
+$("skipSchoolBreaks").onchange=invalidateTrips;
+$("tripWeekday").onchange=invalidateTrips;
+for (const key of ["tripPurpose","tripRate","tripTolls","tripBasis","tripStart","tripEnd"]) $(key).oninput=invalidateTrips;
+
+$("googleRoutes").onclick=async()=>{
+  const from=value("tripFrom"), to=value("tripTo"), key=value("googleKey");
+  if (!from || !to || from===to) { tripMessage("Indiquez deux adresses différentes."); return; }
+  if (!key && !window.google?.maps?.importLibrary) {
+    tripMessage("Saisissez la clé Google Maps ou ouvrez le trajet pour reporter la distance.");
+    return;
+  }
+  const request=++routeRequest;
+  const inbound=value("tripDirection")==="return";
+  const results=$("routeResults");
+  clear(results); results.hidden=true;
+  $("googleRoutes").disabled=true;
+  tripMessage("Recherche des itinéraires routiers…");
+  try {
+    const origin=routeLocation(from), destination=routeLocation(to);
+    const tasks=[fetchGoogleRoutes(key,origin,destination)];
+    if (inbound) tasks.push(fetchGoogleRoutes(key,destination,origin));
+    const routes=await Promise.all(tasks);
+    if (request!==routeRequest) return;
+    const choices=routes.map((options,index)=>{
+      const select=node("select","",node("label",index?"Itinéraire retour":"Itinéraire aller",results));
+      options.forEach((r,index)=>{
+        const time=Number.isFinite(r.durationMillis)?" · "+Math.round(r.durationMillis/60_000)+" min":"";
+        const detail=r.description?" via "+r.description:"";
+        select.add(new Option((index===0?"Recommandé":"Variante "+index)+detail+" · "+roundTripKm(r.distanceMeters).replace(".",",")+" km"+time,String(index)));
+      });
+      return select;
+    });
+    const useRoutes=()=>{
+      const distances=choices.map((choice,index)=>routes[index][Number(choice.value)].distanceMeters);
+      $("tripKm").value=roundTripKm(...distances);
+      distanceSource="Distance choisie avec Google Maps";
+      invalidateTrips();
+      tripMessage("Distance totale reportée. Vérifiez que le trajet choisi correspond au parcours effectué.");
+    };
+    for (const choice of choices) choice.onchange=()=>{
+      if (distanceSource) $("tripKm").value="";
+      distanceSource="";
+      invalidateTrips();
+    };
+    button("Reprendre ces distances",results,useRoutes);
+    results.hidden=false;
+    tripMessage("Choisissez chaque itinéraire, puis reprenez la distance.");
+  } catch {
+    if (request===routeRequest) tripMessage("Calcul Google Maps indisponible. Vérifiez la clé, les autorisations du site et les adresses. Vous pouvez aussi ouvrir Google Maps et reporter la distance.");
+  } finally { if (request===routeRequest) $("googleRoutes").disabled=false; }
+};
+
+function readTrip() {
+  const from=value("tripFrom"), to=value("tripTo");
+  const purpose=value("tripPurpose"), vehicle=value("tripVehicleText"), basis=value("tripBasis");
+  const km=value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
+  if (!from || !to || from===to || !purpose || !vehicle || !basis || !(Number(km)>0) || !(Number(rate)>0))
+    throw new Error("Renseignez l’objet, les deux adresses, le véhicule, la distance, le taux et sa référence.");
+  if (["tripKm","tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
+    throw new Error("Vérifiez la distance, le taux et les frais de péage ou de stationnement.");
+  const route=from+" → "+to+(value("tripDirection")==="return"?" → "+from:"");
+  return {category:mileage,purpose,route,vehicle,basis,km,rate,tolls,distanceSource,bulkTrip:true,files:[]};
+}
+
+function showTripYearCounts() {
+  const dates=[...$("tripDates").querySelectorAll(":checked")];
+  const counts=new Map();
+  for (const date of dates) {
+    const year=date.value.slice(0,4);
+    counts.set(year,(counts.get(year)||0)+1);
+  }
+  $("tripYearCounts").textContent=counts.size ? [...counts].map(([year,count])=>year+" · "+count+" trajet(s)"+(year===String(working.year)?"":" dans un brouillon distinct")).join(" / ") : "Aucune date cochée.";
+  $("insertTrips").disabled=!dates.length;
+}
+$("tripDates").onchange=showTripYearCounts;
+$("previewTrips").onclick=()=>{
+  invalidateTrips();
+  try {
+    const line=readTrip();
+    const frequency=Number(value("tripFrequency"));
+    const weekday=value("tripWeekday");
+    const dates=tripDates(value("tripStart"),value("tripEnd"),frequency,working.year,weekday===""?null:Number(weekday));
+    const alreadyEntered=[...working.lines,...drafts.filter(note=>Object.values(working.relatedYears||{}).includes(note.id)).flatMap(note=>note.lines)];
+    const candidates=dates.filter(date=>!alreadyEntered.some(l=>sameTrip(l,{...line,date})));
+    const parent=$("tripDates");
+    clear(parent);
+    const formatter=new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+    let skipped=0, unknown=0;
+    for (const date of candidates) {
+      const school=frequency?schoolDay(date):{label:"",known:true};
+      const label=node("label","",parent);
+      const check=node("input","",label);
+      check.type="checkbox"; check.value=date;
+      check.checked=!(school.label && $("skipSchoolBreaks").checked);
+      if (!check.checked) skipped++;
+      if (!school.known) unknown++;
+      label.append(formatter.format(new Date(date))+" "+date.slice(0,4)+(school.label?" · "+school.label:""));
+    }
+    $("tripCount").textContent=candidates.length+" trajet(s) proposé(s) à "+money(net(line))+" par trajet."+
+      (candidates.length===dates.length?"":" "+(dates.length-candidates.length)+" déjà saisi(s).")+
+      (skipped?" "+skipped+" date(s) décochée(s) pour vacances ou pont.":"");
+    showTripYearCounts();
+    $("tripPreview").hidden=false;
+    tripMessage(unknown?"Calendrier scolaire intégré indisponible pour "+unknown+" date(s). Vérifiez ces dates manuellement.":"Ajustez les dates cochées selon les trajets réellement effectués.");
+  } catch(error) { tripMessage(error.message); }
+};
+function appendTrips(note,added) {
+  const first=note.lines[0];
+  const blank=note.lines.length===1 && Object.keys(first).every(key=>["date","category","files"].includes(key)) &&
+    first.category===cleanLine().category && !first.files.length;
+  return {...note,lines:[...(blank?[]:note.lines),...added]};
+}
+let addingTrips=false;
+$("insertTrips").onclick=async()=>{
+  if (addingTrips) return;
+  addingTrips=true;
+  $("insertTrips").disabled=true;
+  try {
+    const line=readTrip();
+    const selected=[...$("tripDates").querySelectorAll(":checked")].map(check=>({...line,date:check.value,files:[]}));
+    if (!selected.length) return;
+    const current=working;
+    const currentYear=String(current.year);
+    const companionYear=selected.find(l=>l.date.slice(0,4)!==currentYear)?.date.slice(0,4);
+    if (!companionYear) {
+      const added=selected.filter(candidate=>!current.lines.some(existing=>sameTrip(existing,candidate)));
+      const next=appendTrips(current,added);
+      if (next.lines.length<current.lines.length+added.length) clear(rows);
+      current.lines=next.lines;
+      added.forEach(addRow);
+      update();
+      invalidateTrips();
+      tripMessage(added.length+" trajet(s) ajouté(s) à la note.");
+      return;
+    }
+    if (!current.person.trim()) { tripMessage("Renseignez le nom du déclarant avant de créer les brouillons par année."); return; }
+    const companionId=current.relatedYears?.[companionYear];
+    const latest=await all("drafts");
+    if (working!==current) return;
+    const companion=latest.find(d=>d.id===companionId && String(d.year)===companionYear &&
+      d.person===current.person && d.org===current.org && d.type===current.type) ||
+      {...fresh(),year:companionYear,person:current.person,address:current.address,place:current.place,
+        profileId:current.profileId,org:current.org,type:current.type,lines:[]};
+    const addedCurrent=selected.filter(l=>l.date.startsWith(currentYear+"-") && !current.lines.some(existing=>sameTrip(existing,l)));
+    const addedCompanion=selected.filter(l=>l.date.startsWith(companionYear+"-") && !companion.lines.some(existing=>sameTrip(existing,l)));
+    const updated=new Date().toISOString();
+    const next={...appendTrips(current,addedCurrent),updated,relatedYears:{...current.relatedYears,[companionYear]:companion.id}};
+    const other={...appendTrips(companion,addedCompanion),updated,relatedYears:{...companion.relatedYears,[currentYear]:current.id}};
+    await put("drafts",[next,other]);
+    drafts=await all("drafts");
+    showDrafts();
+    if (working===current) {
+      current.lines=next.lines;
+      current.relatedYears=next.relatedYears;
+      current.updated=updated;
+      baseline=fingerprint(next);
+      clear(rows);
+      current.lines.forEach(addRow);
+      update();
+      invalidateTrips();
+      tripMessage("Brouillons enregistrés · "+currentYear+" : "+addedCurrent.length+" trajet(s) ajouté(s) · "+companionYear+" : "+addedCompanion.length+" trajet(s) ajouté(s).");
+    }
+  } catch(error) { tripMessage(error.message || "Impossible d’enregistrer les trajets."); }
+  finally {
+    addingTrips=false;
+    if (!$("tripPreview").hidden) showTripYearCounts();
+  }
+};
+
+function clearAgenda() {
+  agendaRequest++;
+  agendaEvents=[];
+  $("agendaFile").value="";
+  $("agendaFile").disabled=false;
+  $("agendaSearch").value="";
+  $("agendaResults").hidden=true;
+  $("agendaStatus").textContent="";
+  clear($("agendaList"));
+}
+const foldAgendaText = s => s.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("fr");
+function renderAgenda() {
+  const query=foldAgendaText(value("agendaSearch"));
+  const matches=agendaEvents.filter(event=>foldAgendaText(event.title+" "+event.location).includes(query));
+  const list=$("agendaList");
+  clear(list);
+  $("agendaStatus").textContent=matches.length+" événement(s) sur "+agendaEvents.length+" pour "+working.year+
+    (matches.length>100 ? ". Affichage des 100 premiers. Affinez la recherche." : ".");
+  for (const event of matches.slice(0,100)) {
+    const label=[event.date.split("-").reverse().join("/"),event.title,event.location||"Lieu à renseigner"].join(" · ");
+    button(label,list,()=>{
+      $("tripBox").open=true;
+      $("tripPurpose").value=event.title;
+      $("tripToPlace").value="";
+      $("tripTo").value=event.location;
+      $("tripFrequency").value="0";
+      $("tripStart").value=event.date;
+      $("tripTolls").value="";
+      showRecurrence();
+      resetRoute();
+      tripMessage(event.location?"Vérifiez l’adresse, puis renseignez ou calculez la distance du trajet.":"L’agenda ne contient pas d’adresse pour cet événement. Renseignez le lieu d’arrivée.");
+      $("tripPurpose").focus();
+    });
+  }
+}
+$("agendaSearch").oninput=renderAgenda;
+$("agendaFile").onchange=async event=>{
+  const file=event.target.files[0];
+  if (!file) return;
+  clearAgenda();
+  const request=agendaRequest;
+  const year=String(working.year);
+  if (!/^\d{4}$/.test(year)) { $("agendaStatus").textContent="Renseignez d’abord l’année de la note."; return; }
+  $("agendaFile").disabled=true;
+  $("agendaStatus").textContent="Lecture de l’export Google Agenda…";
+  try {
+    const events=await readAgenda(file,year);
+    if (request!==agendaRequest) return;
+    agendaEvents=events;
+    $("agendaResults").hidden=!events.length;
+    renderAgenda();
+  } catch(error) {
+    if (request===agendaRequest) $("agendaStatus").textContent="Import impossible. Vérifiez le fichier .ics ou .zip et la connexion internet. "+(error.message||"");
+  } finally { if (request===agendaRequest) $("agendaFile").disabled=false; }
+};
+
+renderNote(fresh());
+try {
+  const [saved,accounting,config]=await Promise.all([all("drafts"),all("register"),all("config")]);
+  drafts=saved; register=accounting;
+  const logo=config.find(item=>item.id==="logo");
+  if (logo) setLogo(logo.blob);
+  else {
+    const image=$("logo");
+    image.onload=()=>{ image.hidden=false; };
+    image.onerror=()=>{ image.hidden=true; image.removeAttribute("src"); };
+    image.src=DEFAULT_LOGO;
+  }
+  profiles=config.filter(item=>item.id.startsWith("profile:"));
+  lastProfileId=config.find(item=>item.id==="lastProfile")?.value||"";
+  if (!isDirty()) renderNote(fresh());
+  else { fillProfileList(working.profileId); fillTripLists(); }
+  showDrafts(); showRegister();
+} catch { status("Le stockage local est indisponible dans ce navigateur."); }
+
+</script>
+</body>
+</html>
+
