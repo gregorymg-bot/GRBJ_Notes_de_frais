@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#a72b44">
+<meta name="theme-color" content="#241c31">
+<!-- pwa:start -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Frais GRBJ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<!-- pwa:end -->
 <title>GRBJ · Notes de frais</title>
 <style>
 :root{font:16px/1.5 system-ui,sans-serif;color:#232132;background:#f7f6fa;--accent:#a72b44;--line:#e4e0ea}
@@ -2106,6 +2115,9 @@ $("agendaFile").onchange=async event=>{
   } finally { if (request===agendaRequest) $("agendaFile").disabled=false; }
 };
 
+// Installation sur l’écran d’accueil (site publié en https uniquement).
+if ("serviceWorker" in navigator && location.protocol==="https:")
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
 renderNote(fresh());
 try {
   const [saved,accounting,config]=await Promise.all([all("drafts"),all("register"),all("config")]);
