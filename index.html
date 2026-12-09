@@ -78,6 +78,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .fiscal{font-size:.9rem;color:#4a3b5c}
 .recent{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}.recent button{min-height:38px;padding:.3rem .6rem;font-size:.85rem;font-weight:600;text-align:left}.recent .hint{width:100%;margin:0}
 .pick-hint{display:block;font-weight:400;margin-top:.2rem;overflow-wrap:anywhere}.pick-hint:empty{display:none}
+.stops-box{border-left:3px dotted #c8bdce;padding-left:.7rem;margin-left:.3rem}.stop{display:grid;grid-template-columns:1fr auto auto;gap:.4rem;align-items:end;margin:.4rem 0}.stop button{min-height:44px}.leg{display:grid;grid-template-columns:1fr 7.5rem;gap:.5rem;align-items:center;margin:.35rem 0;font-weight:600}.leg small{display:block;font-weight:400}
+.saved-trip{display:flex;gap:.3rem;align-items:stretch}.saved-trip button:first-child{border-color:var(--accent);color:var(--accent)}.saved-trip button+button{padding:.3rem .5rem}
+.fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
 .identity-section{padding:.4rem 1rem}.identity-head{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;min-height:48px;flex-wrap:wrap}.identity-head::-webkit-details-marker{display:none}
 .identity-label{font-weight:800;color:var(--accent)}#identitySummary{flex:1;font-weight:600;overflow-wrap:anywhere;min-width:12rem}.identity-edit{font-size:.85rem;font-weight:700;color:#4a3b5c;border:1px solid #c8bdce;border-radius:.5rem;padding:.2rem .6rem}
@@ -144,32 +147,32 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div id="agendaResults" hidden><label>Rechercher par titre ou lieu<input id="agendaSearch" type="search" placeholder="Compétition, réunion, gymnase…"></label><div id="agendaList" class="dates"></div></div>
 </details>
 <details class="tools-panel" id="tripBox"><summary>🚗 Ajouter un trajet</summary>
+<div id="savedTrips" class="recent"></div>
 <div id="recentTrips" class="recent"></div>
 <div class="grid">
 <label class="wide">Objet du déplacement<input id="tripPurpose" list="tripPurposes" placeholder="Entraînement, compétition, réunion…"></label>
 <datalist id="tripPurposes"><option value="Entraînement"><option value="Encadrement"><option value="Aide à l’entraînement"><option value="Compétition – juge"><option value="Réunion"></datalist>
-<label>Départ<select id="tripFromPlace"></select><small id="tripFromHint" class="hint pick-hint"></small></label>
-<label>Arrivée<select id="tripToPlace"></select><small id="tripToHint" class="hint pick-hint"></small></label>
-<label class="wide">Adresse de départ<input id="tripFrom" autocomplete="off" placeholder="N° et rue, commune"></label>
-<label class="wide">Adresse d’arrivée<input id="tripTo" autocomplete="off" placeholder="N° et rue, commune"></label>
-<label>Trajet<select id="tripDirection"><option value="return">Aller-retour (distance × 2)</option><option value="oneway">Aller simple</option></select><small class="hint pick-hint">Retour par un autre chemin : saisissez deux trajets « aller simple ».</small></label>
-<label>Distance aller (km)<input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
+<label class="wide">Départ<select id="tripFromPlace"></select><small id="tripFromHint" class="hint pick-hint"></small></label>
+<label class="wide">Adresse de départ<input id="tripFrom" autocomplete="off" placeholder="N° et rue, commune"><button type="button" class="fav" data-fav="tripFrom" hidden>☆ Enregistrer dans mes lieux habituels</button></label>
+<div id="tripStopsBox" class="wide stops-box" hidden><div id="tripStops"></div></div>
+<div class="wide"><button type="button" id="addStop">+ Ajouter une étape</button></div>
+<label class="wide"><span id="tripToTitle">Arrivée</span><select id="tripToPlace"></select><small id="tripToHint" class="hint pick-hint"></small></label>
+<label class="wide">Adresse d’arrivée<input id="tripTo" autocomplete="off" placeholder="N° et rue, commune"><button type="button" class="fav" data-fav="tripTo" hidden>☆ Enregistrer dans mes lieux habituels</button></label>
+<p class="wide hint compact"><a href="#" id="managePlaces">Gérer mes lieux habituels</a></p>
+<label class="wide">Trajet<select id="tripDirection"><option value="return">Aller-retour (distance × 2)</option><option value="oneway">Aller simple</option><option value="multi">Avec étapes ou arrivée différente</option></select><small id="tripDirectionHint" class="hint pick-hint"></small></label>
+<div id="tripLegs" class="wide"></div>
+<label id="tripKmLabel">Distance aller (km)<input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
 </div>
 <div class="actions route-buttons"><a id="openGoogle" class="button" target="_blank" rel="noopener">🗺️ Voir le trajet sur Google Maps</a></div>
 <p id="mapsHint" class="hint compact" hidden>Google Maps s’ouvre à côté : relevez la distance, puis revenez ici (bouton retour du téléphone). Votre saisie est conservée.</p>
 <div class="grid">
-<label>Répétition<select id="tripFrequency"><option value="0">Trajet unique</option><option value="7">Chaque semaine</option><option value="14">Toutes les deux semaines</option><option value="month">Chaque mois, même date (ex. le 15)</option><option value="month-rank">Chaque mois, même jour de semaine (ex. 2e samedi)</option></select></label>
+<label>Répétition<select id="tripFrequency"><option value="0">Trajet unique</option><option value="7">Chaque semaine</option><option value="14">Toutes les deux semaines</option><option value="month">Chaque mois, même date (ex. le 15)</option><option value="month-rank">Chaque mois, un jour de semaine (ex. 2e samedi)</option></select></label>
 <label><span id="tripStartTitle">Date du trajet</span><input id="tripStart" type="date"></label>
 <label id="tripEndLabel" hidden>Fin de la période<input id="tripEnd" type="date"></label>
-<label id="tripWeekdayLabel" hidden>Jour du trajet<select id="tripWeekday"><option value="">Même jour que le début de la période</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
+<label id="tripWeekdayLabel" hidden>Jour du trajet<select id="tripWeekday"><option value="">Choisir le jour…</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
+<label id="tripRankLabel" hidden>Quelle semaine du mois<select id="tripRank"><option value="1">1re</option><option value="2">2e</option><option value="3">3e</option><option value="4">4e</option><option value="5">Dernière</option></select></label>
 <label id="schoolBreakLabel" class="wide" hidden><input id="skipSchoolBreaks" type="checkbox" checked>Décocher les vacances et le pont de l’Ascension (académie de Grenoble, zone A)</label>
 </div>
-<fieldset id="annualSeasons" hidden>
-<legend>Saisons du club</legend>
-<p class="hint compact">Choisissez une saison, ou les deux si le jour, le lieu et le véhicule ne changent pas. Les dates des périodes sont modifiables.</p>
-<div id="annualSeasonFields" class="grid"></div>
-<div class="actions route-actions"><button type="button" id="bothSeasons" class="primary">Utiliser les deux saisons</button></div>
-</fieldset>
 <details class="tools-panel" id="tripMore"><summary id="tripMoreSummary">Véhicule, taux et péage</summary>
 <div class="grid">
 <label>Véhicule<select id="tripVehicle"></select></label>
@@ -181,7 +184,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div id="tripRateHelp" class="wide ratehelp"></div>
 </div>
 </details>
-<div class="actions route-actions"><button type="button" class="primary" id="previewTrips">Ajouter le trajet</button></div>
+<div class="actions route-actions"><button type="button" class="primary" id="previewTrips">Ajouter le trajet</button><button type="button" id="saveTripTemplate">☆ Mémoriser ce trajet</button></div>
 <div id="tripPreview" hidden><p id="tripCount" class="hint"></p><div id="tripDates" class="dates"></div><p id="tripYearCounts" class="hint"></p><div class="actions route-actions"><button class="primary" type="button" id="insertTrips">Ajouter les trajets cochés</button></div></div>
 <p id="tripStatus" class="hint compact" role="status"></p>
 </details>
@@ -250,7 +253,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "9 décembre 2026 (g)";
+const APP_VERSION = "9 décembre 2026 (l)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -412,18 +415,10 @@ function experience(siret, vendor, except) {
 
 const dayMs = 86_400_000;
 
-function annualSeasons(year, saved) {
-  const y=String(year);
-  if (!/^\d{4}$/.test(y)) return [];
-  return [
-    {key:"spring", title:"Fin de saison "+(Number(y)-1)+"–"+y, start:y+"-01-01", end:y+"-07-31"},
-    {key:"autumn", title:"Début de saison "+y+"–"+(Number(y)+1), start:y+"-09-01", end:y+"-12-31"}
-  ].map(period=>({...period,...(saved?.year===y ? saved[period.key] : {})}));
-}
 
 // Dates d’une série : fréquence "0" (trajet unique), "7", "14" (jours), "month" (même date chaque mois)
 // ou "month-rank" (même rang de jour de semaine chaque mois, par exemple le 2e samedi).
-function tripDates(start, end, frequency, year, weekday=null) {
+function tripDates(start, end, frequency, year, weekday=null, chosenRank=null) {
   frequency=String(frequency);
   const recurring=frequency!=="0";
   const first = Date.parse(start + "T00:00:00Z");
@@ -440,7 +435,7 @@ function tripDates(start, end, frequency, year, weekday=null) {
     const startDate=new Date(first);
     const day=startDate.getUTCDate();
     const targetWeekday=weekday!==null ? weekday : startDate.getUTCDay();
-    const rank=Math.ceil(day/7);
+    const rank=chosenRank || Math.ceil(day/7);
     for (let y=startDate.getUTCFullYear(), m=startDate.getUTCMonth(); ; m++) {
       const monthStart=Date.UTC(y,m,1);
       if (monthStart>last) break;
@@ -450,7 +445,7 @@ function tripDates(start, end, frequency, year, weekday=null) {
       else {
         const firstWeekday=(targetWeekday-new Date(monthStart).getUTCDay()+7)%7+1;
         let d=firstWeekday+(rank-1)*7;
-        if (d>daysInMonth) d-=7;   // 5e occurrence absente : dernière du mois
+        while (d>daysInMonth) d-=7;   // « dernière » ou 5e occurrence absente : dernière du mois
         date=Date.UTC(y,m,d);
       }
       if (date>=first && date<=last) dates.push(iso(date));
@@ -468,9 +463,10 @@ function sameTrip(a,b) {
   return a.category === b.category && ["date","purpose","route","vehicle"].every(k => normalized(a[k]) === normalized(b[k]));
 }
 
-function mapsDirections(origin, destination) {
+function mapsDirections(origin, destination, waypoints=[]) {
   const mapValue = location => typeof location === "string" ? location : location.lat + "," + location.lng;
   const params = new URLSearchParams({api:"1", origin:mapValue(origin), destination:mapValue(destination), travelmode:"driving"});
+  if (waypoints.length) params.set("waypoints", waypoints.map(mapValue).join("|"));
   return "https://www.google.com/maps/dir/?" + params;
 }
 
@@ -828,7 +824,7 @@ form.oninput = event => {
     applyTripRate(); refreshTripRateHelp();
   }
   if (["person","address","place"].includes(name)) syncIdentity();
-  if (name==="month" || name==="type") showAnnualSeasons();
+  if (name==="month" && $("tripFrequency").value!=="0") setSeriesPeriod();
   if (name==="address") showProfileLists();
   update();
 };
@@ -885,7 +881,8 @@ function addRow(line) {
     });
     const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
     row.querySelector("h3").textContent = [date, line.purpose || line.category, money(net(line))].join(" · ");
-    const missing = (!isMileage && !isFixed && !line.files.length) || !tollProofOk(line, working.lines);
+    // Justificatif exigé seulement pour une dépense d’un montant supérieur à 0 €.
+    const missing = (!isMileage && !isFixed && cents(line.amount) > 0 && !line.files.length) || !tollProofOk(line, working.lines);
     const badge = row.querySelector(".row-files");
     badge.textContent = line.files.length ? "📎 "+line.files.length : missing ? (isMileage ? "justificatif péage manquant" : "justificatif manquant") : "";
     badge.className = "row-files"+(missing ? " missing" : "");
@@ -985,11 +982,12 @@ $("addLine").onclick=()=>{
 $("addTrip").onclick=()=>{
   const box=$("tripBox");
   box.open=true;
+  showSavedTrips();
   showRecentTrips();
   box.scrollIntoView({behavior:"smooth",block:"start"});
   $("tripPurpose").focus({preventScroll:true});
 };
-$("tripBox").addEventListener("toggle",()=>{ if ($("tripBox").open) showRecentTrips(); });
+$("tripBox").addEventListener("toggle",()=>{ if ($("tripBox").open) { showSavedTrips(); showRecentTrips(); } });
 $("collapseLines").onclick=()=>rows.querySelectorAll("[data-row-details]").forEach(d=>d.open=false);
 function showRateHelp(container, vehicle, year, currentRate, apply) {
   clear(container);
@@ -1019,7 +1017,7 @@ function validate() {
   const checks=[
     [l=>cents(l.paid)>gross(l),"La part déjà remboursée dépasse le montant de cette dépense."],
     [l=>working.type!=="employee" && l.category===fixed,"L’allocation forfaitaire est réservée aux notes de salarié. Changez la catégorie."],
-    [l=>l.category!==mileage && l.category!==fixed && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."],
+    [l=>l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."],
     [l=>!tollProofOk(l,working.lines),"Joignez le justificatif du péage (ticket ou relevé de télépéage) à ce trajet."]
   ];
   for (const [test,message] of checks) {
@@ -1940,6 +1938,7 @@ async function storeProfile(profile) {
   await put("config",[profile,{id:"lastProfile",value:profile.id}]);
   renderIdentity();
   fillTripLists();
+  if (isCircuit()) renderStops();
 }
 // Les coordonnées saisies mettent à jour le profil seulement depuis une note nouvelle ou de l’année en cours.
 const updatesProfile = () => !working.updated || Number(working.year) >= Number(today().slice(0,4));
@@ -2098,9 +2097,11 @@ function routeLocation(address) {
 
 function updateMapLinks() {
   const from=value("tripFrom"), to=value("tripTo");
-  const visible=!!(from && to && from!==to);
+  const stops=isCircuit() ? tripStops.map(s=>s.address.trim()).filter(Boolean) : [];
+  const visible=!!(from && to && (from!==to || stops.length));
   $("openGoogle").hidden=!visible;
-  $("openGoogle").href=visible?mapsDirections(routeLocation(from),routeLocation(to)):"";
+  $("openGoogle").href=visible?mapsDirections(routeLocation(from),routeLocation(to),stops.map(routeLocation)):"";
+  if (isCircuit()) renderLegs();
 }
 
 function invalidateTrips() { $("tripPreview").hidden=true; syncTripFields(); refreshTripRateHelp(); kmHint(); }
@@ -2142,7 +2143,7 @@ function tripRoute() {
   const from=value("tripFrom"), to=value("tripTo");
   return from && to ? from+" → "+to+(value("tripDirection")==="return"?" → "+from:"") : "";
 }
-const oneWay = line => line.oneWayKm || String(Math.round(Number(line.km)/(line.route.split(" → ").length===3?2:1)*100)/100);
+const oneWay = line => line.oneWayKm || String(Math.round(Number(line.km)/(line.route.split(" → ").length===3 && !line.legs?2:1)*100)/100);
 let kmMemo="";
 function kmHint() {
   const km=Number(value("tripKm")), back=value("tripDirection")==="return";
@@ -2153,11 +2154,11 @@ function fillKnownDistance() {
   const route=tripRoute();
   kmMemo="";
   if (!route) return;
+  if (isCircuit()) return;
   const [from,to]=route.split(" → ");
-  const match=pastTrips().filter(l=>{ const p=l.route.split(" → "); return p[0]===from && p[1]===to; }).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const match=knownLeg(from,to);
   if (!match) return;
-  $("tripKm").value=oneWay(match);
-  distanceSource=match.distanceSource||"";
+  $("tripKm").value=match.km;
   kmMemo="Reprise du trajet du "+frDate(match.date)+".";
 }
 function showRecentTrips() {
@@ -2173,10 +2174,31 @@ function showRecentTrips() {
   node("p","Refaire un trajet habituel :",box).className="hint";
   const placeName=address=>[...clubPlaces,...(activeProfile()?.places||[]),{label:"Domicile",address:oneLine(working.address)}].find(p=>p.address===address)?.label||address.split(",")[0];
   for (const line of recent) {
-    const [from,to,back]=line.route.split(" → ");
+    const parts=line.route.split(" → ");
+    const [from,to,back]=parts;
+    if (line.legs || (parts.length>2 && !(parts.length===3 && back===from))) {
+      button("↺ "+line.purpose+" · "+parts.map(placeLabel).join(" → ")+" · "+kmText(line.km)+" km",box,()=>{
+        $("tripPurpose").value=line.purpose;
+        $("tripDirection").value="multi";
+        for (const [select,input,address] of [["tripFromPlace","tripFrom",parts[0]],["tripToPlace","tripTo",parts.at(-1)]]) {
+          $(select).value=[...$(select).options].some(o=>o.value===address)?address:"";
+          $(input).value=address;
+        }
+        tripStops=parts.slice(1,-1).map(address=>({address}));
+        if ([...$("tripVehicle").options].some(o=>o.value===line.vehicle)) $("tripVehicle").value=line.vehicle;
+        $("tripVehicleText").value=line.vehicle||$("tripVehicleText").value;
+        applyTripRate();
+        $("tripTolls").value=line.tolls||"";
+        setCircuitMode(); renderStops(); invalidateTrips();
+        tripMessage("Circuit repris. Choisissez la date, puis touchez « Ajouter le trajet ».");
+        $("tripStart").focus();
+      });
+      continue;
+    }
     button("↺ "+line.purpose+" · "+placeName(to)+" · "+kmText(oneWay(line))+" km"+(back===from?" × 2":""),box,()=>{
       $("tripPurpose").value=line.purpose;
       $("tripDirection").value=back===from?"return":"oneway";
+      tripStops=[]; setCircuitMode();
       for (const [select,input,address] of [["tripFromPlace","tripFrom",from],["tripToPlace","tripTo",to]]) {
         $(select).value=[...$(select).options].some(o=>o.value===address)?address:"";
         $(input).value=address;
@@ -2203,69 +2225,16 @@ function setTripYear() {
     if (!input.value || input.value<input.min || input.value>input.max) input.value=today().startsWith(year+"-")?today():year+"-01-01";
   }
 }
-// Périodes retenues pour une série : une saison, ou les deux (janvier–juillet et septembre–décembre) sans le creux d’été.
-let tripPeriods=null;
-function showAnnualSeasons() {
-  const box=$("annualSeasons");
-  const parent=$("annualSeasonFields");
-  clear(parent);
-  const seasons=annualSeasons(working.year,working.seasonPeriods);
-  box.hidden=!seasons.length || value("tripFrequency")==="0" || (working.type!=="waiver" && !!working.month);
-  if (box.hidden) return;
-  const year=String(working.year);
-  const inputs=[];
-  for (const season of seasons) {
-    const card=node("div","",parent);
-    card.className="tools-panel";
-    node("h3",season.title,card);
-    const fields={};
-    for (const [field,title] of [["start","Du"],["end","Au"]]) {
-      const input=node("input","",node("label",title,card));
-      input.type="date";
-      input.min=year+"-01-01"; input.max=year+"-12-31"; input.required=true;
-      input.value=season[field];
-      input.oninput=()=>{
-        const periods=working.seasonPeriods?.year===year ? working.seasonPeriods : {year};
-        working.seasonPeriods={...periods,[season.key]:{start:fields.start.value,end:fields.end.value}};
-        tripPeriods=null; invalidateTrips();
-      };
-      fields[field]=input;
-    }
-    inputs.push({season,fields});
-    const actions=node("div","",card);
-    actions.className="actions route-actions";
-    button("Cette saison seulement",actions,()=>{
-      if (!checkPeriod(fields)) return;
-      tripPeriods=null;
-      $("tripStart").value=fields.start.value;
-      $("tripEnd").value=fields.end.value;
-      invalidateTrips();
-      tripMessage(season.title+" · période reprise. Vérifiez le jour, puis touchez « Voir les dates de la série ».");
-    });
-  }
-  $("bothSeasons").onclick=()=>{
-    if (!inputs.every(({fields})=>checkPeriod(fields))) return;
-    const ranges=inputs.map(({fields})=>[fields.start.value,fields.end.value]).sort((x,y)=>x[0].localeCompare(y[0]));
-    tripPeriods=ranges;
-    $("tripStart").value=ranges[0][0];
-    $("tripEnd").value=ranges.at(-1)[1];
-    invalidateTrips();
-    tripMessage("Deux saisons retenues : "+ranges.map(([a,b])=>frDate(a)+" au "+frDate(b)).join(" et ")+". Touchez « Voir les dates de la série ».");
-  };
-}
-function checkPeriod(fields) {
-  if (!fields.start.reportValidity() || !fields.end.reportValidity()) return false;
-  if (fields.start.value>fields.end.value) { tripMessage("La date de fin d’une saison doit suivre sa date de début."); return false; }
-  return true;
-}
 function resetTripForm() {
   for (const key of ["tripPurpose","tripFrom","tripTo","tripVehicleText","tripRate","tripTolls","tripBasis","tripStart","tripEnd","tripFromPlace","tripToPlace","tripVehicle"]) $(key).value="";
   $("tripFrequency").value="0";
-  tripPeriods=null;
   $("tripTollProof").value="";
   $("tripDirection").value="return";
+  tripStops=[]; clear($("tripStops")); setCircuitMode();
   $("tripEndLabel").hidden=true;
   $("tripWeekdayLabel").hidden=true;
+  $("tripRankLabel").hidden=true;
+  $("tripRank").value="1";
   $("tripWeekday").value="";
   $("tripStartTitle").textContent="Date du trajet";
   $("previewTrips").textContent="Ajouter le trajet";
@@ -2276,12 +2245,11 @@ function resetTripForm() {
   if (working.address) $("tripFromPlace").value=$("tripFrom").value=oneLine(working.address);
   preselectVehicle();
   setTripYear();
-  showAnnualSeasons();
   resetRoute();
   clearAgenda();
 }
 form.elements.address.addEventListener("input",fillTripLists);
-form.elements.year.addEventListener("input",()=>queueMicrotask(()=>{setTripYear(); showAnnualSeasons(); applyTripRate(); invalidateTrips(); clearAgenda();}));
+form.elements.year.addEventListener("input",()=>queueMicrotask(()=>{setTripYear(); if (value("tripFrequency")!=="0") setSeriesPeriod(); applyTripRate(); invalidateTrips(); clearAgenda();}));
 for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripTo"],["tripVehicle","tripVehicleText"]]) {
   $(select).onchange=()=>{
     $(input).value=value(select);
@@ -2292,40 +2260,52 @@ for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripT
 }
 for (const [input,select] of [["tripFrom","tripFromPlace"],["tripTo","tripToPlace"]])
   $(input).oninput=()=>{ $(select).value=""; resetRoute(); };
-$("tripDirection").onchange=()=>{ updateMapLinks(); if (!value("tripKm")) fillKnownDistance(); invalidateTrips(); };
+$("tripDirection").onchange=()=>{ setCircuitMode(); updateMapLinks(); if (!isCircuit() && !value("tripKm")) fillKnownDistance(); invalidateTrips(); };
 $("tripKm").oninput=()=>{ distanceSource=""; kmMemo=""; invalidateTrips(); };
 $("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; applyTripRate(); invalidateTrips(); };
+// Série : par défaut toute l’année de la note (ou son mois). Les vacances scolaires et l’été sont décochés
+// automatiquement ; la période se règle avec les dates de début et de fin.
+function setSeriesPeriod() {
+  const year=String(working.year);
+  if (!/^\d{4}$/.test(year)) return;
+  const month=working.type!=="waiver" && working.month;
+  $("tripStart").value=month ? year+"-"+month+"-01" : year+"-01-01";
+  $("tripEnd").value=month ? new Date(Date.UTC(Number(year),Number(month),0)).toISOString().slice(0,10) : year+"-12-31";
+}
 function showRecurrence() {
   const frequency=value("tripFrequency"), single=frequency==="0";
+  const wasSingle=$("tripEndLabel").hidden;
   $("previewTrips").textContent=single?"Ajouter le trajet":"Voir les dates de la série";
   $("tripEndLabel").hidden=$("schoolBreakLabel").hidden=single;
   $("tripWeekdayLabel").hidden=single || frequency==="month";
+  $("tripRankLabel").hidden=frequency!=="month-rank";
   $("tripStartTitle").textContent=single?"Date du trajet":"Début de la période";
-  if (single) tripPeriods=null;
+  if (!single && wasSingle) setSeriesPeriod();
+  if (single && !wasSingle) $("tripStart").value=today().startsWith(String(working.year)+"-")?today():working.year+"-01-01";
   setTripYear();
-  showAnnualSeasons();
   invalidateTrips();
 }
 $("tripFrequency").onchange=showRecurrence;
 $("skipSchoolBreaks").onchange=invalidateTrips;
 $("tripWeekday").onchange=invalidateTrips;
 for (const key of ["tripPurpose","tripRate","tripTolls","tripBasis"]) $(key).oninput=invalidateTrips;
-for (const key of ["tripStart","tripEnd"]) $(key).oninput=()=>{ tripPeriods=null; invalidateTrips(); };
+for (const key of ["tripStart","tripEnd","tripRank"]) $(key).oninput=invalidateTrips;
 
 // Aller-retour vers Google Maps : la saisie du trajet est mise de côté, puis reprise au retour,
 // même si le téléphone a fermé l’application entre-temps.
-const tripFieldIds=["tripPurpose","tripFromPlace","tripFrom","tripToPlace","tripTo","tripDirection","tripKm","tripVehicle","tripVehicleText","tripTolls","tripRate","tripBasis","tripFrequency","tripStart","tripEnd","tripWeekday"];
+const tripFieldIds=["tripPurpose","tripFromPlace","tripFrom","tripToPlace","tripTo","tripDirection","tripKm","tripVehicle","tripVehicleText","tripTolls","tripRate","tripBasis","tripFrequency","tripStart","tripEnd","tripWeekday","tripRank"];
 let awaitingMaps=false;
 $("openGoogle").addEventListener("click",()=>{
   awaitingMaps=true;
   $("mapsHint").hidden=false;
-  const snapshot={id:"tripResume",at:Date.now(),mode:entryMode,note:structuredClone(working),fields:Object.fromEntries(tripFieldIds.map(key=>[key,$(key).value]))};
+  const snapshot={id:"tripResume",at:Date.now(),mode:entryMode,note:structuredClone(working),fields:Object.fromEntries(tripFieldIds.map(key=>[key,$(key).value])),
+    stops:structuredClone(tripStops),legs:[...$("tripLegs").querySelectorAll("input")].map(i=>[i.dataset.key,i.value])};
   put("config",[snapshot]).catch(()=>{});
 });
 function backFromMaps() {
   $("tripBox").open=true;
-  $("tripKm").scrollIntoView({block:"center"});
-  $("tripKm").focus({preventScroll:true});
+  const target=isCircuit() ? ([...$("tripLegs").querySelectorAll("input")].find(i=>!i.value) || $("tripLegs").querySelector("input")) : $("tripKm");
+  if (target) { target.scrollIntoView({block:"center"}); target.focus({preventScroll:true}); }
   tripMessage("De retour de Google Maps : saisissez la distance aller, puis ajoutez le trajet.");
   transaction("config","readwrite",store=>store.delete("tripResume")).catch(()=>{});
 }
@@ -2340,6 +2320,10 @@ function resumeTrip(snapshot) {
   renderNote(snapshot.note);
   for (const key of tripFieldIds) if (snapshot.fields[key]!==undefined) $(key).value=snapshot.fields[key];
   showRecurrence();
+  for (const key of ["tripStart","tripEnd"]) if (snapshot.fields[key]) $(key).value=snapshot.fields[key];
+  tripStops=snapshot.stops||[]; setCircuitMode(); renderStops();
+  for (const [key,val] of snapshot.legs||[]) { const input=$("tripLegs").querySelector('input[data-key="'+CSS.escape(key)+'"]'); if (input && val) input.value=val; }
+  legTotal();
   updateMapLinks();
   invalidateTrips();
   $("mapsHint").hidden=false;
@@ -2347,18 +2331,235 @@ function resumeTrip(snapshot) {
   status("Saisie du trajet reprise.");
   return true;
 }
+// Circuit : départ, étapes intermédiaires, arrivée finale ; une distance par tronçon.
+let tripStops=[];
+const isCircuit = () => value("tripDirection")==="multi";
+function circuitPoints() { return [value("tripFrom"),...tripStops.map(s=>s.address.trim()),value("tripTo")]; }
+function placeOptions() {
+  const profile=activeProfile(), home=oneLine(working.address);
+  return [...(home?[{label:"🏠 Domicile",address:home}]:[]),...(profile?.places||[]).filter(p=>p.address!==home),...clubPlaces];
+}
+function placeLabel(address) {
+  const known=placeOptions().find(p=>addressKey(p.address)===addressKey(address));
+  return known ? known.label.replace("🏠 ","") : (townOf(address) || address.split(",")[0]);
+}
+// Distance d’un tronçon déjà parcouru (dans un sens ou dans l’autre), d’après les trajets enregistrés.
+function knownLeg(from,to) {
+  const same=(a,b)=>addressKey(a)===addressKey(b);
+  let best=null;
+  for (const line of pastTrips()) {
+    const parts=line.route.split(" → ");
+    const legs=line.legs || (parts.length===3 && same(parts[0],parts[2]) ? [{from:parts[0],to:parts[1],km:Number(line.km)/2},{from:parts[1],to:parts[2],km:Number(line.km)/2}]
+      : parts.length===2 ? [{from:parts[0],to:parts[1],km:Number(line.km)}] : []);
+    for (const leg of legs) {
+      if (!((same(leg.from,from) && same(leg.to,to)) || (same(leg.from,to) && same(leg.to,from)))) continue;
+      if (!best || line.date>best.date) best={km:String(Math.round(leg.km*100)/100),date:line.date};
+    }
+  }
+  return best;
+}
+function renderStops() {
+  const box=$("tripStops");
+  clear(box);
+  tripStops.forEach((stop,index)=>{
+    const row=node("div","",box); row.className="stop";
+    const label=node("label","Étape "+(index+1),row);
+    const select=node("select","",label);
+    for (const place of placeOptions()) select.add(new Option(place.label,place.address));
+    select.add(new Option("Autre adresse…",""));
+    select.value=placeOptions().some(p=>p.address===stop.address)?stop.address:"";
+    const input=node("input","",label); input.placeholder="N° et rue, commune"; input.value=stop.address; input.hidden=!!select.value;
+    select.onchange=()=>{ stop.address=select.value; input.value=select.value; input.hidden=!!select.value; if (!select.value) input.focus(); renderLegs(); updateMapLinks(); };
+    input.oninput=()=>{ stop.address=input.value; renderLegs(); updateMapLinks(); };
+    const fav=node("button","☆ Enregistrer dans mes lieux habituels",label); fav.type="button"; fav.className="fav"; fav.hidden=!!select.value || !stop.address.trim();
+    input.addEventListener("input",()=>{ fav.hidden=!input.value.trim(); });
+    fav.onclick=async()=>{ if (await saveFavorite(input.value)) renderStops(); };
+    const up=button("↑",row,()=>{ if (index) { [tripStops[index-1],tripStops[index]]=[tripStops[index],tripStops[index-1]]; renderStops(); } });
+    up.disabled=!index; up.setAttribute("aria-label","Monter l’étape "+(index+1));
+    const remove=button("✕",row,()=>{ tripStops.splice(index,1); renderStops(); });
+    remove.setAttribute("aria-label","Retirer l’étape "+(index+1));
+  });
+  renderLegs(); updateMapLinks();
+}
+function renderLegs() {
+  const box=$("tripLegs");
+  const previous=Object.fromEntries([...box.querySelectorAll("input")].map(i=>[i.dataset.key,i.value]));
+  clear(box);
+  if (!isCircuit()) return;
+  const points=circuitPoints();
+  node("p","Distance de chaque tronçon (km)",box).className="subhead";
+  points.slice(1).forEach((to,index)=>{
+    const from=points[index], key=addressKey(from)+"|"+addressKey(to);
+    const row=node("label","",box); row.className="leg";
+    const text=node("span",(placeLabel(from)||"?")+" → "+(placeLabel(to)||"?"),row);
+    const input=node("input","",row);
+    input.type="number"; input.min=".01"; input.step=".01"; input.inputMode="decimal"; input.dataset.key=key;
+    const memo=from && to ? knownLeg(from,to) : null;
+    input.value=previous[key] ?? (memo?.km || "");
+    if (memo && !previous[key]) node("small","repris du "+frDate(memo.date),text);
+    input.oninput=()=>legTotal();
+  });
+  legTotal();
+}
+function legTotal() {
+  if (!isCircuit()) return;
+  const values=[...$("tripLegs").querySelectorAll("input")].map(i=>Number(i.value)||0);
+  const total=Math.round(values.reduce((a,b)=>a+b,0)*100)/100;
+  $("tripKmHint").textContent="";
+  $("tripDirectionHint").textContent=(total>0?"Distance totale du circuit : "+kmText(total)+" km.":values.length?"Saisissez la distance de chaque tronçon ci-dessous.":"")+
+    (tripStops.length>9?" Le nombre d’étapes n’est pas limité ici, mais Google Maps peut ne pas toutes les afficher : vérifiez les derniers tronçons séparément.":"");
+  $("tripPreview").hidden=true;
+}
+function setCircuitMode() {
+  const circuit=isCircuit();
+  $("tripStopsBox").hidden=!circuit;
+  $("tripKmLabel").hidden=circuit;
+  $("tripToTitle").textContent=circuit?"Arrivée finale":"Arrivée";
+  $("tripDirectionHint").textContent="";
+  if (circuit) renderLegs(); else clear($("tripLegs"));
+}
+$("addStop").onclick=()=>{
+  if (!isCircuit()) {
+    if (value("tripDirection")==="return" && value("tripTo") && value("tripFrom")) {
+      // Aller-retour → circuit : la destination devient la première étape et l’arrivée revient au départ.
+      tripStops=[{address:value("tripTo")}];
+      $("tripTo").value=value("tripFrom");
+      $("tripToPlace").value=[...$("tripToPlace").options].some(o=>o.value===value("tripFrom"))?value("tripFrom"):"";
+    }
+    $("tripDirection").value="multi";
+    setCircuitMode(); syncTripFields();
+  }
+  tripStops.push({address:""});
+  renderStops();
+  $("tripStops").lastElementChild?.querySelector("select")?.focus();
+};
+// Lieux habituels : une adresse saisie dans un trajet peut être enregistrée d’un appui, avec un nom.
+async function saveFavorite(address) {
+  address=String(address||"").trim();
+  if (!address) return null;
+  const label=(prompt("Nom de ce lieu habituel (par exemple Travail, Comité, Gymnase de Crolles) :",townOf(address)||"")||"").trim();
+  if (!label) return null;
+  const profile=ensureProfile();
+  if (!profile) { status("Indiquez d’abord votre nom dans le bloc Déclarant."); $("identityBox").open=true; form.elements.person.focus(); return null; }
+  const position=profile.places.findIndex(p=>p.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
+  if (position<0) profile.places.push({label,address}); else profile.places[position]={label,address};
+  await storeProfile(profile);
+  status("« "+label+" » ajouté à vos lieux habituels.");
+  return address;
+}
+for (const fav of document.querySelectorAll("[data-fav]")) {
+  const input=$(fav.dataset.fav), select=$(fav.dataset.fav+"Place");
+  input.addEventListener("input",()=>{ fav.hidden=!input.value.trim(); });
+  fav.onclick=async()=>{
+    const address=await saveFavorite(input.value);
+    if (!address) return;
+    select.value=address; $(fav.dataset.fav).value=address; fav.hidden=true;
+    syncTripFields(); if (isCircuit()) renderStops();
+  };
+}
+$("managePlaces").onclick=event=>{
+  event.preventDefault();
+  $("identityBox").open=true; $("placeForm").open=true;
+  $("profilePlaces").scrollIntoView({behavior:"smooth",block:"center"});
+  $("placeName").focus({preventScroll:true});
+};
+// Trajets mémorisés : modèles nommés (objet, lieux, étapes, distances, véhicule, péage, répétition),
+// conservés dans le profil et réutilisables d’un appui, pour les notes comme pour les abandons.
+function captureTrip() {
+  const circuit=isCircuit();
+  return {
+    purpose:value("tripPurpose"), from:value("tripFrom"), to:value("tripTo"), direction:value("tripDirection"),
+    stops:circuit?tripStops.map(s=>s.address.trim()).filter(Boolean):[],
+    legs:circuit?[...$("tripLegs").querySelectorAll("input")].map(i=>i.value):[],
+    km:circuit?"":value("tripKm"), vehicle:value("tripVehicleText"), tolls:value("tripTolls"),
+    frequency:value("tripFrequency"), weekday:value("tripWeekday"), rank:value("tripRank")
+  };
+}
+function applyTemplate(t) {
+  $("tripPurpose").value=t.purpose||"";
+  $("tripDirection").value=t.direction||"return";
+  for (const [select,input,address] of [["tripFromPlace","tripFrom",t.from],["tripToPlace","tripTo",t.to]]) {
+    $(select).value=[...$(select).options].some(o=>o.value===address)?address:"";
+    $(input).value=address||"";
+  }
+  tripStops=(t.stops||[]).map(address=>({address}));
+  setCircuitMode(); renderStops();
+  [...$("tripLegs").querySelectorAll("input")].forEach((input,i)=>{ if (t.legs?.[i]) input.value=t.legs[i]; });
+  legTotal();
+  if (t.vehicle) {
+    if ([...$("tripVehicle").options].some(o=>o.value===t.vehicle)) $("tripVehicle").value=t.vehicle;
+    else $("tripVehicle").value="";
+    $("tripVehicleText").value=t.vehicle;
+  }
+  applyTripRate();
+  $("tripTolls").value=t.tolls||"";
+  $("tripFrequency").value=t.frequency||"0";
+  $("tripWeekday").value=t.weekday||"";
+  $("tripRank").value=t.rank||"1";
+  updateMapLinks();
+  showRecurrence();
+  if (!isCircuit()) { $("tripKm").value=t.km||""; kmMemo=""; }
+  invalidateTrips();
+}
+function showSavedTrips() {
+  const box=$("savedTrips");
+  clear(box);
+  const trips=activeProfile()?.trips||[];
+  if (!trips.length) return;
+  node("p","Mes trajets mémorisés :",box).className="hint";
+  trips.forEach((trip,index)=>{
+    const row=node("span","",box); row.className="saved-trip";
+    button("★ "+trip.label,row,()=>{
+      applyTemplate(trip);
+      tripMessage("« "+trip.label+" » repris. "+(value("tripFrequency")==="0"?"Choisissez la date, puis touchez « Ajouter le trajet ».":"Vérifiez la période, puis touchez « Voir les dates de la série »."));
+      $("tripStart").focus();
+    });
+    const remove=button("✕",row,async()=>{
+      if (!confirm("Oublier le trajet mémorisé « "+trip.label+" » ? Les trajets déjà saisis ne changent pas.")) return;
+      const profile=activeProfile();
+      profile.trips.splice(index,1);
+      await storeProfile(profile);
+      showSavedTrips();
+    });
+    remove.setAttribute("aria-label","Oublier "+trip.label);
+  });
+}
+$("saveTripTemplate").onclick=async()=>{
+  const trip=captureTrip();
+  const points=[trip.from,...trip.stops,trip.to];
+  if (!trip.purpose || points.some(p=>!p)) { tripMessage("Renseignez au moins l’objet, le départ et l’arrivée avant de mémoriser le trajet."); return; }
+  const suggestion=trip.purpose+" · "+(trip.direction==="multi"?[...trip.stops,trip.to]:[trip.to]).map(placeLabel).join(" → ");
+  const label=(prompt("Nom du trajet mémorisé :",suggestion)||"").trim();
+  if (!label) return;
+  const profile=ensureProfile();
+  if (!profile) { status("Indiquez d’abord votre nom dans le bloc Déclarant."); $("identityBox").open=true; return; }
+  profile.trips ||= [];
+  const position=profile.trips.findIndex(t=>t.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
+  if (position<0) profile.trips.push({label,...trip}); else profile.trips[position]={label,...trip};
+  await storeProfile(profile);
+  showSavedTrips();
+  status("Trajet « "+label+" » mémorisé. Il est proposé en haut de « + Trajet », pour les notes comme pour les abandons.");
+};
 function readTrip() {
   const from=value("tripFrom"), to=value("tripTo");
   const purpose=value("tripPurpose"), vehicle=value("tripVehicleText"), basis=value("tripBasis");
-  const km=value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
+  const circuit=isCircuit();
+  const points=circuitPoints();
+  const legInputs=[...$("tripLegs").querySelectorAll("input")];
+  const legsOk=circuit ? points.every(Boolean) && legInputs.length===points.length-1 && legInputs.every(i=>Number(i.value)>0) && points.slice(1).every((p,i)=>addressKey(p)!==addressKey(points[i])) : true;
+  const km=circuit ? String(Math.round(legInputs.reduce((a,i)=>a+Number(i.value),0)*100)/100) : value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
   const needsProof=Number(tolls)>0 && !$("tripTollProof").files.length;
-  const missing=[!purpose&&"l’objet",(!from||!to||from===to)&&"deux adresses différentes",!(Number(km)>0)&&"la distance aller",!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
+  const missing=[!purpose&&"l’objet",circuit ? (!points.every(Boolean)&&"les adresses du circuit") : ((!from||!to||from===to)&&"deux adresses différentes"),circuit ? (!legsOk&&points.every(Boolean)&&"la distance de chaque tronçon") : (!(Number(km)>0)&&"la distance aller"),!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
   if (missing.length) {
     if (!vehicle || !(Number(rate)>0) || !basis || needsProof) $("tripMore").open=true;
     throw new Error("Il manque "+missing.join(", ").replace(/, ([^,]*)$/," et $1")+".");
   }
-  if (["tripKm","tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
+  if ([...(circuit?[]:["tripKm"]),"tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
     throw new Error("Vérifiez la distance, le taux et les frais de péage ou de stationnement.");
+  if (circuit) {
+    const legs=points.slice(1).map((to,i)=>({from:points[i],to,km:Number(legInputs[i].value)}));
+    return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,basis,km,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+  }
   const back=value("tripDirection")==="return";
   const route=from+" → "+to+(back?" → "+from:"");
   // La distance saisie est toujours celle de l’aller ; un aller-retour compte le double.
@@ -2383,8 +2584,8 @@ $("previewTrips").onclick=()=>{
     const line=readTrip();
     const frequency=value("tripFrequency"), recurring=frequency!=="0";
     const weekday=value("tripWeekday");
-    const dates=tripDates(value("tripStart"),value("tripEnd"),frequency,working.year,weekday===""?null:Number(weekday))
-      .filter(date=>!recurring || !tripPeriods || tripPeriods.some(([a,b])=>date>=a && date<=b));
+    if (["7","14","month-rank"].includes(frequency) && weekday==="") { $("tripWeekday").focus(); throw new Error("Choisissez le jour du trajet."); }
+    const dates=tripDates(value("tripStart"),value("tripEnd"),frequency,working.year,weekday===""?null:Number(weekday),Number(value("tripRank")));
     const alreadyEntered=[...working.lines,...drafts.filter(note=>Object.values(working.relatedYears||{}).includes(note.id)).flatMap(note=>note.lines)];
     const candidates=dates.filter(date=>!alreadyEntered.some(l=>sameTrip(l,{...line,date})));
     const parent=$("tripDates");
