@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div class="actions route-buttons"><a id="openGoogle" class="button" target="_blank" rel="noopener">🗺️ Voir le trajet sur Google Maps</a></div>
 <p id="mapsHint" class="hint compact" hidden>Google Maps s’ouvre à côté : relevez la distance, puis revenez ici (bouton retour du téléphone). Votre saisie est conservée.</p>
 <div class="grid">
-<label>Répétition<select id="tripFrequency"><option value="0">Trajet unique</option><option value="7">Chaque semaine</option><option value="14">Toutes les deux semaines</option></select></label>
+<label>Répétition<select id="tripFrequency"><option value="0">Trajet unique</option><option value="7">Chaque semaine</option><option value="14">Toutes les deux semaines</option><option value="month">Chaque mois, même date (ex. le 15)</option><option value="month-rank">Chaque mois, même jour de semaine (ex. 2e samedi)</option></select></label>
 <label><span id="tripStartTitle">Date du trajet</span><input id="tripStart" type="date"></label>
 <label id="tripEndLabel" hidden>Fin de la période<input id="tripEnd" type="date"></label>
 <label id="tripWeekdayLabel" hidden>Jour du trajet<select id="tripWeekday"><option value="">Même jour que le début de la période</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
@@ -174,6 +174,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label>Véhicule<select id="tripVehicle"></select></label>
 <label class="wide">Autre véhicule (modèle · immatriculation · puissance fiscale)<input id="tripVehicleText" placeholder="Renault Clio · AB-123-CD · 5 CV"></label>
 <label>Péage par déplacement (€)<input id="tripTolls" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label class="wide" id="tripTollProofLabel" hidden>Justificatif du péage : ticket, relevé de télépéage (photo ou PDF)<input id="tripTollProof" type="file" accept="image/*,application/pdf,.pdf"><small class="hint pick-hint">Pour une série, un seul justificatif (par exemple le relevé mensuel) suffit : il est joint au premier trajet.</small></label>
 <label>Taux retenu (€/km)<input id="tripRate" type="number" min=".0001" step=".0001" inputmode="decimal"></label>
 <label class="wide">Référence du barème<input id="tripBasis"></label>
 <div id="tripRateHelp" class="wide ratehelp"></div>
@@ -239,7 +240,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div data-mile class="wide ratehelp" data-ratehelp></div></div></details>
 <details class="wide tools-panel"><summary>Part déjà remboursée</summary><label>Montant déjà remboursé (€)<input data-field="paid" type="number" min="0" step=".01" inputmode="decimal"></label><p class="hint compact">Par exemple un remboursement du comité ou du club. Le solde seul est retenu.</p></details>
 </div>
-<p class="hint">Justificatifs de cette dépense</p><div data-files></div>
+<p class="hint">Justificatifs (obligatoires pour les dépenses et les péages)</p><div data-files></div>
 <div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button></div>
 <input data-pick="photo" type="file" accept="image/*" capture="environment" hidden>
 <input data-pick="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
@@ -248,7 +249,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "9 décembre 2026 (d)";
+const APP_VERSION = "9 décembre 2026 (f)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -316,23 +317,97 @@ async function recognize(file, progress) {
   }
 }
 
+// Lecture d'un justificatif : ne renvoie QUE les valeurs jugées certaines.
+// Une valeur douteuse est laissée vide, elle sera saisie à la main.
 function extract(raw) {
   const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const matches = [...raw.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2}|\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b/g)];
-  const dates = [...new Set(matches.map(match => {
+  const head = lines.slice(0, 15);
+  const num = value => Math.round(Number(value.replace(/[\s  ]/g,"").replace(",",".")) * 100) / 100;
+  const money = /\d{1,5}(?:[   ]\d{3})*[,.]\d{2}(?!\d)/g;
+  const result = {};
+
+  // Date : une seule date plausible sur le ticket (les doublons de format identiques comptent pour une)
+  const now = Date.now(), oldest = now - 3 * 366 * 86_400_000;
+  const dates = new Set([...raw.matchAll(/\b(\d{1,2})[/.-](\d{1,2})[/.-](20\d{2}|\d{2})\b|\b(20\d{2})-(\d{2})-(\d{2})\b/g)].map(match => {
     const [,d,m,y,year,month,day] = match;
     const iso = [year || (y.length === 2 ? "20" + y : y), (month || m).padStart(2,"0"), (day || d).padStart(2,"0")].join("-");
     const date = new Date(iso);
-    return Number.isNaN(+date) || date.toISOString().slice(0,10) !== iso ? "" : iso;
-  }).filter(Boolean))];
-  const totals = lines.filter(line => /\b(?:total\s+(?:t\.?t\.?c\.?|des frais(?: engagés)?)|net\s+[àa]\s+payer|montant\s+(?:t\.?t\.?c\.?|payé)|total)\b/i.test(line) && !/\b(?:TVA|HT|hors taxes|distance)\b/i.test(line));
-  const amounts = [...new Set(totals.flatMap(line => {
-    const values = line.match(/\d+(?:[ \u00a0\u202f]\d{3})*[,.]\d{2}(?!\d)/g) || [];
-    return values.slice(-1).map(value => value.replace(/\s/g,"").replace(",","."));
-  }))];
-  const vendor = lines.find(line => /\p{L}{3}/u.test(line) && !/^(?:facture|ticket|reçu|note de frais|déclaration|date|page)\b/i.test(line) && line.length <= 90) || "";
-  return {dates, amounts, vendor};
+    if (Number.isNaN(+date) || date.toISOString().slice(0,10) !== iso) return "";
+    return +date > now + 86_400_000 || +date < oldest ? "?" : iso;
+  }).filter(Boolean));
+  if (dates.size === 1 && !dates.has("?")) result.date = [...dates][0];
+
+  // Montant TTC : le plus grand total, confirmé au moins deux fois
+  // (Total + paiement CB, ou ligne HT + TVA = TTC), sans montant concurrent plus élevé
+  const key = /\b(?:total|net\s+[àa]\s+payer|montant|pay[ée]|[àa]\s+payer|carte\s+(?:de\s+cr[ée]dit|bancaire)|cb|esp[èe]ces)\b/i;
+  const excluded = /\b(?:TVA|HT|hors\s+taxes|distance|rendu|remise)\b/i;
+  const votes = new Map();
+  const vote = value => { if (value > 0 && value < 100000) votes.set(value, (votes.get(value) || 0) + 1); };
+  for (const line of lines) {
+    const values = (line.match(money) || []).map(num);
+    if (values.length >= 3) {
+      const [a, b, c] = values.slice(-3);
+      if (Math.abs(a + b - c) < 0.005 && /\btotal\b/i.test(line)) { vote(c); continue; }
+    }
+    if (key.test(line) && !excluded.test(line) && values.length) vote(values.at(-1));
+  }
+  if (votes.size) {
+    const top = Math.max(...votes.keys());
+    if (votes.get(top) >= 2) result.amount = top.toFixed(2);
+  }
+
+  // SIRET (14 chiffres, clé de Luhn valide) : identifiant fiable de l'établissement
+  const luhn = digits => [...digits].reverse().reduce((sum, c, i) => { const d = +c * (i % 2 ? 2 : 1); return sum + (d > 9 ? d - 9 : d); }, 0) % 10 === 0;
+  const sirets = new Set((raw.match(/(?<!\d)\d{14}(?!\d)/g) || []).filter(luhn));
+  if (sirets.size === 1) result.siret = [...sirets][0];
+
+  // Commune : une seule ligne « code postal + ville » en tête de ticket
+  const towns = head.map(line => line.match(/^(\d{5})\s+(.+)$/)).filter(Boolean);
+  if (towns.length === 1) {
+    const text = towns[0][2].split(/\s+france\b/i)[0].trim();
+    if (/^[\p{L}][\p{L}' -]{1,40}$/u.test(text) && (/\bfrance\b/i.test(towns[0][2]) || /^[\p{L}'-]+$/u.test(towns[0][2].trim())))
+      result.place = text.toLocaleLowerCase("fr").replace(/(^|[\s'-])\p{L}/gu, c => c.toLocaleUpperCase("fr"));
+  }
+
+  // Fournisseur : une seule ligne « propre » voisine de l'adresse (2 lignes max d'écart)
+  const address = /^\d{1,4}\s*,?\s*(?:bis|ter)?\s*(?:rue|route|rte|avenue|av\.?|bd|boulevard|chemin|ch\.|place|pl\.|all[ée]e|impasse|quai|cours|zi|za|zac)\b/i;
+  const skip = /^(?:du[pf]li\S*|facture|ticket|re[çc]u|note|d[ée]claration|date|page|carte|comptant|total|merci|bienvenue|tel|t[ée]l[ée]phone|siret)\b|\d{2}[ .]\d{2}[ .]\d{2}[ .]\d{2}|\d{5,}|\b(?:HT|TVA|TTC|TIC|couverts?)\b/i;
+  const clean = line => {
+    if (line.length > 50 || /[|{}\[\]©@()?:;=_~*#<>]/.test(line) || skip.test(line) || address.test(line)) return false;
+    const words = line.split(/\s+/);
+    const real = words.filter(word => /^[\p{L}'’&.-]{3,}$/u.test(word));
+    const letters = (line.match(/\p{L}/gu) || []).length;
+    return real.length >= 1 && real.length / words.length >= 0.6 && letters / line.replace(/\s/g,"").length >= 0.85;
+  };
+  const at = head.findIndex(line => address.test(line));
+  if (at >= 0) {
+    const near = head.filter((line, i) => i !== at && Math.abs(i - at) <= 2 && !/^\d{5}\b/.test(line) && clean(line));
+    if (near.length === 1) result.vendor = near[0].replace(/’/g,"'");
+  }
+
+  // Catégorie par mots-clés : retenue seulement si une seule catégorie correspond
+  const rules = {
+    "Repas": /\b(?:repas|couverts?|menu|restaurant|brasserie|pizzeria|plat du jour|boissons?)\b/i,
+    "Péage": /\b(?:p[ée]age|autoroutes?|aprr|area|sanef|escota|asf|vinci autoroutes|gare de p[ée]age|classe\s*[1-5])\b/i,
+    "Parking": /\b(?:parking|stationnement|horodateur|parc de stationnement)\b/i,
+    "Hôtel": /\b(?:h[ôo]tel|nuit[ée]es?|chambre|taxe de s[ée]jour|petit[- ]d[ée]jeuner)\b/i,
+    "Train / Métro / Car": /\b(?:sncf|tgv|inoui|ouigo|ter auvergne|billet|m[ée]tro|tramway|tcl|ruban|voyageurs?)\b/i
+  };
+  const hits = Object.entries(rules).filter(([, rule]) => rule.test(raw)).map(([name]) => name);
+  if (hits.length === 1) result.category = hits[0];
+  return result;
 }
+
+// Expérience : ce qui a déjà été saisi dans les notes précédentes (même SIRET ou même fournisseur).
+// Une valeur n'est reprise que si l'historique est unanime.
+function experience(siret, vendor, except) {
+  const norm = v => String(v || "").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const past = [...drafts, ...register, working].filter(Boolean).flatMap(note => note.lines || [])
+    .filter(l => l !== except && l.category !== mileage && (siret && l.siret === siret || vendor && norm(l.vendor) === norm(vendor)));
+  const only = key => { const values = [...new Set(past.map(l => l[key]).filter(Boolean))]; return values.length === 1 ? values[0] : ""; };
+  return {vendor: only("vendor"), place: only("place"), category: only("category")};
+}
+
 
 const dayMs = 86_400_000;
 
@@ -345,19 +420,45 @@ function annualSeasons(year, saved) {
   ].map(period=>({...period,...(saved?.year===y ? saved[period.key] : {})}));
 }
 
+// Dates d’une série : fréquence "0" (trajet unique), "7", "14" (jours), "month" (même date chaque mois)
+// ou "month-rank" (même rang de jour de semaine chaque mois, par exemple le 2e samedi).
 function tripDates(start, end, frequency, year, weekday=null) {
+  frequency=String(frequency);
+  const recurring=frequency!=="0";
   const first = Date.parse(start + "T00:00:00Z");
-  const last = Date.parse((frequency ? end : start) + "T00:00:00Z");
+  const last = Date.parse((recurring ? end : start) + "T00:00:00Z");
   if (!Number.isFinite(first) || !Number.isFinite(last) || first > last)
     throw new Error("Indiquez une période avec une date de fin égale ou postérieure au premier trajet.");
-  if (![0,7,14].includes(frequency)) throw new Error("Fréquence de déplacement inconnue.");
-  const firstYear=Number(start.slice(0,4)), lastYear=frequency?Number(end.slice(0,4)):firstYear;
+  if (!["0","7","14","month","month-rank"].includes(frequency)) throw new Error("Fréquence de déplacement inconnue.");
+  const firstYear=Number(start.slice(0,4)), lastYear=recurring?Number(end.slice(0,4)):firstYear;
   if (lastYear-firstYear>1 || Number(year)<firstYear || Number(year)>lastYear)
     throw new Error("Choisissez une période couvrant l’année de la note et, si nécessaire, une année civile voisine.");
+  const iso = time => new Date(time).toISOString().slice(0,10);
   const dates = [];
-  const offset=frequency && weekday!==null ? (weekday-new Date(first).getUTCDay()+7)%7 : 0;
-  for (let date = first+offset*dayMs; date <= last; date += (frequency || 1) * dayMs)
-    dates.push(new Date(date).toISOString().slice(0,10));
+  if (frequency.startsWith("month")) {
+    const startDate=new Date(first);
+    const day=startDate.getUTCDate();
+    const targetWeekday=weekday!==null ? weekday : startDate.getUTCDay();
+    const rank=Math.ceil(day/7);
+    for (let y=startDate.getUTCFullYear(), m=startDate.getUTCMonth(); ; m++) {
+      const monthStart=Date.UTC(y,m,1);
+      if (monthStart>last) break;
+      const daysInMonth=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+      let date;
+      if (frequency==="month") date=Date.UTC(y,m,Math.min(day,daysInMonth));
+      else {
+        const firstWeekday=(targetWeekday-new Date(monthStart).getUTCDay()+7)%7+1;
+        let d=firstWeekday+(rank-1)*7;
+        if (d>daysInMonth) d-=7;   // 5e occurrence absente : dernière du mois
+        date=Date.UTC(y,m,d);
+      }
+      if (date>=first && date<=last) dates.push(iso(date));
+    }
+    return dates;
+  }
+  const step=Number(frequency);
+  const offset=step && weekday!==null ? (weekday-new Date(first).getUTCDay()+7)%7 : 0;
+  for (let date = first+offset*dayMs; date <= last; date += (step || 1) * dayMs) dates.push(iso(date));
   return dates;
 }
 
@@ -782,10 +883,10 @@ function addRow(line) {
     });
     const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
     row.querySelector("h3").textContent = [date, line.purpose || line.category, money(net(line))].join(" · ");
-    const needsFile = !isMileage && !isFixed;
+    const missing = (!isMileage && !isFixed && !line.files.length) || !tollProofOk(line, working.lines);
     const badge = row.querySelector(".row-files");
-    badge.textContent = line.files.length ? "📎 "+line.files.length : needsFile ? "justificatif manquant" : "";
-    badge.className = "row-files"+(needsFile && !line.files.length ? " missing" : "");
+    badge.textContent = line.files.length ? "📎 "+line.files.length : missing ? (isMileage ? "justificatif péage manquant" : "justificatif manquant") : "";
+    badge.className = "row-files"+(missing ? " missing" : "");
   };
   function showFiles() {
     clear(files);
@@ -812,21 +913,32 @@ function addRow(line) {
     try {
       message.textContent = "Préparation de la lecture…";
       const raw = await recognize(new File([file.blob],file.name,{type:file.blob.type}), value=>message.textContent=value);
-      const result = extract(raw);
-      clear(review);
-      node("h3","Vérifier la lecture",review);
-      for (const [key,label,values] of [["date","Date",result.dates],["amount","Montant TTC",result.amounts],["vendor","Fournisseur",[result.vendor].filter(Boolean)]]) {
-        for (const value of values.slice(0,12)) {
-          if (key==="amount" && line.category===mileage) continue;
-          button(label+" · "+value,review,()=>{ line[key]=fields[key].value=value; row.refresh(); update(); });
-        }
+      const found = extract(raw);
+      const isMileage = line.category === mileage;
+      const known = experience(found.siret, found.vendor, line);
+      const vendor = found.vendor || known.vendor;
+      const category = known.category || found.category;
+      if (found.siret) line.siret = found.siret;
+      const filled = [];
+      const set = (key, value, label) => { line[key] = fields[key].value = value; filled.push(label); };
+      if (found.date && (!line.date || line.date === today())) set("date", found.date, "date " + frDate(found.date));
+      if (!isMileage) {
+        if (category && line.category === cleanLine().category) set("category", category, "catégorie " + category);
+        if (found.amount && !line.amount) set("amount", found.amount, "montant " + money(Math.round(found.amount * 100)));
+        if (vendor && !line.vendor) set("vendor", vendor, "fournisseur " + vendor);
+        if ((found.place || known.place) && !line.place) set("place", found.place || known.place, "lieu " + (found.place || known.place));
       }
+      row.refresh(); update();
+      const missing = isMileage ? [] : [["date","la date"],["amount","le montant"],["vendor","le fournisseur"]].filter(([key]) => !line[key]).map(([,label]) => label);
+      clear(review);
       const details=node("details","",review);
       node("summary","Texte lu",details);
       const area=node("textarea","",details);
       area.value=raw; area.readOnly=true; area.rows=8; area.setAttribute("aria-label","Texte reconnu");
-      review.hidden=false;
-      message.textContent=raw.trim() ? "Sélectionnez les valeurs à reprendre et vérifiez-les sur le justificatif." : "Aucun texte lisible. Vous pouvez saisir les champs manuellement.";
+      review.hidden=!raw.trim();
+      message.textContent = !raw.trim() ? "Aucun texte lisible. Saisissez les champs manuellement."
+        : (filled.length ? "Repris du justificatif : " + filled.join(", ") + ". " : "Lecture insuffisante : aucune valeur certaine. ")
+          + (missing.length ? "À saisir : " + missing.join(", ") + "." : "Vérifiez sur le justificatif.");
     } catch {
       message.textContent="Lecture indisponible pour ce fichier. La pièce reste jointe. Réessayez ou saisissez les données.";
     } finally { delete row.dataset.busy; remove.disabled=false; freeze(false); }
@@ -905,7 +1017,8 @@ function validate() {
   const checks=[
     [l=>cents(l.paid)>gross(l),"La part déjà remboursée dépasse le montant de cette dépense."],
     [l=>working.type!=="employee" && l.category===fixed,"L’allocation forfaitaire est réservée aux notes de salarié. Changez la catégorie."],
-    [l=>l.category!==mileage && l.category!==fixed && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."]
+    [l=>l.category!==mileage && l.category!==fixed && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."],
+    [l=>!tollProofOk(l,working.lines),"Joignez le justificatif du péage (ticket ou relevé de télépéage) à ce trajet."]
   ];
   for (const [test,message] of checks) {
     const index=working.lines.findIndex(test);
@@ -920,6 +1033,11 @@ function validate() {
     return false;
   }
   return true;
+}
+// Péage d’un trajet : justificatif sur la ligne, ou sur un autre trajet de la même série.
+function tollProofOk(line,lines) {
+  if (line.category!==mileage || !cents(line.tolls) || line.files?.length) return true;
+  return !!line.seriesId && lines.some(other=>other.seriesId===line.seriesId && other.files?.length);
 }
 function openRow(index) {
   const row=rows.children[index];
@@ -1279,7 +1397,11 @@ function cell(tr,text,className,span) {
   if (span) td.colSpan=span;
   return td;
 }
-function pieceRefs(line,index) {
+function pieceRefs(line,index,lines=[]) {
+  if (!line.files.length && line.seriesId && cents(line.tolls)) {
+    const source=lines.findIndex(other=>other.seriesId===line.seriesId && other.files.length);
+    return source>=0 ? "Péage : pièce "+(source+1)+".1" : "";
+  }
   return line.files.map((_,fileIndex)=>"Pièce "+(index+1)+"."+(fileIndex+1)).join(", ");
 }
 function vehiclesOf(lines) {
@@ -1310,6 +1432,36 @@ function rateLines(note,lines) {
     const title=fiscal ? "Barème des frais kilométriques "+fiscal[1]+" - "+what+" (< à "+fiscal[3].replace(/\s/g,"")+" km)" : (basis||"Taux kilométrique retenu");
     return {title,rate};
   });
+}
+// Trajet lisible sur le PDF : lieux connus par leur nom + commune, autres adresses réduites à la commune.
+// L'adresse complète reste enregistrée dans la note (calcul des distances, trajets habituels).
+const townCase = t => t.toLocaleLowerCase("fr").replace(/(^|[\s'’-])\p{L}/gu, c => c.toLocaleUpperCase("fr"));
+const addressKey = a => String(a||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function townOf(address) {
+  const match = String(address||"").match(/\b\d{5}\s+([^,\n]+)/);
+  return match ? townCase(match[1].replace(/\s+cedex.*$/i,"").trim()) : "";
+}
+function routeText(route, note) {
+  if (!route) return "";
+  const profile = profiles.find(p => p.id === note.profileId);
+  const known = [{label:"Domicile",address:oneLine(note.address)}, ...clubPlaces, ...(profile?.places||[])];
+  return route.split(" → ").map(address => {
+    const place = known.find(p => p.address && addressKey(p.address) === addressKey(address));
+    const town = townOf(address);
+    if (place) return place.label + (town ? " " + town : "");
+    return town || address;
+  }).join(" → ");
+}
+// Nom du PDF : « Note de frais NOM I Mois Année »
+function pdfTitle(note) {
+  const words = String(note.person||"").trim().split(/\s+/).filter(Boolean);
+  const first = words.length > 1 ? words.pop() : "";
+  const who = [words.join(" ").toLocaleUpperCase("fr"), first ? first[0].toLocaleUpperCase("fr") : ""].filter(Boolean).join(" ");
+  const months = [...new Set((note.lines||[]).map(l => String(l.date||"").slice(5,7)).filter(Boolean))];
+  const month = note.month || (months.length === 1 ? months[0] : "");
+  const period = note.type === "waiver" ? note.year : (month ? monthName(month) + " " : "") + note.year;
+  const kind = note.type === "waiver" ? "Abandon de frais" : "Note de frais";
+  return [kind, who, period].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g, "-");
 }
 function waiverSheet(note,lines) {
   const sheet=el("section","sheet waiver-doc");
@@ -1365,9 +1517,9 @@ function waiverSheet(note,lines) {
     cell(tr,frDate(line.date),"c");
     const what=cell(tr,line.purpose||line.category);
     if (cents(line.paid)) what.append(el("br"),"(déjà remboursé : "+money(cents(line.paid))+")");
-    const refs=pieceRefs(line,index);
+    const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
-    cell(tr,isMileage ? line.route : [line.category===fixed?"Allocation forfaitaire":line.category,line.place,line.vendor].filter(Boolean).join(" – "));
+    cell(tr,isMileage ? routeText(line.route,note) : [line.category===fixed?"Allocation forfaitaire":line.category,line.place,line.vendor].filter(Boolean).join(" – "));
     cell(tr,isMileage && net(line)>0 ? kmText(line.km) : "","c");
     const tolls=isMileage ? cents(line.tolls) : line.category==="Péage" ? cents(line.amount) : 0;
     cell(tr,tolls?money(tolls):"","r");
@@ -1430,11 +1582,11 @@ function claimSheet(note,lines) {
     tr=el("tr",cents(line.paid)?"paid":"","",body);
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
-    cell(tr,isMileage?line.route:line.place);
+    cell(tr,isMileage?routeText(line.route,note):line.place);
     const what=cell(tr,[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.vendor?"("+line.vendor+")":""].filter(Boolean).join(" "));
     if (line.category===fixed && line.basis) what.append(" – "+line.basis);
     if (cents(line.paid)) what.append(el("br"),"Déjà remboursé : "+money(cents(line.paid)));
-    const refs=pieceRefs(line,index);
+    const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
     const values={};
     if (isMileage) {
@@ -1483,11 +1635,14 @@ async function printNote(note,onMarks) {
   const previousFocus=document.activeElement;
   const controls=node("div","",paper);
   controls.className="actions pdf-controls controls-bar";
-  const printButton=button("Imprimer / Enregistrer en PDF",controls,()=>window.print());
+  const appTitle=document.title;
+  document.title=pdfTitle(note);
+  const printButton=button("Imprimer / Enregistrer en PDF",controls,()=>{ document.title=pdfTitle(note); window.print(); });
   printButton.disabled=true;
   const close=button("Fermer l’aperçu",controls,()=>{
     paper.hidden=true;
     clear(paper);
+    document.title=appTitle;
     previousFocus?.focus();
   });
   close.disabled=true;
@@ -1954,6 +2109,7 @@ function applyTripRate() {
   $("tripBasis").value=auto.basis;
 }
 function tripMoreSummary() {
+  $("tripTollProofLabel").hidden=!(Number(value("tripTolls"))>0);
   const vehicle=value("tripVehicleText").split(" · ")[0];
   const rate=value("tripRate"), tolls=value("tripTolls");
   $("tripMoreSummary").textContent=[vehicle||"Véhicule à choisir",rate?frNumber(Number(rate))+" €/km":"taux à renseigner",Number(tolls)?"péage "+money(cents(tolls)):""].filter(Boolean).join(" · ");
@@ -2086,6 +2242,7 @@ function showAnnualSeasons() {
 function resetTripForm() {
   for (const key of ["tripPurpose","tripFrom","tripTo","tripVehicleText","tripRate","tripTolls","tripBasis","tripStart","tripEnd","tripFromPlace","tripToPlace","tripVehicle"]) $(key).value="";
   $("tripFrequency").value="0";
+  $("tripTollProof").value="";
   $("tripDirection").value="return";
   $("tripEndLabel").hidden=true;
   $("tripWeekdayLabel").hidden=true;
@@ -2119,9 +2276,10 @@ $("tripDirection").onchange=()=>{ updateMapLinks(); if (!value("tripKm")) fillKn
 $("tripKm").oninput=()=>{ distanceSource=""; kmMemo=""; invalidateTrips(); };
 $("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; applyTripRate(); invalidateTrips(); };
 function showRecurrence() {
-  const single=value("tripFrequency")==="0";
+  const frequency=value("tripFrequency"), single=frequency==="0";
   $("previewTrips").textContent=single?"Ajouter le trajet":"Voir les dates de la série";
-  $("tripEndLabel").hidden=$("schoolBreakLabel").hidden=$("tripWeekdayLabel").hidden=single;
+  $("tripEndLabel").hidden=$("schoolBreakLabel").hidden=single;
+  $("tripWeekdayLabel").hidden=single || frequency==="month";
   $("tripStartTitle").textContent=single?"Date du trajet":"Début de la période";
   setTripYear();
   invalidateTrips();
@@ -2170,9 +2328,10 @@ function readTrip() {
   const from=value("tripFrom"), to=value("tripTo");
   const purpose=value("tripPurpose"), vehicle=value("tripVehicleText"), basis=value("tripBasis");
   const km=value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
-  const missing=[!purpose&&"l’objet",(!from||!to||from===to)&&"deux adresses différentes",!(Number(km)>0)&&"la distance aller",!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux"].filter(Boolean);
+  const needsProof=Number(tolls)>0 && !$("tripTollProof").files.length;
+  const missing=[!purpose&&"l’objet",(!from||!to||from===to)&&"deux adresses différentes",!(Number(km)>0)&&"la distance aller",!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
   if (missing.length) {
-    if (!vehicle || !(Number(rate)>0) || !basis) $("tripMore").open=true;
+    if (!vehicle || !(Number(rate)>0) || !basis || needsProof) $("tripMore").open=true;
     throw new Error("Il manque "+missing.join(", ").replace(/, ([^,]*)$/," et $1")+".");
   }
   if (["tripKm","tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
@@ -2181,7 +2340,7 @@ function readTrip() {
   const route=from+" → "+to+(back?" → "+from:"");
   // La distance saisie est toujours celle de l’aller ; un aller-retour compte le double.
   const total=String(Math.round(Number(km)*(back?2:1)*100)/100);
-  return {category:mileage,purpose,route,vehicle,basis,km:total,oneWayKm:km,rate,tolls,distanceSource,bulkTrip:true,files:[]};
+  return {category:mileage,purpose,route,vehicle,basis,km:total,oneWayKm:km,rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
 }
 
 function showTripYearCounts() {
@@ -2199,7 +2358,7 @@ $("previewTrips").onclick=()=>{
   invalidateTrips();
   try {
     const line=readTrip();
-    const frequency=Number(value("tripFrequency"));
+    const frequency=value("tripFrequency"), recurring=frequency!=="0";
     const weekday=value("tripWeekday");
     const dates=tripDates(value("tripStart"),value("tripEnd"),frequency,working.year,weekday===""?null:Number(weekday));
     const alreadyEntered=[...working.lines,...drafts.filter(note=>Object.values(working.relatedYears||{}).includes(note.id)).flatMap(note=>note.lines)];
@@ -2209,7 +2368,7 @@ $("previewTrips").onclick=()=>{
     const formatter=new Intl.DateTimeFormat("fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
     let skipped=0, unknown=0;
     for (const date of candidates) {
-      const school=frequency?schoolDay(date):{label:"",known:true};
+      const school=recurring?schoolDay(date):{label:"",known:true};
       const label=node("label","",parent);
       const check=node("input","",label);
       check.type="checkbox"; check.value=date;
@@ -2224,7 +2383,7 @@ $("previewTrips").onclick=()=>{
     showTripYearCounts();
     $("tripPreview").hidden=false;
     tripMessage(unknown?"Calendrier scolaire intégré indisponible pour "+unknown+" date(s). Vérifiez ces dates manuellement.":"Ajustez les dates cochées selon les trajets réellement effectués.");
-    if (!frequency) {
+    if (!recurring) {
       if (candidates.length) $("insertTrips").click();
       else { $("tripPreview").hidden=true; tripMessage("Ce trajet est déjà dans la note à cette date."); }
     }
@@ -2290,19 +2449,23 @@ $("insertTrips").onclick=async()=>{
   try {
     const line=readTrip();
     const selected=[...$("tripDates").querySelectorAll(":checked")].map(check=>({...line,date:check.value,files:[]}));
+    const proof=$("tripTollProof").files[0];
+    const attachProof=group=>{ if (proof && group[0]) group[0].files=[{id:id(),name:proof.name,blob:proof,marks:{}}]; };
     if (!selected.length) return;
     const current=working;
     const currentYear=String(current.year);
     const companionYear=selected.find(l=>l.date.slice(0,4)!==currentYear)?.date.slice(0,4);
     if (!companionYear) {
       const added=selected.filter(candidate=>!current.lines.some(existing=>sameTrip(existing,candidate)));
+      attachProof(added);
       const next=appendTrips(current,added);
       if (next.lines.length<current.lines.length+added.length) clear(rows);
       current.lines=next.lines;
       added.forEach(addRow);
       update();
       invalidateTrips();
-      tripMessage(added.length+" trajet(s) ajouté(s) à la note.");
+      if (added.length) $("tripTollProof").value="";
+      tripMessage(added.length+" trajet(s) ajouté(s) à la note."+(proof&&added.length?" Justificatif du péage joint au trajet du "+frDate(added[0].date)+".":""));
       return;
     }
     if (!current.person.trim()) { tripMessage("Renseignez le nom du déclarant avant de créer les brouillons par année."); return; }
@@ -2315,6 +2478,7 @@ $("insertTrips").onclick=async()=>{
         profileId:current.profileId,org:current.org,type:current.type,lines:[]};
     const addedCurrent=selected.filter(l=>l.date.startsWith(currentYear+"-") && !current.lines.some(existing=>sameTrip(existing,l)));
     const addedCompanion=selected.filter(l=>l.date.startsWith(companionYear+"-") && !companion.lines.some(existing=>sameTrip(existing,l)));
+    attachProof(addedCurrent); attachProof(addedCompanion);
     const updated=new Date().toISOString();
     const next={...appendTrips(current,addedCurrent),updated,relatedYears:{...current.relatedYears,[companionYear]:companion.id}};
     const other={...appendTrips(companion,addedCompanion),updated,relatedYears:{...companion.relatedYears,[currentYear]:current.id}};
@@ -2330,6 +2494,7 @@ $("insertTrips").onclick=async()=>{
       current.lines.forEach(addRow);
       update();
       invalidateTrips();
+      $("tripTollProof").value="";
       tripMessage("Brouillons enregistrés · "+currentYear+" : "+addedCurrent.length+" trajet(s) ajouté(s) · "+companionYear+" : "+addedCompanion.length+" trajet(s) ajouté(s).");
     }
   } catch(error) { tripMessage(error.message || "Impossible d’enregistrer les trajets."); }
