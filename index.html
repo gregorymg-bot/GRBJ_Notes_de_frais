@@ -145,11 +145,6 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 </details>
 <details class="tools-panel" id="tripBox"><summary>🚗 Ajouter un trajet</summary>
 <div id="recentTrips" class="recent"></div>
-<fieldset id="annualSeasons" hidden>
-<legend>Périodes des deux saisons du club</legend>
-<p class="hint compact">Préparez une série pour chaque saison dans la même déclaration annuelle. Ajustez les dates et choisissez le jour, le lieu et le véhicule propres à chaque série.</p>
-<div id="annualSeasonFields" class="grid"></div>
-</fieldset>
 <div class="grid">
 <label class="wide">Objet du déplacement<input id="tripPurpose" list="tripPurposes" placeholder="Entraînement, compétition, réunion…"></label>
 <datalist id="tripPurposes"><option value="Entraînement"><option value="Encadrement"><option value="Aide à l’entraînement"><option value="Compétition – juge"><option value="Réunion"></datalist>
@@ -169,6 +164,12 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label id="tripWeekdayLabel" hidden>Jour du trajet<select id="tripWeekday"><option value="">Même jour que le début de la période</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
 <label id="schoolBreakLabel" class="wide" hidden><input id="skipSchoolBreaks" type="checkbox" checked>Décocher les vacances et le pont de l’Ascension (académie de Grenoble, zone A)</label>
 </div>
+<fieldset id="annualSeasons" hidden>
+<legend>Saisons du club</legend>
+<p class="hint compact">Choisissez une saison, ou les deux si le jour, le lieu et le véhicule ne changent pas. Les dates des périodes sont modifiables.</p>
+<div id="annualSeasonFields" class="grid"></div>
+<div class="actions route-actions"><button type="button" id="bothSeasons" class="primary">Utiliser les deux saisons</button></div>
+</fieldset>
 <details class="tools-panel" id="tripMore"><summary id="tripMoreSummary">Véhicule, taux et péage</summary>
 <div class="grid">
 <label>Véhicule<select id="tripVehicle"></select></label>
@@ -249,7 +250,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "9 décembre 2026 (f)";
+const APP_VERSION = "9 décembre 2026 (g)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -827,6 +828,7 @@ form.oninput = event => {
     applyTripRate(); refreshTripRateHelp();
   }
   if (["person","address","place"].includes(name)) syncIdentity();
+  if (name==="month" || name==="type") showAnnualSeasons();
   if (name==="address") showProfileLists();
   update();
 };
@@ -2201,14 +2203,17 @@ function setTripYear() {
     if (!input.value || input.value<input.min || input.value>input.max) input.value=today().startsWith(year+"-")?today():year+"-01-01";
   }
 }
+// Périodes retenues pour une série : une saison, ou les deux (janvier–juillet et septembre–décembre) sans le creux d’été.
+let tripPeriods=null;
 function showAnnualSeasons() {
   const box=$("annualSeasons");
   const parent=$("annualSeasonFields");
   clear(parent);
   const seasons=annualSeasons(working.year,working.seasonPeriods);
-  box.hidden=working.type!=="waiver" || !seasons.length;
+  box.hidden=!seasons.length || value("tripFrequency")==="0" || (working.type!=="waiver" && !!working.month);
   if (box.hidden) return;
   const year=String(working.year);
+  const inputs=[];
   for (const season of seasons) {
     const card=node("div","",parent);
     card.className="tools-panel";
@@ -2222,26 +2227,41 @@ function showAnnualSeasons() {
       input.oninput=()=>{
         const periods=working.seasonPeriods?.year===year ? working.seasonPeriods : {year};
         working.seasonPeriods={...periods,[season.key]:{start:fields.start.value,end:fields.end.value}};
+        tripPeriods=null; invalidateTrips();
       };
       fields[field]=input;
     }
+    inputs.push({season,fields});
     const actions=node("div","",card);
     actions.className="actions route-actions";
-    button("Utiliser cette période",actions,()=>{
-      if (!fields.start.reportValidity() || !fields.end.reportValidity()) return;
-      if (fields.start.value>fields.end.value) { tripMessage("La date de fin doit suivre la date de début."); return; }
-      if (value("tripFrequency")==="0") $("tripFrequency").value="7";
-      showRecurrence();
+    button("Cette saison seulement",actions,()=>{
+      if (!checkPeriod(fields)) return;
+      tripPeriods=null;
       $("tripStart").value=fields.start.value;
       $("tripEnd").value=fields.end.value;
-      tripMessage(season.title+" · période reprise. Vérifiez le jour et les autres éléments du trajet.");
-      $("tripPurpose").focus();
+      invalidateTrips();
+      tripMessage(season.title+" · période reprise. Vérifiez le jour, puis touchez « Voir les dates de la série ».");
     });
   }
+  $("bothSeasons").onclick=()=>{
+    if (!inputs.every(({fields})=>checkPeriod(fields))) return;
+    const ranges=inputs.map(({fields})=>[fields.start.value,fields.end.value]).sort((x,y)=>x[0].localeCompare(y[0]));
+    tripPeriods=ranges;
+    $("tripStart").value=ranges[0][0];
+    $("tripEnd").value=ranges.at(-1)[1];
+    invalidateTrips();
+    tripMessage("Deux saisons retenues : "+ranges.map(([a,b])=>frDate(a)+" au "+frDate(b)).join(" et ")+". Touchez « Voir les dates de la série ».");
+  };
+}
+function checkPeriod(fields) {
+  if (!fields.start.reportValidity() || !fields.end.reportValidity()) return false;
+  if (fields.start.value>fields.end.value) { tripMessage("La date de fin d’une saison doit suivre sa date de début."); return false; }
+  return true;
 }
 function resetTripForm() {
   for (const key of ["tripPurpose","tripFrom","tripTo","tripVehicleText","tripRate","tripTolls","tripBasis","tripStart","tripEnd","tripFromPlace","tripToPlace","tripVehicle"]) $(key).value="";
   $("tripFrequency").value="0";
+  tripPeriods=null;
   $("tripTollProof").value="";
   $("tripDirection").value="return";
   $("tripEndLabel").hidden=true;
@@ -2281,13 +2301,16 @@ function showRecurrence() {
   $("tripEndLabel").hidden=$("schoolBreakLabel").hidden=single;
   $("tripWeekdayLabel").hidden=single || frequency==="month";
   $("tripStartTitle").textContent=single?"Date du trajet":"Début de la période";
+  if (single) tripPeriods=null;
   setTripYear();
+  showAnnualSeasons();
   invalidateTrips();
 }
 $("tripFrequency").onchange=showRecurrence;
 $("skipSchoolBreaks").onchange=invalidateTrips;
 $("tripWeekday").onchange=invalidateTrips;
-for (const key of ["tripPurpose","tripRate","tripTolls","tripBasis","tripStart","tripEnd"]) $(key).oninput=invalidateTrips;
+for (const key of ["tripPurpose","tripRate","tripTolls","tripBasis"]) $(key).oninput=invalidateTrips;
+for (const key of ["tripStart","tripEnd"]) $(key).oninput=()=>{ tripPeriods=null; invalidateTrips(); };
 
 // Aller-retour vers Google Maps : la saisie du trajet est mise de côté, puis reprise au retour,
 // même si le téléphone a fermé l’application entre-temps.
@@ -2360,7 +2383,8 @@ $("previewTrips").onclick=()=>{
     const line=readTrip();
     const frequency=value("tripFrequency"), recurring=frequency!=="0";
     const weekday=value("tripWeekday");
-    const dates=tripDates(value("tripStart"),value("tripEnd"),frequency,working.year,weekday===""?null:Number(weekday));
+    const dates=tripDates(value("tripStart"),value("tripEnd"),frequency,working.year,weekday===""?null:Number(weekday))
+      .filter(date=>!recurring || !tripPeriods || tripPeriods.some(([a,b])=>date>=a && date<=b));
     const alreadyEntered=[...working.lines,...drafts.filter(note=>Object.values(working.relatedYears||{}).includes(note.id)).flatMap(note=>note.lines)];
     const candidates=dates.filter(date=>!alreadyEntered.some(l=>sameTrip(l,{...line,date})));
     const parent=$("tripDates");
