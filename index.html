@@ -80,6 +80,10 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .pick-hint{display:block;font-weight:400;margin-top:.2rem;overflow-wrap:anywhere}.pick-hint:empty{display:none}
 .stops-box{border-left:3px dotted #c8bdce;padding-left:.7rem;margin-left:.3rem}.stop{display:grid;grid-template-columns:1fr auto auto;gap:.4rem;align-items:end;margin:.4rem 0}.stop button{min-height:44px}.leg{display:grid;grid-template-columns:1fr 7.5rem;gap:.5rem;align-items:center;margin:.35rem 0;font-weight:600}.leg small{display:block;font-weight:400}
 .saved-trip{display:flex;gap:.3rem;align-items:stretch}.saved-trip button:first-child{border-color:var(--accent);color:var(--accent)}.saved-trip button+button{padding:.3rem .5rem}
+.group{border:1px solid #d8cfe0;border-radius:.8rem;margin:.6rem 0;background:#fbf9fc}.group>summary{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;padding:.6rem .8rem;cursor:pointer;list-style:none}.group>summary::-webkit-details-marker{display:none}
+.group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
+.group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}
+.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
 .identity-section{padding:.4rem 1rem}.identity-head{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;min-height:48px;flex-wrap:wrap}.identity-head::-webkit-details-marker{display:none}
@@ -121,7 +125,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <h3 class="subhead">Mes lieux habituels</h3><div id="profilePlaces"></div>
 <details class="tools-panel" id="placeForm"><summary>+ Ajouter un lieu</summary>
 <div class="grid"><label>Nom du lieu<input id="placeName" placeholder="Gymnase, comité…"></label><label>Adresse du lieu<input id="placeAddress"></label></div>
-<div class="actions route-actions"><button type="button" class="primary" id="appendPlace">Ajouter le lieu</button></div></details>
+<div class="actions route-actions"><button type="button" class="primary" id="appendPlace">Ajouter le lieu</button><button type="button" id="cancelPlace" hidden>Annuler</button></div></details>
 <details class="tools-panel"><summary>Lieux de l’association</summary><p class="hint compact">Proposés au départ et à l’arrivée des trajets, pour tous les déclarants.</p><ul id="clubPlaceDirectory"></ul></details>
 <details class="tools-panel" id="otherPerson"><summary>Saisir pour une autre personne (trésorier)</summary>
 <label>Déclarant de cette note<select id="profileSelect"></select></label>
@@ -147,6 +151,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div id="agendaResults" hidden><label>Rechercher par titre ou lieu<input id="agendaSearch" type="search" placeholder="Compétition, réunion, gymnase…"></label><div id="agendaList" class="dates"></div></div>
 </details>
 <details class="tools-panel" id="tripBox"><summary>🚗 Ajouter un trajet</summary>
+<div id="tripTarget" class="target-banner" hidden></div>
 <div id="savedTrips" class="recent"></div>
 <div id="recentTrips" class="recent"></div>
 <div class="grid">
@@ -160,8 +165,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label class="wide">Adresse d’arrivée<input id="tripTo" autocomplete="off" placeholder="N° et rue, commune"><button type="button" class="fav" data-fav="tripTo" hidden>☆ Enregistrer dans mes lieux habituels</button></label>
 <p class="wide hint compact"><a href="#" id="managePlaces">Gérer mes lieux habituels</a></p>
 <label class="wide">Trajet<select id="tripDirection"><option value="return">Aller-retour (distance × 2)</option><option value="oneway">Aller simple</option><option value="multi">Avec étapes ou arrivée différente</option></select><small id="tripDirectionHint" class="hint pick-hint"></small></label>
-<div id="tripLegs" class="wide"></div>
-<label id="tripKmLabel">Distance aller (km)<input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
+
+<label id="tripKmLabel" class="wide"><span id="tripKmTitle">Distance aller (km)</span><input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
+<details id="tripLegsBox" class="wide tools-panel" hidden><summary>Détailler par tronçon (facultatif)</summary><div id="tripLegs"></div></details>
 </div>
 <div class="actions route-buttons"><a id="openGoogle" class="button" target="_blank" rel="noopener">🗺️ Voir le trajet sur Google Maps</a></div>
 <p id="mapsHint" class="hint compact" hidden>Google Maps s’ouvre à côté : relevez la distance, puis revenez ici (bouton retour du téléphone). Votre saisie est conservée.</p>
@@ -188,7 +194,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div id="tripPreview" hidden><p id="tripCount" class="hint"></p><div id="tripDates" class="dates"></div><p id="tripYearCounts" class="hint"></p><div class="actions route-actions"><button class="primary" type="button" id="insertTrips">Ajouter les trajets cochés</button></div></div>
 <p id="tripStatus" class="hint compact" role="status"></p>
 </details>
-<div id="lines"></div><div class="actions"><button id="addTrip" class="primary" type="button">+ Trajet</button><button id="addLine" type="button">+ Autre dépense</button><button id="collapseLines" type="button">Replier les dépenses</button></div></section>
+<div id="lines"></div><div class="actions"><button id="addTrip" class="primary" type="button">+ Trajet</button><button id="addLine" type="button">+ Autre dépense</button><button id="addGroup" type="button">+ Groupe (compétition, stage…)</button><button id="collapseLines" type="button">Tout replier</button></div></section>
 <section id="waiverBox" hidden><h2>Renonciation au remboursement</h2><label><input type="checkbox" name="waiver">Je renonce expressément au remboursement des frais détaillés dans cette déclaration au profit de l’association indiquée.</label><p class="hint">Signez la déclaration exportée et transmettez-la avec ses justificatifs.</p></section>
 <section class="summary savebar"><div><div id="totalLabel">Total</div><output id="total" class="total"></output><div id="fiscalNote" class="fiscal" hidden></div><div id="autosave" class="autosave" aria-live="polite"></div></div><div class="actions"><button type="button" id="save">Enregistrer</button><button type="button" id="print">Aperçu PDF</button><button class="primary" type="button" id="export">Envoyer</button></div></section>
 </form>
@@ -228,6 +234,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <template id="rowTemplate"><article class="card">
 <details data-row-details open><summary class="row-head"><h3></h3><span class="row-files"></span></summary>
 <div class="grid">
+<label class="wide" data-group-field hidden>Groupe<select data-group></select></label>
 <label>Catégorie<select data-field="category"><option>Déplacement kilométrique</option><option>Péage</option><option>Parking</option><option>Hôtel</option><option>Repas</option><option>Train / Métro / Car</option><option>Divers sur justificatif</option><option value="Allocation forfaitaire">Allocation forfaitaire (salarié)</option></select></label>
 <label>Date<input data-field="date" type="date" required></label>
 <label class="wide">Objet<input data-field="purpose" required placeholder="Compétition, réunion, entraînement…"></label>
@@ -253,7 +260,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "9 décembre 2026 (l)";
+const APP_VERSION = "9 décembre 2026 (o)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -782,6 +789,7 @@ function update() {
   $("transferBox").hidden = working.type !== "volunteer";
   $("totalLabel").textContent = working.type === "waiver" ? "Total abandonné" : "Total à rembourser";
   $("total").value = money(sum(working));
+  if (groupsOf(working).length) refreshGroups();
   const part = fiscalPart(working);
   $("fiscalNote").hidden = !part.detail;
   $("fiscalNote").textContent = part.detail + (part.applies ? " Part forfaitaire : "+money(part.cents)+"." : "");
@@ -809,8 +817,8 @@ function renderNote(note) {
     if (input.type === "checkbox") input.checked = !!working[input.name];
     else input.value = working[input.name] ?? "";
   }
-  clear(rows);
-  working.lines.forEach(addRow);
+  groupOpen.clear(); targetGroup="";
+  renderLines();
   update();
 }
 form.oninput = event => {
@@ -819,8 +827,8 @@ form.oninput = event => {
   working[name] = type === "checkbox" ? checked : value;
   if (name === "type") {
     const changed=rebaseRates(working.lines,working.type,working.year);
-    if (changed) { clear(rows); working.lines.forEach(addRow); status(changed+" trajet(s) recalculé(s) au barème "+(working.type==="employee"?"salarié":"bénévoles")+"."); }
-    else [...rows.children].forEach(row => row.refresh());
+    if (changed) { renderLines(); status(changed+" trajet(s) recalculé(s) au barème "+(working.type==="employee"?"salarié":"bénévoles")+"."); }
+    else allRows().forEach(row => row.refresh());
     applyTripRate(); refreshTripRateHelp();
   }
   if (["person","address","place"].includes(name)) syncIdentity();
@@ -830,6 +838,129 @@ form.oninput = event => {
 };
 form.onsubmit = event => event.preventDefault();
 
+// Regroupement par origine : un groupe par série de trajets, par événement (compétition, stage…) ou par note transférée.
+const allRows = () => [...rows.querySelectorAll("article.card")];
+let targetGroup = "";
+const groupOpen = new Set();
+const groupsOf = note => note.groups ||= [];
+function findGroup(id) { return groupsOf(working).find(g=>g.id===id); }
+function newGroup(label) {
+  const group={id:id(),label};
+  groupsOf(working).push(group);
+  groupOpen.add(group.id);
+  return group;
+}
+// Groupe d’accueil des trajets ajoutés : celui choisi, sinon celui qui porte le même nom que l’objet.
+function groupFor(label) {
+  if (targetGroup && findGroup(targetGroup)) return targetGroup;
+  const name=String(label||"").trim() || "Trajets";
+  const existing=groupsOf(working).find(g=>g.label.toLocaleLowerCase("fr")===name.toLocaleLowerCase("fr"));
+  return (existing || newGroup(name)).id;
+}
+function groupStats(lines) {
+  const total=lines.reduce((a,l)=>a+net(l),0);
+  const missing=lines.filter(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files.length) || !tollProofOk(l,working.lines)).length;
+  const dates=lines.map(l=>l.date).filter(Boolean).sort();
+  return {total,missing,first:dates[0]||"",last:dates.at(-1)||""};
+}
+function renderLines() {
+  clear(rows);
+  const groups=groupsOf(working).filter(g=>g && g.id);
+  if (!groups.length) { working.lines.forEach(addRow); return; }
+  const known=new Set(groups.map(g=>g.id));
+  const blocks=[...groups.map(g=>({group:g,lines:working.lines.filter(l=>l.groupId===g.id)})),
+    {group:{id:"",label:"Sans groupe"},lines:working.lines.filter(l=>!known.has(l.groupId))}].filter(b=>b.group.id || b.lines.length);
+  blocks.sort((a,b)=>(!a.group.id)-(!b.group.id) || (groupStats(a.lines).first||"0").localeCompare(groupStats(b.lines).first||"0"));
+  for (const {group,lines} of blocks) {
+    const block=node("details","",rows);
+    block.className="group"; block.dataset.group=group.id;
+    block.open=groupOpen.has(group.id) || lines.length<=2;
+    block.ontoggle=()=>{ if (block.open) groupOpen.add(group.id); else groupOpen.delete(group.id); };
+    const head=node("summary","",block);
+    node("span",group.label,head).className="g-title";
+    node("span","",head).className="g-meta";
+    const tools=node("div","",block); tools.className="group-tools";
+    button("+ Trajet",tools,()=>openTripFor(group.id));
+    button("+ Dépense",tools,()=>addExpense(group.id));
+    if (group.id) {
+      button("Renommer",tools,()=>{
+        const label=(prompt("Nom du groupe :",group.label)||"").trim();
+        if (!label) return;
+        group.label=label; renderLines(); update();
+      });
+      button("Supprimer le groupe",tools,()=>{
+        const count=lines.length;
+        if (!confirm(count?"Supprimer le groupe « "+group.label+" » et ses "+count+" dépense(s) ?":"Supprimer le groupe vide « "+group.label+" » ?")) return;
+        working.lines=working.lines.filter(l=>l.groupId!==group.id);
+        working.groups=groupsOf(working).filter(g=>g.id!==group.id);
+        if (targetGroup===group.id) targetGroup="";
+        renderLines(); update();
+      });
+    }
+    const body=node("div","",block); body.className="group-body";
+    if (!lines.length) node("p","Groupe vide : ajoutez un trajet ou une dépense.",body).className="hint compact";
+  }
+  working.lines.forEach(addRow);
+  refreshGroups();
+}
+function refreshGroups() {
+  for (const block of rows.querySelectorAll(":scope > .group")) {
+    const id=block.dataset.group;
+    const known=new Set(groupsOf(working).map(g=>g.id));
+    const lines=working.lines.filter(l=>id ? l.groupId===id : !known.has(l.groupId));
+    const stats=groupStats(lines);
+    const meta=block.querySelector(".g-meta");
+    const period=stats.first ? (stats.first===stats.last ? frDate(stats.first) : frDate(stats.first)+" → "+frDate(stats.last)) : "";
+    meta.textContent=[lines.length+" ligne(s)",period,money(stats.total),stats.missing?stats.missing+" justificatif(s) manquant(s)":""].filter(Boolean).join(" · ");
+    meta.classList.toggle("missing",!!stats.missing);
+  }
+}
+function containerFor(line) {
+  if (!groupsOf(working).length) return rows;
+  const known=new Set(groupsOf(working).map(g=>g.id));
+  const id=known.has(line.groupId) ? line.groupId : "";
+  return rows.querySelector(':scope > .group[data-group="'+id+'"] > .group-body') || rows;
+}
+function showTarget() {
+  const banner=$("tripTarget"), group=findGroup(targetGroup);
+  clear(banner);
+  banner.hidden=!group;
+  if (!group) return;
+  node("span","Ajout dans le groupe « "+group.label+" »",banner);
+  button("Changer",banner,()=>{ targetGroup=""; showTarget(); });
+}
+function openTripFor(groupId) {
+  targetGroup=groupId;
+  const group=findGroup(groupId);
+  const box=$("tripBox");
+  box.open=true;
+  showTarget(); showSavedTrips(); showRecentTrips();
+  if (group) { $("tripPurpose").value=group.label; $("tripFrequency").value="0"; showRecurrence(); }
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+  $("tripPurpose").focus({preventScroll:true});
+}
+function addExpense(groupId) {
+  const previous=working.lines.filter(l=>!groupId || l.groupId===groupId).at(-1) || working.lines.at(-1);
+  const line=cleanLine();
+  if (previous?.date) line.date=previous.date;
+  if (groupId) { line.groupId=groupId; line.purpose=findGroup(groupId)?.label||""; }
+  working.lines.push(line);
+  if (groupId) groupOpen.add(groupId);
+  const row=groupsOf(working).length ? (renderLines(), allRows().find(r=>r.line===line)) : addRow(line);
+  row.querySelector("[data-row-details]").open=true;
+  row.scrollIntoView({behavior:"smooth",block:"start"});
+  row.querySelector('[data-field="category"]').focus({preventScroll:true});
+  update();
+}
+$("addGroup").onclick=()=>{
+  const label=(prompt("Nom du groupe (par exemple « Compétition interdépartementale 17-18 octobre ») :","")||"").trim();
+  if (!label) return;
+  const group=newGroup(label);
+  // Première fois : les dépenses existantes sont rangées dans « Sans groupe ».
+  renderLines(); update();
+  rows.querySelector('.group[data-group="'+group.id+'"]')?.scrollIntoView({behavior:"smooth",block:"center"});
+  status("Groupe « "+label+" » créé. Ajoutez-y des trajets et des dépenses avec ses boutons.");
+};
 function addRow(line) {
   const row = $("rowTemplate").content.firstElementChild.cloneNode(true);
   const fields = Object.fromEntries([...row.querySelectorAll("[data-field]")].map(f=>[f.dataset.field,f]));
@@ -962,33 +1093,42 @@ function addRow(line) {
     if ((line.purpose || line.files.length) && !confirm("Supprimer cette dépense"+(line.files.length?" et ses justificatifs":"")+" ?")) return;
     working.lines.splice(working.lines.indexOf(line),1);
     clear(row); row.remove();
-    [...rows.children].forEach(r=>r.refresh());
+    allRows().forEach(r=>r.refresh());
     update();
   };
-  rows.append(row); row.refresh(); showFiles();
+  row.line=line;
+  const groupField=row.querySelector("[data-group-field]"), groupSelect=row.querySelector("[data-group]");
+  if (groupsOf(working).length) {
+    groupField.hidden=false;
+    for (const group of groupsOf(working)) groupSelect.add(new Option(group.label,group.id));
+    groupSelect.add(new Option("Sans groupe",""));
+    groupSelect.value=findGroup(line.groupId)?line.groupId:"";
+    groupSelect.onchange=()=>{
+      if (groupSelect.value) line.groupId=groupSelect.value; else delete line.groupId;
+      groupOpen.add(groupSelect.value);
+      renderLines(); update();
+      allRows().find(r=>r.line===line)?.scrollIntoView({behavior:"smooth",block:"center"});
+    };
+  }
+  containerFor(line).append(row); row.refresh(); showFiles();
+  return row;
 }
-$("addLine").onclick=()=>{
-  const previous=working.lines.at(-1);
-  const line=cleanLine();
-  if (previous?.date) line.date=previous.date;
-  working.lines.push(line);
-  addRow(line);
-  const row=rows.lastElementChild;
-  row.querySelector("[data-row-details]").open=true;
-  row.scrollIntoView({behavior:"smooth",block:"start"});
-  row.querySelector('[data-field="category"]').focus({preventScroll:true});
-  update();
-};
+$("addLine").onclick=()=>addExpense("");
 $("addTrip").onclick=()=>{
   const box=$("tripBox");
   box.open=true;
+  targetGroup=""; showTarget();
   showSavedTrips();
   showRecentTrips();
   box.scrollIntoView({behavior:"smooth",block:"start"});
   $("tripPurpose").focus({preventScroll:true});
 };
 $("tripBox").addEventListener("toggle",()=>{ if ($("tripBox").open) { showSavedTrips(); showRecentTrips(); } });
-$("collapseLines").onclick=()=>rows.querySelectorAll("[data-row-details]").forEach(d=>d.open=false);
+$("collapseLines").onclick=()=>{
+  rows.querySelectorAll("[data-row-details]").forEach(d=>d.open=false);
+  rows.querySelectorAll(":scope > .group").forEach(g=>g.open=false);
+  groupOpen.clear();
+};
 function showRateHelp(container, vehicle, year, currentRate, apply) {
   clear(container);
   const auto=autoRate(vehicle,year,working.type);
@@ -1040,8 +1180,9 @@ function tollProofOk(line,lines) {
   return !!line.seriesId && lines.some(other=>other.seriesId===line.seriesId && other.files?.length);
 }
 function openRow(index) {
-  const row=rows.children[index];
+  const row=allRows().find(r=>r.line===working.lines[index]);
   if (!row) return;
+  const group=row.closest(".group"); if (group) group.open=true;
   row.querySelector("[data-row-details]").open=true;
   row.scrollIntoView({behavior:"smooth",block:"center"});
 }
@@ -1691,7 +1832,7 @@ $("print").onclick=async()=>{
       const target=working.lines.flatMap(l=>l.files).find(f=>f.id===file.id);
       if (!target) return;
       target.marks=file.marks;
-      [...rows.children].forEach(row=>row.showFiles?.());
+      allRows().forEach(row=>row.showFiles?.());
       update();
     });
   }
@@ -1920,6 +2061,7 @@ function showProfileLists() {
       const row=node("div","",container);
       row.className="file";
       node("span",describe(item),row).style.flex="1";
+      if (key==="profilePlaces") button("Modifier",row,()=>editPlace(item)).setAttribute("aria-label","Modifier "+item.label);
       if (key==="profileVehicles" && items.length>1) {
         if (index===items.length-1) node("span","par défaut",row).className="chip";
         else button("Par défaut",row,async()=>{ items.push(items.splice(index,1)[0]); await storeProfile(profile); preselectVehicle(); status("Véhicule par défaut : "+describe(item)+"."); });
@@ -2013,17 +2155,52 @@ $("appendVehicle").onclick=async()=>{
   preselectVehicle();
   status("Véhicule ajouté.");
 };
+// Modification d’un lieu habituel : le formulaire « + Ajouter un lieu » sert aussi à corriger un lieu existant.
+let editingPlace=null;
+function editPlace(place) {
+  editingPlace=place;
+  $("placeName").value=place.label;
+  $("placeAddress").value=place.address;
+  $("placeForm").querySelector("summary").textContent="✎ Modifier « "+place.label+" »";
+  $("appendPlace").textContent="Enregistrer les modifications";
+  $("cancelPlace").hidden=false;
+  $("identityBox").open=true; $("placeForm").open=true;
+  $("placeForm").scrollIntoView({behavior:"smooth",block:"center"});
+  $("placeAddress").focus({preventScroll:true});
+}
+function endPlaceEdit() {
+  editingPlace=null;
+  $("placeName").value=$("placeAddress").value="";
+  $("placeForm").querySelector("summary").textContent="+ Ajouter un lieu";
+  $("appendPlace").textContent="Ajouter le lieu";
+  $("cancelPlace").hidden=true;
+  $("placeForm").open=false;
+}
+$("cancelPlace").onclick=endPlaceEdit;
 $("appendPlace").onclick=async()=>{
   const label=value("placeName"), address=value("placeAddress");
   if (!label || !address) { status("Renseignez le nom et l’adresse du lieu."); return; }
   const profile=ensureProfile();
   if (!profile) { status("Indiquez d’abord le nom du déclarant."); form.elements.person.focus(); return; }
-  const position=profile.places.findIndex(p=>p.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
-  if (position<0) profile.places.push({label,address}); else profile.places[position]={label,address};
-  $("placeName").value=$("placeAddress").value="";
-  $("placeForm").open=false;
+  const editing=editingPlace && profile.places.includes(editingPlace) ? editingPlace : null;
+  const duplicate=profile.places.findIndex(p=>p!==editing && p.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
+  if (editing) {
+    const oldAddress=editing.address;
+    if (duplicate>=0) { status("Un autre lieu porte déjà le nom « "+label+" »."); return; }
+    Object.assign(editing,{label,address});
+    // Les trajets mémorisés suivent la nouvelle adresse ; les notes déjà saisies gardent l’ancienne.
+    for (const trip of profile.trips||[]) {
+      for (const key of ["from","to"]) if (trip[key]===oldAddress) trip[key]=address;
+      trip.stops=(trip.stops||[]).map(stop=>stop===oldAddress?address:stop);
+    }
+    for (const key of ["tripFrom","tripTo"]) if ($(key).value===oldAddress) $(key).value=address;
+    tripStops.forEach(stop=>{ if (stop.address===oldAddress) stop.address=address; });
+  } else if (duplicate<0) profile.places.push({label,address});
+  else profile.places[duplicate]={label,address};
+  endPlaceEdit();
   await storeProfile(profile);
-  status("Lieu ajouté.");
+  updateMapLinks();
+  status(editing?"Lieu modifié. Les notes déjà saisies gardent l’ancienne adresse.":"Lieu ajouté.");
 };
 function applyProfile(profile) {
   working.profileId=profile.id;
@@ -2101,7 +2278,7 @@ function updateMapLinks() {
   const visible=!!(from && to && (from!==to || stops.length));
   $("openGoogle").hidden=!visible;
   $("openGoogle").href=visible?mapsDirections(routeLocation(from),routeLocation(to),stops.map(routeLocation)):"";
-  if (isCircuit()) renderLegs();
+  if (isCircuit()) { renderLegs(); if (!value("tripKm")) { fillKnownDistance(); legTotal(); kmHint(); } }
 }
 
 function invalidateTrips() { $("tripPreview").hidden=true; syncTripFields(); refreshTripRateHelp(); kmHint(); }
@@ -2146,7 +2323,7 @@ function tripRoute() {
 const oneWay = line => line.oneWayKm || String(Math.round(Number(line.km)/(line.route.split(" → ").length===3 && !line.legs?2:1)*100)/100);
 let kmMemo="";
 function kmHint() {
-  const km=Number(value("tripKm")), back=value("tripDirection")==="return";
+  const km=Number(value("tripKm")), back=value("tripDirection")==="return" && !isCircuit();
   const total=km>0 && back ? "Aller-retour : 2 × "+kmText(km)+" = "+kmText(Math.round(km*200)/100)+" km." : "";
   $("tripKmHint").textContent=[kmMemo,total].filter(Boolean).join(" ");
 }
@@ -2154,7 +2331,12 @@ function fillKnownDistance() {
   const route=tripRoute();
   kmMemo="";
   if (!route) return;
-  if (isCircuit()) return;
+  if (isCircuit()) {
+    const key=circuitPoints().map(addressKey).join("|");
+    const match=pastTrips().filter(l=>l.route.split(" → ").map(addressKey).join("|")===key).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if (match) { $("tripKm").value=match.km; kmMemo="Reprise du trajet du "+frDate(match.date)+"."; }
+    return;
+  }
   const [from,to]=route.split(" → ");
   const match=knownLeg(from,to);
   if (!match) return;
@@ -2189,7 +2371,10 @@ function showRecentTrips() {
         $("tripVehicleText").value=line.vehicle||$("tripVehicleText").value;
         applyTripRate();
         $("tripTolls").value=line.tolls||"";
-        setCircuitMode(); renderStops(); invalidateTrips();
+        setCircuitMode(); renderStops();
+        $("tripKm").value=line.km; kmMemo="";
+        if (line.legs?.every(l=>l.km>0)) [...$("tripLegs").querySelectorAll("input")].forEach((input,i)=>{ input.value=line.legs[i]?.km||""; });
+        invalidateTrips();
         tripMessage("Circuit repris. Choisissez la date, puis touchez « Ajouter le trajet ».");
         $("tripStart").focus();
       });
@@ -2304,7 +2489,7 @@ $("openGoogle").addEventListener("click",()=>{
 });
 function backFromMaps() {
   $("tripBox").open=true;
-  const target=isCircuit() ? ([...$("tripLegs").querySelectorAll("input")].find(i=>!i.value) || $("tripLegs").querySelector("input")) : $("tripKm");
+  const target=$("tripKm");
   if (target) { target.scrollIntoView({block:"center"}); target.focus({preventScroll:true}); }
   tripMessage("De retour de Google Maps : saisissez la distance aller, puis ajoutez le trajet.");
   transaction("config","readwrite",store=>store.delete("tripResume")).catch(()=>{});
@@ -2352,6 +2537,7 @@ function knownLeg(from,to) {
     const legs=line.legs || (parts.length===3 && same(parts[0],parts[2]) ? [{from:parts[0],to:parts[1],km:Number(line.km)/2},{from:parts[1],to:parts[2],km:Number(line.km)/2}]
       : parts.length===2 ? [{from:parts[0],to:parts[1],km:Number(line.km)}] : []);
     for (const leg of legs) {
+      if (!(leg.km>0)) continue;
       if (!((same(leg.from,from) && same(leg.to,to)) || (same(leg.from,to) && same(leg.to,from)))) continue;
       if (!best || line.date>best.date) best={km:String(Math.round(leg.km*100)/100),date:line.date};
     }
@@ -2387,7 +2573,6 @@ function renderLegs() {
   clear(box);
   if (!isCircuit()) return;
   const points=circuitPoints();
-  node("p","Distance de chaque tronçon (km)",box).className="subhead";
   points.slice(1).forEach((to,index)=>{
     const from=points[index], key=addressKey(from)+"|"+addressKey(to);
     const row=node("label","",box); row.className="leg";
@@ -2397,23 +2582,29 @@ function renderLegs() {
     const memo=from && to ? knownLeg(from,to) : null;
     input.value=previous[key] ?? (memo?.km || "");
     if (memo && !previous[key]) node("small","repris du "+frDate(memo.date),text);
-    input.oninput=()=>legTotal();
+    input.oninput=()=>legTotal(true);
   });
   legTotal();
 }
-function legTotal() {
+// Circuit : la distance totale (celle de Google Maps) suffit. Le détail par tronçon est facultatif ;
+// s’il est complet, il calcule la distance totale.
+function legTotal(fromLegs=false) {
   if (!isCircuit()) return;
   const values=[...$("tripLegs").querySelectorAll("input")].map(i=>Number(i.value)||0);
-  const total=Math.round(values.reduce((a,b)=>a+b,0)*100)/100;
-  $("tripKmHint").textContent="";
-  $("tripDirectionHint").textContent=(total>0?"Distance totale du circuit : "+kmText(total)+" km.":values.length?"Saisissez la distance de chaque tronçon ci-dessous.":"")+
-    (tripStops.length>9?" Le nombre d’étapes n’est pas limité ici, mais Google Maps peut ne pas toutes les afficher : vérifiez les derniers tronçons séparément.":"");
+  const complete=values.length && values.every(v=>v>0);
+  if (complete && (fromLegs || !value("tripKm"))) {
+    $("tripKm").value=String(Math.round(values.reduce((a,b)=>a+b,0)*100)/100);
+    kmMemo="Somme des tronçons.";
+  }
+  $("tripDirectionHint").textContent=tripStops.length>9?"Le nombre d’étapes n’est pas limité ici, mais Google Maps peut ne pas toutes les afficher : vérifiez les derniers tronçons séparément.":"";
+  kmHint();
   $("tripPreview").hidden=true;
 }
 function setCircuitMode() {
   const circuit=isCircuit();
   $("tripStopsBox").hidden=!circuit;
-  $("tripKmLabel").hidden=circuit;
+  $("tripLegsBox").hidden=!circuit;
+  $("tripKmTitle").textContent=circuit?"Distance totale du trajet (km), comme indiquée par Google Maps":"Distance aller (km)";
   $("tripToTitle").textContent=circuit?"Arrivée finale":"Arrivée";
   $("tripDirectionHint").textContent="";
   if (circuit) renderLegs(); else clear($("tripLegs"));
@@ -2471,7 +2662,7 @@ function captureTrip() {
     purpose:value("tripPurpose"), from:value("tripFrom"), to:value("tripTo"), direction:value("tripDirection"),
     stops:circuit?tripStops.map(s=>s.address.trim()).filter(Boolean):[],
     legs:circuit?[...$("tripLegs").querySelectorAll("input")].map(i=>i.value):[],
-    km:circuit?"":value("tripKm"), vehicle:value("tripVehicleText"), tolls:value("tripTolls"),
+    km:value("tripKm"), vehicle:value("tripVehicleText"), tolls:value("tripTolls"),
     frequency:value("tripFrequency"), weekday:value("tripWeekday"), rank:value("tripRank")
   };
 }
@@ -2498,7 +2689,7 @@ function applyTemplate(t) {
   $("tripRank").value=t.rank||"1";
   updateMapLinks();
   showRecurrence();
-  if (!isCircuit()) { $("tripKm").value=t.km||""; kmMemo=""; }
+  $("tripKm").value=t.km||""; kmMemo="";
   invalidateTrips();
 }
 function showSavedTrips() {
@@ -2546,18 +2737,19 @@ function readTrip() {
   const circuit=isCircuit();
   const points=circuitPoints();
   const legInputs=[...$("tripLegs").querySelectorAll("input")];
-  const legsOk=circuit ? points.every(Boolean) && legInputs.length===points.length-1 && legInputs.every(i=>Number(i.value)>0) && points.slice(1).every((p,i)=>addressKey(p)!==addressKey(points[i])) : true;
-  const km=circuit ? String(Math.round(legInputs.reduce((a,i)=>a+Number(i.value),0)*100)/100) : value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
+  const legsOk=circuit ? points.every(Boolean) && points.slice(1).every((p,i)=>addressKey(p)!==addressKey(points[i])) : true;
+  const km=value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
   const needsProof=Number(tolls)>0 && !$("tripTollProof").files.length;
-  const missing=[!purpose&&"l’objet",circuit ? (!points.every(Boolean)&&"les adresses du circuit") : ((!from||!to||from===to)&&"deux adresses différentes"),circuit ? (!legsOk&&points.every(Boolean)&&"la distance de chaque tronçon") : (!(Number(km)>0)&&"la distance aller"),!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
+  const missing=[!purpose&&"l’objet",circuit ? (!points.every(Boolean)&&"les adresses du circuit") : ((!from||!to||from===to)&&"deux adresses différentes"),circuit ? ((!legsOk&&points.every(Boolean)&&"deux lieux différents à chaque tronçon") || (!(Number(km)>0)&&"la distance totale")) : (!(Number(km)>0)&&"la distance aller"),!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
   if (missing.length) {
     if (!vehicle || !(Number(rate)>0) || !basis || needsProof) $("tripMore").open=true;
     throw new Error("Il manque "+missing.join(", ").replace(/, ([^,]*)$/," et $1")+".");
   }
-  if ([...(circuit?[]:["tripKm"]),"tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
+  if (["tripKm","tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
     throw new Error("Vérifiez la distance, le taux et les frais de péage ou de stationnement.");
   if (circuit) {
-    const legs=points.slice(1).map((to,i)=>({from:points[i],to,km:Number(legInputs[i].value)}));
+    const detailed=legInputs.length && legInputs.every(i=>Number(i.value)>0);
+    const legs=points.slice(1).map((to,i)=>({from:points[i],to,...(detailed?{km:Number(legInputs[i].value)}:{})}));
     return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,basis,km,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
   }
   const back=value("tripDirection")==="return";
@@ -2642,9 +2834,14 @@ $("transferWaiver").onclick=async()=>{
   try {
     const copies=structuredClone(lines).map(line=>({...line,files:line.files.map(file=>({...file,id:id()}))}));
     const rebased=rebaseRates(copies,"waiver",year);
+    // Dans l’abandon, la note transférée forme un groupe (ou garde ses propres groupes).
+    const carried=(source.groups||[]).filter(g=>copies.some(l=>l.groupId===g.id));
+    const noteGroup={id:id(),label:"Note de frais "+((source.month?monthName(source.month)+" ":"")+source.year)+(source.imputation?" · "+source.imputation:"")};
+    copies.forEach(l=>{ if (!carried.some(g=>g.id===l.groupId)) l.groupId=noteGroup.id; });
+    const addGroups=[...carried,...(copies.some(l=>l.groupId===noteGroup.id)?[noteGroup]:[])];
     const base=target || {...fresh("waiver"),year,person:source.person,address:source.address,place:source.place,profileId:source.profileId,org:source.org,lines:[]};
     const added=copies.filter(line=>!base.lines.some(existing=>sameLine(existing,line)));
-    const next={...appendTrips(base,added),updated:new Date().toISOString()};
+    const next={...appendTrips(base,added),groups:[...(base.groups||[]),...addGroups.filter(g=>!(base.groups||[]).some(b=>b.id===g.id))],updated:new Date().toISOString()};
     await put("drafts",[next]);
     clearTimeout(autosaveTimer);
     if (source.exported) await put("drafts",[{...source,transferred:year,updated:new Date().toISOString()}]);
@@ -2673,7 +2870,8 @@ $("insertTrips").onclick=async()=>{
   $("insertTrips").disabled=true;
   try {
     const line=readTrip();
-    const selected=[...$("tripDates").querySelectorAll(":checked")].map(check=>({...line,date:check.value,files:[]}));
+    const groupId=groupFor(line.purpose);
+    const selected=[...$("tripDates").querySelectorAll(":checked")].map(check=>({...line,date:check.value,files:[],groupId}));
     const proof=$("tripTollProof").files[0];
     const attachProof=group=>{ if (proof && group[0]) group[0].files=[{id:id(),name:proof.name,blob:proof,marks:{}}]; };
     if (!selected.length) return;
@@ -2684,9 +2882,9 @@ $("insertTrips").onclick=async()=>{
       const added=selected.filter(candidate=>!current.lines.some(existing=>sameTrip(existing,candidate)));
       attachProof(added);
       const next=appendTrips(current,added);
-      if (next.lines.length<current.lines.length+added.length) clear(rows);
       current.lines=next.lines;
-      added.forEach(addRow);
+      groupOpen.add(groupId);
+      renderLines();
       update();
       invalidateTrips();
       if (added.length) $("tripTollProof").value="";
@@ -2701,6 +2899,8 @@ $("insertTrips").onclick=async()=>{
       d.person===current.person && d.org===current.org && d.type===current.type) ||
       {...fresh(),year:companionYear,person:current.person,address:current.address,place:current.place,
         profileId:current.profileId,org:current.org,type:current.type,lines:[]};
+    const group=findGroup(groupId);
+    companion.groups=[...(companion.groups||[]).filter(g=>g.id!==groupId),...(group?[group]:[])];
     const addedCurrent=selected.filter(l=>l.date.startsWith(currentYear+"-") && !current.lines.some(existing=>sameTrip(existing,l)));
     const addedCompanion=selected.filter(l=>l.date.startsWith(companionYear+"-") && !companion.lines.some(existing=>sameTrip(existing,l)));
     attachProof(addedCurrent); attachProof(addedCompanion);
@@ -2715,8 +2915,7 @@ $("insertTrips").onclick=async()=>{
       current.relatedYears=next.relatedYears;
       current.updated=updated;
       baseline=fingerprint(next);
-      clear(rows);
-      current.lines.forEach(addRow);
+      renderLines();
       update();
       invalidateTrips();
       $("tripTollProof").value="";
