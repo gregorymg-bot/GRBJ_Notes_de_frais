@@ -81,8 +81,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .stops-box{border-left:3px dotted #c8bdce;padding-left:.7rem;margin-left:.3rem}.stop{display:grid;grid-template-columns:1fr auto auto;gap:.4rem;align-items:end;margin:.4rem 0}.stop button{min-height:44px}.leg{display:grid;grid-template-columns:1fr 7.5rem;gap:.5rem;align-items:center;margin:.35rem 0;font-weight:600}.leg small{display:block;font-weight:400}
 .saved-trip{display:flex;gap:.3rem;align-items:stretch}.saved-trip button:first-child{border-color:var(--accent);color:var(--accent)}.saved-trip button+button{padding:.3rem .5rem}
 .group{border:1px solid #d8cfe0;border-radius:.8rem;margin:.6rem 0;background:#fbf9fc}.group>summary{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:center;padding:.6rem .8rem;cursor:pointer;list-style:none}.group>summary::-webkit-details-marker{display:none}
-.group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
-.group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}
+.group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-rename{min-height:32px;min-width:32px;padding:0 .4rem;border:1px solid #d8cfe0;background:#fff;border-radius:.5rem;order:-0}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
+.group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
 .target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
@@ -260,7 +260,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "9 décembre 2026 (o)";
+const APP_VERSION = "9 décembre 2026 (p)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -878,6 +878,8 @@ function renderLines() {
     block.ontoggle=()=>{ if (block.open) groupOpen.add(group.id); else groupOpen.delete(group.id); };
     const head=node("summary","",block);
     node("span",group.label,head).className="g-title";
+    if (group.id) { const pen=node("button","✎",head); pen.type="button"; pen.className="g-rename"; pen.title="Renommer le groupe"; pen.setAttribute("aria-label","Renommer le groupe");
+      pen.onclick=e=>{ e.preventDefault(); e.stopPropagation(); const label=(prompt("Nom du groupe :",group.label)||"").trim(); if (!label) return; group.label=label; renderLines(); update(); }; }
     node("span","",head).className="g-meta";
     const tools=node("div","",block); tools.className="group-tools";
     button("+ Trajet",tools,()=>openTripFor(group.id));
@@ -896,6 +898,29 @@ function renderLines() {
         if (targetGroup===group.id) targetGroup="";
         renderLines(); update();
       });
+    }
+    // Fusion : toutes les dépenses du groupe passent dans un autre, puis le groupe disparaît.
+    const others=groups.filter(g=>g.id!==group.id);
+    if (others.length && (group.id || lines.length)) {
+      const merge=node("span","",tools); merge.className="merge-tool"; merge.hidden=true;
+      const pick=node("select","",merge);
+      pick.add(new Option(group.id?"Fusionner dans…":"Ranger dans…",""));
+      for (const other of others) pick.add(new Option(other.label,other.id));
+      button("OK",merge,()=>{
+        const target=findGroup(pick.value);
+        if (!target) return;
+        const moved=group.id ? working.lines.filter(l=>l.groupId===group.id) : lines;
+        if (group.id && !confirm("Fusionner « "+group.label+" » ("+moved.length+" ligne(s)) dans « "+target.label+" » ?")) return;
+        moved.forEach(l=>{ l.groupId=target.id; });
+        if (group.id) working.groups=groupsOf(working).filter(g=>g.id!==group.id);
+        if (targetGroup===group.id) targetGroup=target.id;
+        groupOpen.add(target.id);
+        renderLines(); update();
+        status(moved.length+" ligne(s) "+(group.id?"fusionnée(s)":"rangée(s)")+" dans « "+target.label+" ».");
+        rows.querySelector('.group[data-group="'+target.id+'"]')?.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      const toggle=button(group.id?"Fusionner…":"Ranger dans un groupe…",tools,()=>{ merge.hidden=!merge.hidden; toggle.hidden=!merge.hidden; if (!merge.hidden) pick.focus(); });
+      tools.insertBefore(toggle,merge);
     }
     const body=node("div","",block); body.className="group-body";
     if (!lines.length) node("p","Groupe vide : ajoutez un trajet ou une dépense.",body).className="hint compact";
