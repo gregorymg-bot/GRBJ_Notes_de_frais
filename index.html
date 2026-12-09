@@ -198,6 +198,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <section><h2>Accès trésorier</h2><p class="hint">L’onglet Comptabilité n’apparaît que sur les appareils où il a été activé avec le lien trésorier (adresse de l’application suivie de <code>?tresorier</code>).</p><div class="actions"><button type="button" id="leaveOffice">Masquer l’onglet Comptabilité sur cet appareil</button></div></section>
 <section><h2>Logo du club</h2><label>Charger le nouveau logo pour ce navigateur<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.ai"></label><p class="hint">Formats PNG, JPEG, WebP ou Illustrator avec aperçu PDF.</p></section>
 </div>
+<p class="hint" id="appVersion" style="text-align:center;margin:1rem 0 6rem"></p>
 </main>
 <article id="paper" hidden></article>
 <dialog id="markDialog" aria-labelledby="markTitle">
@@ -247,6 +248,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
+const APP_VERSION = "9 décembre 2026 (d)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -2419,6 +2421,7 @@ $("leaveOffice").onclick=async()=>{
   await treasurerMode();
   status("Onglet Comptabilité masqué. Rouvrez l’application avec ?tresorier pour le retrouver.");
 };
+$("appVersion").textContent="Version du "+APP_VERSION;
 renderNote(fresh());
 treasurerMode();
 try {

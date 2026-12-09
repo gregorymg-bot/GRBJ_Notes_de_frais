@@ -1,5 +1,5 @@
 // Service worker de l'application Notes de frais GRBJ : ouverture hors connexion et mises à jour automatiques.
-const VERSION = "grbj-frais-2026-12-09c";
+const VERSION = "grbj-frais-2026-12-09d";
 const SHELL = ["./", "./index.html", "./logo-grbj.webp", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const LIBRARIES = "https://cdn.jsdelivr.net/npm/";
 
@@ -19,7 +19,8 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   // Page de l'application : la version en ligne d'abord, la copie locale sans réseau.
   if (request.mode === "navigate" || (url.origin === location.origin && url.pathname.endsWith("/index.html"))) {
-    event.respondWith(fetch(request).then(response => {
+    // « no-cache » : toujours demander à GitHub la dernière version publiée, sans passer par le cache du navigateur.
+    event.respondWith(fetch(request.url, {cache: "no-cache", credentials: "same-origin"}).then(response => {
       if (response.ok) { const copy = response.clone(); caches.open(VERSION).then(cache => cache.put("./index.html", copy)); }
       return response;
     }).catch(() => caches.match("./index.html")));
