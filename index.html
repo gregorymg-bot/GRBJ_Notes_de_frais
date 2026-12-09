@@ -76,6 +76,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .ratehelp{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .2rem}.ratehelp button{min-height:36px;padding:.3rem .6rem;font-size:.85rem}
 #lines .card{padding:.55rem .8rem;margin-bottom:.5rem}.row-head{display:flex;gap:.5rem;align-items:center;cursor:pointer;list-style:none;min-height:40px}.row-head::-webkit-details-marker{display:none}.row-head::before{content:"▸";color:var(--accent);font-weight:800}details[open]>.row-head::before{content:"▾"}.row-head h3{font-size:.95rem;flex:1;font-weight:650}.row-files{font-size:.8rem;color:#625a6c;white-space:nowrap}.row-files.missing{color:#b3261e;font-weight:700}details[open]>.row-head{margin-bottom:.6rem}
 .fiscal{font-size:.9rem;color:#4a3b5c}
+.recent{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}.recent button{min-height:38px;padding:.3rem .6rem;font-size:.85rem;font-weight:600;text-align:left}.recent .hint{width:100%;margin:0}
+.pick-hint{display:block;font-weight:400;margin-top:.2rem;overflow-wrap:anywhere}.pick-hint:empty{display:none}
+.transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
 .identity-section{padding:.4rem 1rem}.identity-head{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;min-height:48px;flex-wrap:wrap}.identity-head::-webkit-details-marker{display:none}
 .identity-label{font-weight:800;color:var(--accent)}#identitySummary{flex:1;font-weight:600;overflow-wrap:anywhere;min-width:12rem}.identity-edit{font-size:.85rem;font-weight:700;color:#4a3b5c;border:1px solid #c8bdce;border-radius:.5rem;padding:.2rem .6rem}
 #identityBox[open] .identity-edit{display:none}#identityBox[open]>.identity-head{margin-bottom:.5rem}#identitySummary.empty{color:#b3261e}
@@ -110,7 +113,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 </div>
 <h3 class="subhead">Mes véhicules</h3><div id="profileVehicles"></div>
 <details class="tools-panel" id="vehicleForm"><summary>+ Ajouter un véhicule</summary>
-<div class="grid"><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
+<div class="grid"><label class="wide">Type de véhicule<select id="vehicleKind"><option value="car">Voiture thermique, hybride ou hydrogène</option><option value="car-ev">Voiture 100 % électrique</option><option value="moto">Moto ou scooter de plus de 50 cm³</option><option value="moto-ev">Moto ou scooter 100 % électrique</option><option value="moped">Cyclomoteur de 50 cm³ ou moins</option><option value="moped-ev">Cyclomoteur 100 % électrique</option></select></label><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
 <div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button></div></details>
 <h3 class="subhead">Mes lieux habituels</h3><div id="profilePlaces"></div>
 <details class="tools-panel" id="placeForm"><summary>+ Ajouter un lieu</summary>
@@ -130,6 +133,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
 <datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"></datalist>
 <label>Date de signature<input name="signDate" type="date"></label>
+<div class="wide transfer" id="transferBox" hidden><button type="button" id="transferWaiver">Transférer en abandon de frais</button><span class="hint compact">Vous renoncez au remboursement de ces frais au profit du club (réduction d’impôt). Les dépenses passent dans votre déclaration d’abandon de la même année.</span></div>
 <details class="wide tools-panel"><summary>Organisme bénéficiaire</summary><label>Organisme<input name="org" required value="Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)"></label></details>
 </div><p id="employeeHint" class="hint" hidden>Frais professionnels au réel sur justificatifs. Pour une allocation forfaitaire, renseignez la base retenue par le club et soumettez-la à la comptabilité. <a href="https://www.urssaf.fr/accueil/employeur/beneficier-exonerations/frais-professionnels.html" target="_blank" rel="noopener">Règles Urssaf</a></p></section>
 <section><h2>Dépenses et déplacements</h2>
@@ -139,43 +143,47 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <p id="agendaStatus" class="hint compact" role="status"></p>
 <div id="agendaResults" hidden><label>Rechercher par titre ou lieu<input id="agendaSearch" type="search" placeholder="Compétition, réunion, gymnase…"></label><div id="agendaList" class="dates"></div></div>
 </details>
-<details class="tools-panel" id="tripBox"><summary>Ajouter un trajet ou une série de trajets</summary>
+<details class="tools-panel" id="tripBox"><summary>🚗 Ajouter un trajet</summary>
+<div id="recentTrips" class="recent"></div>
 <fieldset id="annualSeasons" hidden>
 <legend>Périodes des deux saisons du club</legend>
 <p class="hint compact">Préparez une série pour chaque saison dans la même déclaration annuelle. Ajustez les dates et choisissez le jour, le lieu et le véhicule propres à chaque série.</p>
 <div id="annualSeasonFields" class="grid"></div>
 </fieldset>
 <div class="grid">
-<label class="wide">Objet du déplacement<input id="tripPurpose" list="tripPurposes" placeholder="Entraînement, encadrement, réunion…"></label>
-<datalist id="tripPurposes"><option value="Entraînement"><option value="Encadrement"><option value="Aide à l’entraînement"><option value="Réunion"></datalist>
-<label>Lieu de départ enregistré<select id="tripFromPlace"></select></label>
-<label>Lieu d’arrivée enregistré<select id="tripToPlace"></select></label>
-<label>Adresse de départ<input id="tripFrom" autocomplete="off"></label>
-<label>Adresse d’arrivée<input id="tripTo" autocomplete="off"></label>
-<label>Type de trajet<select id="tripDirection"><option value="return">Aller-retour</option><option value="oneway">Aller simple</option></select></label>
-<label>Véhicule enregistré<select id="tripVehicle"></select></label>
-<label class="wide">Véhicule utilisé, immatriculation et puissance fiscale<input id="tripVehicleText"></label>
+<label class="wide">Objet du déplacement<input id="tripPurpose" list="tripPurposes" placeholder="Entraînement, compétition, réunion…"></label>
+<datalist id="tripPurposes"><option value="Entraînement"><option value="Encadrement"><option value="Aide à l’entraînement"><option value="Compétition – juge"><option value="Réunion"></datalist>
+<label>Départ<select id="tripFromPlace"></select><small id="tripFromHint" class="hint pick-hint"></small></label>
+<label>Arrivée<select id="tripToPlace"></select><small id="tripToHint" class="hint pick-hint"></small></label>
+<label class="wide">Adresse de départ<input id="tripFrom" autocomplete="off" placeholder="N° et rue, commune"></label>
+<label class="wide">Adresse d’arrivée<input id="tripTo" autocomplete="off" placeholder="N° et rue, commune"></label>
+<label>Trajet<select id="tripDirection"><option value="return">Aller-retour (distance × 2)</option><option value="oneway">Aller simple</option></select><small class="hint pick-hint">Retour par un autre chemin : saisissez deux trajets « aller simple ».</small></label>
+<label>Distance aller (km)<input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
 </div>
-<div class="actions route-buttons"><button type="button" id="googleRoutes">Calculer avec Google Maps</button><a id="openGoogle" class="button" target="_blank" rel="noopener">Ouvrir Google Maps</a><a id="openGoogleReturn" class="button" target="_blank" rel="noopener">Voir le retour</a></div>
-<details class="tools-panel"><summary>Activer le calcul Google Maps</summary><label>Clé Google Maps Platform pour cette page<input id="googleKey" type="password" autocomplete="off" spellcheck="false"></label><p class="hint compact">Le calcul intégré utilise une clé autorisée pour le site. Les adresses de départ et d’arrivée sont envoyées à Google au lancement du calcul. Sans clé, choisissez le trajet dans Google Maps, puis reportez sa distance totale.</p></details>
-<div id="routeResults" class="route-results" hidden></div>
+<div class="actions route-buttons"><a id="openGoogle" class="button" target="_blank" rel="noopener">🗺️ Voir le trajet sur Google Maps</a></div>
+<p id="mapsHint" class="hint compact" hidden>Google Maps s’ouvre à côté : relevez la distance, puis revenez ici (bouton retour du téléphone). Votre saisie est conservée.</p>
 <div class="grid">
-<label>Distance totale par déplacement (km)<input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"></label>
-<label>Taux retenu (€/km)<input id="tripRate" type="number" min=".0001" step=".0001" inputmode="decimal"></label>
-<label>Péage par déplacement (€)<input id="tripTolls" type="number" min="0" step=".01" inputmode="decimal"></label>
-<label>Référence du barème<input id="tripBasis"></label>
-<div id="tripRateHelp" class="wide ratehelp"></div>
 <label>Répétition<select id="tripFrequency"><option value="0">Trajet unique</option><option value="7">Chaque semaine</option><option value="14">Toutes les deux semaines</option></select></label>
 <label><span id="tripStartTitle">Date du trajet</span><input id="tripStart" type="date"></label>
 <label id="tripEndLabel" hidden>Fin de la période<input id="tripEnd" type="date"></label>
 <label id="tripWeekdayLabel" hidden>Jour du trajet<select id="tripWeekday"><option value="">Même jour que le début de la période</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label>
 <label id="schoolBreakLabel" class="wide" hidden><input id="skipSchoolBreaks" type="checkbox" checked>Décocher les vacances et le pont de l’Ascension (académie de Grenoble, zone A)</label>
 </div>
-<div class="actions route-actions"><button type="button" id="previewTrips">Vérifier les dates</button></div>
+<details class="tools-panel" id="tripMore"><summary id="tripMoreSummary">Véhicule, taux et péage</summary>
+<div class="grid">
+<label>Véhicule<select id="tripVehicle"></select></label>
+<label class="wide">Autre véhicule (modèle · immatriculation · puissance fiscale)<input id="tripVehicleText" placeholder="Renault Clio · AB-123-CD · 5 CV"></label>
+<label>Péage par déplacement (€)<input id="tripTolls" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label>Taux retenu (€/km)<input id="tripRate" type="number" min=".0001" step=".0001" inputmode="decimal"></label>
+<label class="wide">Référence du barème<input id="tripBasis"></label>
+<div id="tripRateHelp" class="wide ratehelp"></div>
+</div>
+</details>
+<div class="actions route-actions"><button type="button" class="primary" id="previewTrips">Ajouter le trajet</button></div>
 <div id="tripPreview" hidden><p id="tripCount" class="hint"></p><div id="tripDates" class="dates"></div><p id="tripYearCounts" class="hint"></p><div class="actions route-actions"><button class="primary" type="button" id="insertTrips">Ajouter les trajets cochés</button></div></div>
 <p id="tripStatus" class="hint compact" role="status"></p>
 </details>
-<div id="lines"></div><div class="actions"><button id="addLine" class="primary" type="button">+ Ajouter une dépense</button><button id="collapseLines" type="button">Replier les dépenses</button></div></section>
+<div id="lines"></div><div class="actions"><button id="addTrip" class="primary" type="button">+ Trajet</button><button id="addLine" type="button">+ Autre dépense</button><button id="collapseLines" type="button">Replier les dépenses</button></div></section>
 <section id="waiverBox" hidden><h2>Renonciation au remboursement</h2><label><input type="checkbox" name="waiver">Je renonce expressément au remboursement des frais détaillés dans cette déclaration au profit de l’association indiquée.</label><p class="hint">Signez la déclaration exportée et transmettez-la avec ses justificatifs.</p></section>
 <section class="summary savebar"><div><div id="totalLabel">Total</div><output id="total" class="total"></output><div id="fiscalNote" class="fiscal" hidden></div><div id="autosave" class="autosave" aria-live="polite"></div></div><div class="actions"><button type="button" id="save">Enregistrer</button><button type="button" id="print">Aperçu PDF</button><button class="primary" type="button" id="export">Envoyer</button></div></section>
 </form>
@@ -221,12 +229,13 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label data-real>Lieu<input data-field="place" placeholder="Commune ou établissement"></label>
 <label data-real>Fournisseur<input data-field="vendor"></label>
 <label data-real>Montant TTC (€)<input data-field="amount" type="number" min="0" step=".01" inputmode="decimal"></label>
-<label data-mile>Distance totale (km)<input data-field="km" type="number" min="0" step=".01" inputmode="decimal"></label>
+<label data-mile>Distance totale, retour compris (km)<input data-field="km" type="number" min="0" step=".01" inputmode="decimal"></label>
 <label data-mile>Péage (€)<input data-field="tolls" type="number" min="0" step=".01" inputmode="decimal"></label>
+<details class="wide tools-panel" data-mile data-flat><summary data-more-summary>Véhicule et taux</summary><div class="grid">
 <label data-mile class="wide">Véhicule, immatriculation et puissance fiscale<input data-field="vehicle" placeholder="Citroën Berlingo · AB-123-CD · 6 CV"></label>
 <label data-mile>Taux retenu (€/km)<input data-field="rate" type="number" min="0" step=".0001" inputmode="decimal"></label>
 <label data-mile data-flat>Référence du barème ou du forfait<input data-field="basis"></label>
-<div data-mile class="wide ratehelp" data-ratehelp></div>
+<div data-mile class="wide ratehelp" data-ratehelp></div></div></details>
 <details class="wide tools-panel"><summary>Part déjà remboursée</summary><label>Montant déjà remboursé (€)<input data-field="paid" type="number" min="0" step=".01" inputmode="decimal"></label><p class="hint compact">Par exemple un remboursement du comité ou du club. Le solde seul est retenu.</p></details>
 </div>
 <p class="hint">Justificatifs de cette dépense</p><div data-files></div>
@@ -361,48 +370,6 @@ function mapsDirections(origin, destination) {
   return "https://www.google.com/maps/dir/?" + params;
 }
 
-let googleLoader;
-function loadGoogle(key) {
-  if (googleLoader) return googleLoader;
-  googleLoader = new Promise((resolve,reject) => {
-    const script = document.createElement("script");
-    const callback = "grbjGoogleMapsReady";
-    const fail = () => {
-      clearTimeout(timer);
-      script.remove();
-      delete window[callback];
-      reject(new Error("Le service Google Maps n’a pas pu être chargé."));
-    };
-    const timer = setTimeout(fail,15_000);
-    window[callback] = () => {
-      clearTimeout(timer);
-      delete window[callback];
-      resolve(window.google.maps);
-    };
-    script.src = "https://maps.googleapis.com/maps/api/js?" + new URLSearchParams({
-      key, v:"weekly", loading:"async", callback, language:"fr", region:"FR"
-    });
-    script.onerror = fail;
-    document.head.append(script);
-  }).catch(error => { googleLoader = null; throw error; });
-  return googleLoader;
-}
-
-async function fetchGoogleRoutes(key, origin, destination) {
-  const maps = window.google?.maps?.importLibrary ? window.google.maps : await loadGoogle(key);
-  const {Route} = await maps.importLibrary("routes");
-  const response = await Route.computeRoutes({
-    origin, destination, travelMode:"DRIVING", region:"fr", language:"fr",
-    computeAlternativeRoutes:true, fields:["description","distanceMeters","durationMillis"]
-  });
-  const routes = (response.routes || []).filter(r=>Number.isFinite(r.distanceMeters) && r.distanceMeters > 0);
-  if (!routes.length) throw new Error("Aucun trajet routier trouvé. Vérifiez les adresses.");
-  return routes;
-}
-
-function roundTripKm(outbound, inbound=0) {
-  return (Math.round((outbound + inbound) / 10) / 100).toFixed(2);
-}
 
 // Zone A. Le jour de reprise est hors vacances. Le premier samedi est proposé décoché.
 const schoolBreaks = [
@@ -559,31 +526,87 @@ function normalizeLine(line) {
   }
   return line;
 }
-// Barème kilométrique fiscal des voitures thermiques et hybrides : publié en 2024, reconduit à l’identique
-// pour les revenus 2024 et 2025. [jusqu’à 5 000 km, (d × a) + b de 5 001 à 20 000 km, au-delà de 20 000 km]
-const fiscalScale = {3:[0.529,0.316,1065,0.370],4:[0.606,0.340,1330,0.407],5:[0.636,0.357,1395,0.427],6:[0.665,0.374,1457,0.447],7:[0.697,0.394,1515,0.470]};
+// Barèmes kilométriques fiscaux (arrêté du 27 mars 2023), reconduits à l’identique pour les revenus 2023, 2024 et 2025.
+// [première tranche d × t, tranche intermédiaire (d × a) + b, au-delà d × c] ; véhicules 100 % électriques : + 20 %.
+const vehicleKinds = {
+  car:{label:"Voiture thermique, hybride ou à hydrogène",short:"voiture",limits:[5000,20000]},
+  moto:{label:"Moto ou scooter de plus de 50 cm³",short:"moto",limits:[3000,6000]},
+  moped:{label:"Cyclomoteur de 50 cm³ ou moins",short:"cyclomoteur",limits:[3000,6000]}
+};
+const scales = {
+  car:{3:[0.529,0.316,1065,0.370],4:[0.606,0.340,1330,0.407],5:[0.636,0.357,1395,0.427],6:[0.665,0.374,1457,0.447],7:[0.697,0.394,1515,0.470]},
+  moto:{2:[0.395,0.099,891,0.248],5:[0.468,0.082,1158,0.275],6:[0.606,0.079,1583,0.343]},
+  moped:{0:[0.315,0.079,711,0.198]}
+};
 const fiscalScaleYears = [2023,2024,2025];
-const vehiclePower = text => { const match=String(text||"").match(/(\d{1,2})\s*CV/i); return match ? Math.min(7,Math.max(3,Number(match[1]))) : null; };
-const frNumber = (n,digits=3) => Number(n).toLocaleString("fr-FR",{minimumFractionDigits:digits,maximumFractionDigits:digits});
-function fiscalBasis(power,year) {
-  return "Barème kilométrique fiscal "+year+" · "+(power===7?"7 CV et plus":power===3?"3 CV et moins":power+" CV")+" · jusqu’à 5 000 km";
+function vehicleInfo(text) {
+  const value=String(text||"");
+  const electric=/électrique|electrique/i.test(value);
+  const kind=/cyclo|50\s*cm/i.test(value)?"moped":/\bmoto\b|scooter/i.test(value)?"moto":"car";
+  const match=value.match(/(\d{1,2})\s*CV/i);
+  return {kind,electric,power:match?Number(match[1]):null};
 }
-// Part forfaitaire du barème fiscal au-delà de 5 000 km, pour une déclaration d’abandon tenue au barème fiscal.
+const vehiclePower = text => vehicleInfo(text).power;
+function fiscalScale(text) {
+  const {kind,electric,power}=vehicleInfo(text);
+  let key, powerLabel;
+  if (kind==="moped") { key=0; powerLabel="50 cm³ et moins"; }
+  else if (!power) return null;
+  else if (kind==="moto") { key=power<=2?2:power<=5?5:6; powerLabel=key===2?"1 ou 2 CV":key===5?"3 à 5 CV":"plus de 5 CV"; }
+  else { key=Math.min(7,Math.max(3,power)); powerLabel=key===3?"3 CV et moins":key===7?"7 CV et plus":key+" CV"; }
+  const factor=electric?1.2:1, round=x=>Math.round(x*factor*1000)/1000;
+  const [first,a,b,beyond]=scales[kind][key];
+  return {kind,electric,first:round(first),a:round(a),b:Math.round(b*factor),beyond:round(beyond),limits:vehicleKinds[kind].limits,
+    name:vehicleKinds[kind].short+(electric?" 100 % électrique":"")+" "+powerLabel};
+}
+const frNumber = (n,digits=3) => Number(n).toLocaleString("fr-FR",{minimumFractionDigits:digits,maximumFractionDigits:digits});
+const kmLimit = n => String(n).replace(/\B(?=(\d{3})+$)/g," ");
+function fiscalBasis(scale,year) {
+  return "Barème kilométrique fiscal "+year+" · "+scale.name+" · jusqu’à "+kmLimit(scale.limits[0])+" km";
+}
+// Taux kilométrique selon le type de note :
+// - salarié et abandon de frais : barème fiscal (base salarié, identique au barème Urssaf) ;
+// - remboursement bénévole : part du barème fiscal fixée par le club (modèle « Note de frais – Bénévoles » du 09/09/2023 : 66 %).
+const VOLUNTEER_RATE_SHARE = 0.66;
+const isAutoBasis = basis => /^Barème (kilométrique fiscal|bénévoles GRBJ) /.test(String(basis||""));
+function autoRate(vehicle,year,type="waiver") {
+  const scale=fiscalScale(vehicle);
+  if (!scale) return null;
+  if (type==="volunteer") {
+    const rate=Math.round(scale.first*VOLUNTEER_RATE_SHARE*1000)/1000;
+    return {rate:String(rate),basis:"Barème bénévoles GRBJ "+year+" · "+Math.round(VOLUNTEER_RATE_SHARE*100)+" % du barème fiscal · "+scale.name,scale,share:true};
+  }
+  return {rate:String(scale.first),basis:fiscalBasis(scale,year),scale,share:false};
+}
+// Remet au barème du type de note les trajets dont le taux vient d’un barème (les taux saisis à la main sont gardés).
+function rebaseRates(lines,type,year) {
+  let changed=0;
+  for (const line of lines) {
+    if (line.category!==mileage || !isAutoBasis(line.basis)) continue;
+    const auto=autoRate(line.vehicle,year,type);
+    if (!auto || (line.rate===auto.rate && line.basis===auto.basis)) continue;
+    line.rate=auto.rate; line.basis=auto.basis; changed++;
+  }
+  return changed;
+}
+// Part forfaitaire du barème au-delà de la première tranche, pour une déclaration d’abandon tenue au barème fiscal.
 function fiscalPart(note) {
   const trips=note.lines.filter(l=>l.category===mileage && net(l)>0 && Number(l.km)>0);
   const km=trips.reduce((a,l)=>a+Number(l.km),0);
-  const result={km,cents:0,applies:false,detail:""};
-  if (note.type!=="waiver" || km<=5000 || !trips.length) return result;
-  const powers=new Set(trips.map(l=>vehiclePower(l.vehicle)));
-  const power=[...powers][0];
-  if (powers.size!==1 || !power) { result.detail="Distance supérieure à 5 000 km : vérifiez le barème, les véhicules ont des puissances différentes ou non renseignées."; return result; }
-  const [first,a,b,beyond]=fiscalScale[power];
-  if (!trips.every(l=>Number(l.rate)===first)) { result.detail="Distance supérieure à 5 000 km : le taux saisi n’est pas celui du barème fiscal, aucune part forfaitaire n’est calculée."; return result; }
+  const result={km,cents:0,applies:false,detail:"",label:"Part forfaitaire barème kilométrique 5001 à 20 000 km"};
+  if (note.type!=="waiver" || !trips.length) return result;
+  const scale=fiscalScale(trips[0].vehicle);
+  if (scale) result.label="Part forfaitaire barème kilométrique "+(scale.limits[0]+1)+" à "+kmLimit(scale.limits[1])+" km";
+  if (km<=(scale?scale.limits[0]:3000)) return result;
+  const same=new Set(trips.map(l=>JSON.stringify(fiscalScale(l.vehicle))));
+  if (!scale || same.size!==1) { result.detail="Distance élevée : vérifiez le barème, les véhicules sont de types ou puissances différents, ou non renseignés."; return result; }
+  if (km<=scale.limits[0]) return result;
+  if (!trips.every(l=>Number(l.rate)===scale.first)) { result.detail="Distance supérieure à "+kmLimit(scale.limits[0])+" km : le taux saisi n’est pas celui du barème fiscal, aucune part forfaitaire n’est calculée."; return result; }
   const charged=trips.reduce((s,l)=>s+cents(Number(l.km)*Number(l.rate)),0);
-  const scale=km<=20000 ? cents(km*a+b) : cents(km*beyond);
-  result.cents=scale-charged;
+  const total=km<=scale.limits[1] ? cents(km*scale.a+scale.b) : cents(km*scale.beyond);
+  result.cents=total-charged;
   result.applies=true;
-  result.detail=(km<=20000?"Barème "+power+" CV de 5 001 à 20 000 km : (d × "+frNumber(a)+") + "+b.toLocaleString("fr-FR")+" €":"Barème "+power+" CV au-delà de 20 000 km : d × "+frNumber(beyond))+" pour "+km.toLocaleString("fr-FR")+" km.";
+  result.detail=(km<=scale.limits[1]?"Barème "+scale.name+" de "+kmLimit(scale.limits[0]+1)+" à "+kmLimit(scale.limits[1])+" km : (d × "+frNumber(scale.a)+") + "+scale.b.toLocaleString("fr-FR")+" €":"Barème "+scale.name+" au-delà de "+kmLimit(scale.limits[1])+" km : d × "+frNumber(scale.beyond))+" pour "+km.toLocaleString("fr-FR")+" km.";
   return result;
 }
 const org = "Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)";
@@ -656,6 +679,7 @@ function update() {
   $("noteYearTitle").textContent = working.type === "waiver" ? "Année civile de la déclaration" : "Année";
   $("employeeHint").hidden = working.type !== "employee";
   $("monthField").hidden = $("imputationField").hidden = working.type === "waiver";
+  $("transferBox").hidden = working.type !== "volunteer";
   $("totalLabel").textContent = working.type === "waiver" ? "Total abandonné" : "Total à rembourser";
   $("total").value = money(sum(working));
   const part = fiscalPart(working);
@@ -693,7 +717,12 @@ form.oninput = event => {
   const {name, type, value, checked} = event.target;
   if (!name) return;
   working[name] = type === "checkbox" ? checked : value;
-  if (name === "type") [...rows.children].forEach(row => row.refresh());
+  if (name === "type") {
+    const changed=rebaseRates(working.lines,working.type,working.year);
+    if (changed) { clear(rows); working.lines.forEach(addRow); status(changed+" trajet(s) recalculé(s) au barème "+(working.type==="employee"?"salarié":"bénévoles")+"."); }
+    else [...rows.children].forEach(row => row.refresh());
+    applyTripRate(); refreshTripRateHelp();
+  }
   if (["person","address","place"].includes(name)) syncIdentity();
   if (name==="address") showProfileLists();
   update();
@@ -716,6 +745,7 @@ function addRow(line) {
       line[key] = field.value;
       if (["route","category","km"].includes(key)) line.distanceSource="";
       if (key === "category" && line.category === mileage && !line.vehicle) fillLineVehicle();
+      if (key === "vehicle") applyLineRate();
       row.refresh(); update();
     };
   }
@@ -723,6 +753,13 @@ function addRow(line) {
     const vehicle=profiles.find(p=>p.id===working.profileId)?.vehicles?.at(-1);
     if (!vehicle) return;
     line.vehicle=fields.vehicle.value=vehicleLabel(vehicle);
+    applyLineRate();
+  }
+  function applyLineRate() {
+    const auto=autoRate(line.vehicle,working.year,working.type);
+    if (!auto) return;
+    line.rate=fields.rate.value=auto.rate;
+    line.basis=fields.basis.value=auto.basis;
   }
   row.refresh = () => {
     const isMileage = line.category === mileage;
@@ -735,7 +772,10 @@ function addRow(line) {
     fields.amount.required = !isMileage;
     fields.km.required = fields.rate.required = fields.vehicle.required = isMileage;
     fields.basis.required = isMileage || isFixed;
-    showRateHelp(rateHelp, line.vehicle, working.year, (rate, basis) => {
+    const more = row.querySelector("[data-more-summary]");
+    more.textContent = isFixed ? "Référence du forfait" + (line.basis ? " · " + line.basis : "") :
+      [String(line.vehicle||"Véhicule à renseigner").split(" · ")[0], Number(line.rate) ? frNumber(Number(line.rate)) + " €/km" : "taux à renseigner"].join(" · ");
+    showRateHelp(rateHelp, line.vehicle, working.year, line.rate, (rate, basis) => {
       line.rate=fields.rate.value=rate; line.basis=fields.basis.value=basis; row.refresh(); update();
     });
     const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
@@ -826,14 +866,24 @@ $("addLine").onclick=()=>{
   row.querySelector('[data-field="category"]').focus({preventScroll:true});
   update();
 };
+$("addTrip").onclick=()=>{
+  const box=$("tripBox");
+  box.open=true;
+  showRecentTrips();
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+  $("tripPurpose").focus({preventScroll:true});
+};
+$("tripBox").addEventListener("toggle",()=>{ if ($("tripBox").open) showRecentTrips(); });
 $("collapseLines").onclick=()=>rows.querySelectorAll("[data-row-details]").forEach(d=>d.open=false);
-function showRateHelp(container, vehicle, year, apply) {
+function showRateHelp(container, vehicle, year, currentRate, apply) {
   clear(container);
-  const power=vehiclePower(vehicle);
-  if (!power) { node("span","Indiquez la puissance fiscale du véhicule, par exemple « 6 CV », pour proposer le barème fiscal.",container).className="hint"; return; }
-  const y=Number(year), rate=fiscalScale[power][0];
-  button("Barème fiscal "+(power===7?"7 CV et +":power+" CV")+" : "+frNumber(rate)+" €/km",container,()=>apply(String(rate),fiscalBasis(power,y)));
-  if (!fiscalScaleYears.includes(y)) node("span","Barème intégré : revenus "+fiscalScaleYears.join(", ")+". Vérifiez celui de "+y+".",container).className="hint";
+  const auto=autoRate(vehicle,year,working.type);
+  if (!auto) { node("span","Indiquez la puissance fiscale du véhicule (par exemple « 6 CV ») pour appliquer le barème.",container).className="hint"; return; }
+  const same=Number(currentRate)===Number(auto.rate);
+  const what=auto.share ? "barème bénévoles GRBJ ("+Math.round(VOLUNTEER_RATE_SHARE*100)+" % du barème fiscal "+frNumber(auto.scale.first)+" €)" : working.type==="employee" ? "barème fiscal salarié" : "barème fiscal (base salarié)";
+  node("span",(same?"✓ Taux appliqué : ":"Taux prévu : ")+frNumber(Number(auto.rate))+" €/km · "+what+" · "+auto.scale.name,container).className="hint";
+  if (!same) button("Appliquer le barème",container,()=>apply(auto.rate,auto.basis));
+  if (!fiscalScaleYears.includes(Number(year))) node("span","Barème "+year+" pas encore publié : celui des revenus 2023 à 2025 est repris.",container).className="hint";
 }
 
 function validate() {
@@ -892,7 +942,8 @@ function showDrafts() {
     open.className="open";
     const period=note.type==="waiver"?"Année "+note.year:(note.month?monthName(note.month)+" ":"")+note.year;
     open.append((note.person||"Sans nom")+" · "+period);
-    if (note.exported) node("span","transmise",open).className="chip";
+    if (note.transferred) node("span","transférée en abandon",open).className="chip";
+    else if (note.exported) node("span","transmise",open).className="chip";
     node("small",money(sum(note))+" · "+note.lines.length+" ligne(s)"+(note.updated?" · modifiée le "+new Date(note.updated).toLocaleDateString("fr-FR"):""),open);
     open.disabled=running>0;
     const remove=button("Supprimer",row,async()=>{
@@ -1252,8 +1303,9 @@ function rateLines(note,lines) {
     if (!groups.has(key)) groups.set(key,{rate:Number(line.rate),basis:(line.basis||"").trim()});
   }
   return [...groups.values()].map(({rate,basis})=>{
-    const fiscal=basis.match(/^Barème kilométrique fiscal (\d{4}) · (.+?) · jusqu’à 5 000 km$/);
-    const title=fiscal ? "Barème des frais kilométriques "+fiscal[1]+" - véhicule "+fiscal[2].replace(/ /g,"").replace("CVet","CV et ")+" (< à 5000 km)" : (basis||"Taux kilométrique retenu");
+    const fiscal=basis.match(/^Barème kilométrique fiscal (\d{4}) · (.+?) · jusqu’à (.+?) km$/);
+    const what=fiscal && (/^(voiture|moto|cyclomoteur)/.test(fiscal[2]) ? fiscal[2] : "véhicule "+fiscal[2]);
+    const title=fiscal ? "Barème des frais kilométriques "+fiscal[1]+" - "+what+" (< à "+fiscal[3].replace(/\s/g,"")+" km)" : (basis||"Taux kilométrique retenu");
     return {title,rate};
   });
 }
@@ -1326,7 +1378,7 @@ function waiverSheet(note,lines) {
   cell(tr,""); cell(tr,"");
   tr=el("tr","tot","",body);
   cell(tr,"");
-  cell(tr,"Part forfaitaire barème kilométrique 5001 à 20 000 km","",2);
+  cell(tr,part.label,"",2);
   cell(tr,kmText(part.km)||"0","c"); cell(tr,"km"); cell(tr,money(part.cents),"r");
   tr=el("tr","grand","",body);
   cell(tr,"Total des frais engagés sur la période","c",5); cell(tr,money(sum(note)),"r");
@@ -1670,7 +1722,7 @@ let agendaEvents = [];
 let agendaRequest = 0;
 const value = key => $(key).value.trim();
 const tripMessage = text => { $("tripStatus").textContent = text; };
-const vehicleLabel = v => [v.name,v.plate,v.power+" CV"].join(" · ");
+const vehicleLabel = v => [v.name,v.plate,v.kind==="moped"?"cyclomoteur 50 cm³":v.power?v.power+" CV":"",v.kind==="moto"?"moto":"",v.electric?"électrique":""].filter(Boolean).join(" · ");
 
 function options(control, placeholder, entries) {
   control.replaceChildren(new Option(placeholder,""));
@@ -1789,13 +1841,15 @@ $("deleteProfile").onclick=async()=>{
 };
 $("appendVehicle").onclick=async()=>{
   const name=value("vehicleName"), plate=value("vehiclePlate").toUpperCase().replace(/\s+/g,"-"), power=Number(value("vehiclePower"));
-  if (!name || !plate || !Number.isInteger(power) || power<1) { status("Renseignez le modèle, l’immatriculation et la puissance fiscale du véhicule."); return; }
+  const [kind,ev]=value("vehicleKind").split("-");
+  if (!name || !plate || (kind!=="moped" && (!Number.isInteger(power) || power<1))) { status("Renseignez le modèle, l’immatriculation et la puissance fiscale (carte grise, case P.6)."); return; }
   const profile=ensureProfile();
   if (!profile) { status("Indiquez d’abord le nom du déclarant."); form.elements.person.focus(); return; }
   const position=profile.vehicles.findIndex(v=>v.plate===plate);
   if (position>=0) profile.vehicles.splice(position,1);
-  profile.vehicles.push({name,plate,power,added:today()});
+  profile.vehicles.push({name,plate,power:kind==="moped"?null:power,kind,electric:ev==="ev",added:today()});
   for (const key of ["vehicleName","vehiclePlate","vehiclePower"]) $(key).value="";
+  $("vehicleKind").value="car";
   $("vehicleForm").open=false;
   await storeProfile(profile);
   preselectVehicle();
@@ -1830,8 +1884,12 @@ function applyProfile(profile) {
 function preselectVehicle() {
   const vehicles=profiles.find(p=>p.id===working.profileId)?.vehicles||[];
   $("tripVehicleText").value=$("tripVehicle").value=vehicles.length?vehicleLabel(vehicles.at(-1)):"";
+  applyTripRate();
+  syncTripFields();
+  refreshTripRateHelp();
 }
 
+let previousHome="";
 function fillTripLists() {
   const profile=profiles.find(p=>p.id===working.profileId);
   const home=oneLine(working.address);
@@ -1839,20 +1897,40 @@ function fillTripLists() {
   for (const key of ["tripFromPlace","tripToPlace"]) {
     const old=value(key);
     const select=$(key);
-    options(select,"Saisir une adresse",[]);
-    for (const [label,places] of [["Lieux de l’association",clubPlaces],["Lieux personnels",personal]]) {
+    select.replaceChildren();
+    for (const [label,places] of [["Lieux personnels",personal],["Lieux de l’association",clubPlaces]]) {
       if (!places.length) continue;
       const group=document.createElement("optgroup");
       group.label=label;
       for (const place of places) group.append(new Option(place.label,place.address));
       select.append(group);
     }
-    select.value=[...clubPlaces,...personal].some(p=>p.address===old)?old:"";
+    select.add(new Option("Autre adresse…",""));
+    const input=$(key==="tripFromPlace"?"tripFrom":"tripTo");
+    const typed=input.value.trim();
+    const known=address=>[...clubPlaces,...personal].some(p=>p.address===address);
+    // Départ par défaut : le domicile, tant qu’aucune autre adresse n’a été choisie ou saisie.
+    const wanted=known(old)?old:known(typed)?typed:(key==="tripFromPlace" && home && (!typed || typed===previousHome))?home:"";
+    select.value=wanted;
+    if (wanted) input.value=wanted;
   }
   const vehicles=(profile?.vehicles||[]).map(vehicleLabel).reverse();
   const old=value("tripVehicle");
-  options($("tripVehicle"),"Saisir un véhicule",vehicles.map(v=>[v,v]));
+  previousHome=home;
+  $("tripVehicle").replaceChildren(...vehicles.map(v=>new Option(v,v)),new Option("Autre véhicule…",""));
   $("tripVehicle").value=vehicles.includes(old)?old:"";
+  syncTripFields();
+}
+// Un seul choix par élément : liste des lieux et véhicules enregistrés, saisie libre seulement pour « Autre… ».
+function syncTripFields() {
+  for (const [select,input,hint] of [["tripFromPlace","tripFrom","tripFromHint"],["tripToPlace","tripTo","tripToHint"]]) {
+    const chosen=value(select);
+    $(input).closest("label").hidden=!!chosen;
+    $(hint).textContent=chosen;
+  }
+  const hasVehicles=$("tripVehicle").options.length>1;
+  $("tripVehicle").closest("label").hidden=!hasVehicles;
+  $("tripVehicleText").closest("label").hidden=hasVehicles && !!value("tripVehicle");
 }
 
 function routeLocation(address) {
@@ -1863,28 +1941,96 @@ function updateMapLinks() {
   const from=value("tripFrom"), to=value("tripTo");
   const visible=!!(from && to && from!==to);
   $("openGoogle").hidden=!visible;
-  $("openGoogleReturn").hidden=!visible || value("tripDirection")!=="return";
   $("openGoogle").href=visible?mapsDirections(routeLocation(from),routeLocation(to)):"";
-  $("openGoogleReturn").href=visible?mapsDirections(routeLocation(to),routeLocation(from)):"";
 }
 
-function invalidateTrips() { $("tripPreview").hidden=true; refreshTripRateHelp(); }
+function invalidateTrips() { $("tripPreview").hidden=true; syncTripFields(); refreshTripRateHelp(); kmHint(); }
+function applyTripRate() {
+  const auto=autoRate(value("tripVehicleText"),working.year,working.type);
+  if (!auto) return;
+  $("tripRate").value=auto.rate;
+  $("tripBasis").value=auto.basis;
+}
+function tripMoreSummary() {
+  const vehicle=value("tripVehicleText").split(" · ")[0];
+  const rate=value("tripRate"), tolls=value("tripTolls");
+  $("tripMoreSummary").textContent=[vehicle||"Véhicule à choisir",rate?frNumber(Number(rate))+" €/km":"taux à renseigner",Number(tolls)?"péage "+money(cents(tolls)):""].filter(Boolean).join(" · ");
+}
 function refreshTripRateHelp() {
-  showRateHelp($("tripRateHelp"),value("tripVehicleText"),working.year,(rate,basis)=>{
+  tripMoreSummary();
+  showRateHelp($("tripRateHelp"),value("tripVehicleText"),working.year,value("tripRate"),(rate,basis)=>{
     $("tripRate").value=rate; $("tripBasis").value=basis; $("tripPreview").hidden=true;
   });
 }
 const oneLine = text => String(text||"").trim().replace(/\s*\n\s*/g,", ");
 function resetRoute() {
   routeRequest++;
-  $("googleRoutes").disabled=false;
-  $("routeResults").hidden=true;
-  clear($("routeResults"));
   $("tripKm").value="";
   distanceSource="";
   tripMessage("");
   updateMapLinks();
+  fillKnownDistance();
   invalidateTrips();
+}
+// Trajets déjà saisis (note en cours et brouillons) : distances mémorisées et raccourcis « Refaire ».
+function pastTrips() {
+  const seen=new Set([working?.id]);
+  const lines=[...(working?.lines||[]),...drafts.filter(d=>!seen.has(d.id)).flatMap(d=>d.lines||[])];
+  return lines.filter(l=>l.category===mileage && l.route && Number(l.km)>0);
+}
+function tripRoute() {
+  const from=value("tripFrom"), to=value("tripTo");
+  return from && to ? from+" → "+to+(value("tripDirection")==="return"?" → "+from:"") : "";
+}
+const oneWay = line => line.oneWayKm || String(Math.round(Number(line.km)/(line.route.split(" → ").length===3?2:1)*100)/100);
+let kmMemo="";
+function kmHint() {
+  const km=Number(value("tripKm")), back=value("tripDirection")==="return";
+  const total=km>0 && back ? "Aller-retour : 2 × "+kmText(km)+" = "+kmText(Math.round(km*200)/100)+" km." : "";
+  $("tripKmHint").textContent=[kmMemo,total].filter(Boolean).join(" ");
+}
+function fillKnownDistance() {
+  const route=tripRoute();
+  kmMemo="";
+  if (!route) return;
+  const [from,to]=route.split(" → ");
+  const match=pastTrips().filter(l=>{ const p=l.route.split(" → "); return p[0]===from && p[1]===to; }).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if (!match) return;
+  $("tripKm").value=oneWay(match);
+  distanceSource=match.distanceSource||"";
+  kmMemo="Reprise du trajet du "+frDate(match.date)+".";
+}
+function showRecentTrips() {
+  const box=$("recentTrips");
+  clear(box);
+  const groups=new Map();
+  for (const line of pastTrips().sort((a,b)=>b.date.localeCompare(a.date))) {
+    const key=line.purpose+"|"+line.route;
+    if (!groups.has(key)) groups.set(key,line);
+  }
+  const recent=[...groups.values()].slice(0,5);
+  if (!recent.length) return;
+  node("p","Refaire un trajet habituel :",box).className="hint";
+  const placeName=address=>[...clubPlaces,...(activeProfile()?.places||[]),{label:"Domicile",address:oneLine(working.address)}].find(p=>p.address===address)?.label||address.split(",")[0];
+  for (const line of recent) {
+    const [from,to,back]=line.route.split(" → ");
+    button("↺ "+line.purpose+" · "+placeName(to)+" · "+kmText(oneWay(line))+" km"+(back===from?" × 2":""),box,()=>{
+      $("tripPurpose").value=line.purpose;
+      $("tripDirection").value=back===from?"return":"oneway";
+      for (const [select,input,address] of [["tripFromPlace","tripFrom",from],["tripToPlace","tripTo",to]]) {
+        $(select).value=[...$(select).options].some(o=>o.value===address)?address:"";
+        $(input).value=address;
+      }
+      if ([...$("tripVehicle").options].some(o=>o.value===line.vehicle)) $("tripVehicle").value=line.vehicle;
+      $("tripVehicleText").value=line.vehicle||$("tripVehicleText").value;
+      applyTripRate();
+      $("tripTolls").value=line.tolls||"";
+      resetRoute();
+      if (!$("tripKm").value) $("tripKm").value=oneWay(line);
+      tripMessage("Trajet repris. Choisissez la date, puis touchez « Ajouter le trajet ».");
+      $("tripStart").focus();
+    });
+  }
 }
 function setTripYear() {
   const year=String(working.year);
@@ -1943,6 +2089,7 @@ function resetTripForm() {
   $("tripWeekdayLabel").hidden=true;
   $("tripWeekday").value="";
   $("tripStartTitle").textContent="Date du trajet";
+  $("previewTrips").textContent="Ajouter le trajet";
   $("schoolBreakLabel").hidden=true;
   $("skipSchoolBreaks").checked=true;
   renderIdentity();
@@ -1955,21 +2102,23 @@ function resetTripForm() {
   clearAgenda();
 }
 form.elements.address.addEventListener("input",fillTripLists);
-form.elements.year.addEventListener("input",()=>queueMicrotask(()=>{setTripYear(); showAnnualSeasons(); invalidateTrips(); clearAgenda();}));
+form.elements.year.addEventListener("input",()=>queueMicrotask(()=>{setTripYear(); showAnnualSeasons(); applyTripRate(); invalidateTrips(); clearAgenda();}));
 for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripTo"],["tripVehicle","tripVehicleText"]]) {
   $(select).onchange=()=>{
     $(input).value=value(select);
-    if (input==="tripVehicleText") invalidateTrips();
+    if (input==="tripVehicleText") { applyTripRate(); invalidateTrips(); }
     else resetRoute();
+    if (!value(select)) $(input).focus();
   };
 }
 for (const [input,select] of [["tripFrom","tripFromPlace"],["tripTo","tripToPlace"]])
   $(input).oninput=()=>{ $(select).value=""; resetRoute(); };
-$("tripDirection").onchange=resetRoute;
-$("tripKm").oninput=()=>{ distanceSource=""; invalidateTrips(); };
-$("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; invalidateTrips(); };
+$("tripDirection").onchange=()=>{ updateMapLinks(); if (!value("tripKm")) fillKnownDistance(); invalidateTrips(); };
+$("tripKm").oninput=()=>{ distanceSource=""; kmMemo=""; invalidateTrips(); };
+$("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; applyTripRate(); invalidateTrips(); };
 function showRecurrence() {
   const single=value("tripFrequency")==="0";
+  $("previewTrips").textContent=single?"Ajouter le trajet":"Voir les dates de la série";
   $("tripEndLabel").hidden=$("schoolBreakLabel").hidden=$("tripWeekdayLabel").hidden=single;
   $("tripStartTitle").textContent=single?"Date du trajet":"Début de la période";
   setTripYear();
@@ -1980,64 +2129,57 @@ $("skipSchoolBreaks").onchange=invalidateTrips;
 $("tripWeekday").onchange=invalidateTrips;
 for (const key of ["tripPurpose","tripRate","tripTolls","tripBasis","tripStart","tripEnd"]) $(key).oninput=invalidateTrips;
 
-$("googleRoutes").onclick=async()=>{
-  const from=value("tripFrom"), to=value("tripTo"), key=value("googleKey");
-  if (!from || !to || from===to) { tripMessage("Indiquez deux adresses différentes."); return; }
-  if (!key && !window.google?.maps?.importLibrary) {
-    tripMessage("Saisissez la clé Google Maps ou ouvrez le trajet pour reporter la distance.");
-    return;
-  }
-  const request=++routeRequest;
-  const inbound=value("tripDirection")==="return";
-  const results=$("routeResults");
-  clear(results); results.hidden=true;
-  $("googleRoutes").disabled=true;
-  tripMessage("Recherche des itinéraires routiers…");
-  try {
-    const origin=routeLocation(from), destination=routeLocation(to);
-    const tasks=[fetchGoogleRoutes(key,origin,destination)];
-    if (inbound) tasks.push(fetchGoogleRoutes(key,destination,origin));
-    const routes=await Promise.all(tasks);
-    if (request!==routeRequest) return;
-    const choices=routes.map((options,index)=>{
-      const select=node("select","",node("label",index?"Itinéraire retour":"Itinéraire aller",results));
-      options.forEach((r,index)=>{
-        const time=Number.isFinite(r.durationMillis)?" · "+Math.round(r.durationMillis/60_000)+" min":"";
-        const detail=r.description?" via "+r.description:"";
-        select.add(new Option((index===0?"Recommandé":"Variante "+index)+detail+" · "+roundTripKm(r.distanceMeters).replace(".",",")+" km"+time,String(index)));
-      });
-      return select;
-    });
-    const useRoutes=()=>{
-      const distances=choices.map((choice,index)=>routes[index][Number(choice.value)].distanceMeters);
-      $("tripKm").value=roundTripKm(...distances);
-      distanceSource="Distance choisie avec Google Maps";
-      invalidateTrips();
-      tripMessage("Distance totale reportée. Vérifiez que le trajet choisi correspond au parcours effectué.");
-    };
-    for (const choice of choices) choice.onchange=()=>{
-      if (distanceSource) $("tripKm").value="";
-      distanceSource="";
-      invalidateTrips();
-    };
-    button("Reprendre ces distances",results,useRoutes);
-    results.hidden=false;
-    tripMessage("Choisissez chaque itinéraire, puis reprenez la distance.");
-  } catch {
-    if (request===routeRequest) tripMessage("Calcul Google Maps indisponible. Vérifiez la clé, les autorisations du site et les adresses. Vous pouvez aussi ouvrir Google Maps et reporter la distance.");
-  } finally { if (request===routeRequest) $("googleRoutes").disabled=false; }
-};
-
+// Aller-retour vers Google Maps : la saisie du trajet est mise de côté, puis reprise au retour,
+// même si le téléphone a fermé l’application entre-temps.
+const tripFieldIds=["tripPurpose","tripFromPlace","tripFrom","tripToPlace","tripTo","tripDirection","tripKm","tripVehicle","tripVehicleText","tripTolls","tripRate","tripBasis","tripFrequency","tripStart","tripEnd","tripWeekday"];
+let awaitingMaps=false;
+$("openGoogle").addEventListener("click",()=>{
+  awaitingMaps=true;
+  $("mapsHint").hidden=false;
+  const snapshot={id:"tripResume",at:Date.now(),mode:entryMode,note:structuredClone(working),fields:Object.fromEntries(tripFieldIds.map(key=>[key,$(key).value]))};
+  put("config",[snapshot]).catch(()=>{});
+});
+function backFromMaps() {
+  $("tripBox").open=true;
+  $("tripKm").scrollIntoView({block:"center"});
+  $("tripKm").focus({preventScroll:true});
+  tripMessage("De retour de Google Maps : saisissez la distance aller, puis ajoutez le trajet.");
+  transaction("config","readwrite",store=>store.delete("tripResume")).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{
+  if (document.visibilityState!=="visible" || !awaitingMaps) return;
+  awaitingMaps=false;
+  setTimeout(backFromMaps,150);
+});
+function resumeTrip(snapshot) {
+  if (!snapshot || Date.now()-snapshot.at>3*3600_000 || !snapshot.note) return false;
+  if (snapshot.mode!==entryMode) tab(snapshot.mode);
+  renderNote(snapshot.note);
+  for (const key of tripFieldIds) if (snapshot.fields[key]!==undefined) $(key).value=snapshot.fields[key];
+  showRecurrence();
+  updateMapLinks();
+  invalidateTrips();
+  $("mapsHint").hidden=false;
+  backFromMaps();
+  status("Saisie du trajet reprise.");
+  return true;
+}
 function readTrip() {
   const from=value("tripFrom"), to=value("tripTo");
   const purpose=value("tripPurpose"), vehicle=value("tripVehicleText"), basis=value("tripBasis");
   const km=value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
-  if (!from || !to || from===to || !purpose || !vehicle || !basis || !(Number(km)>0) || !(Number(rate)>0))
-    throw new Error("Renseignez l’objet, les deux adresses, le véhicule, la distance, le taux et sa référence.");
+  const missing=[!purpose&&"l’objet",(!from||!to||from===to)&&"deux adresses différentes",!(Number(km)>0)&&"la distance aller",!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux"].filter(Boolean);
+  if (missing.length) {
+    if (!vehicle || !(Number(rate)>0) || !basis) $("tripMore").open=true;
+    throw new Error("Il manque "+missing.join(", ").replace(/, ([^,]*)$/," et $1")+".");
+  }
   if (["tripKm","tripRate","tripTolls"].some(key=>!$(key).checkValidity()))
     throw new Error("Vérifiez la distance, le taux et les frais de péage ou de stationnement.");
-  const route=from+" → "+to+(value("tripDirection")==="return"?" → "+from:"");
-  return {category:mileage,purpose,route,vehicle,basis,km,rate,tolls,distanceSource,bulkTrip:true,files:[]};
+  const back=value("tripDirection")==="return";
+  const route=from+" → "+to+(back?" → "+from:"");
+  // La distance saisie est toujours celle de l’aller ; un aller-retour compte le double.
+  const total=String(Math.round(Number(km)*(back?2:1)*100)/100);
+  return {category:mileage,purpose,route,vehicle,basis,km:total,oneWayKm:km,rate,tolls,distanceSource,bulkTrip:true,files:[]};
 }
 
 function showTripYearCounts() {
@@ -2080,7 +2222,57 @@ $("previewTrips").onclick=()=>{
     showTripYearCounts();
     $("tripPreview").hidden=false;
     tripMessage(unknown?"Calendrier scolaire intégré indisponible pour "+unknown+" date(s). Vérifiez ces dates manuellement.":"Ajustez les dates cochées selon les trajets réellement effectués.");
+    if (!frequency) {
+      if (candidates.length) $("insertTrips").click();
+      else { $("tripPreview").hidden=true; tripMessage("Ce trajet est déjà dans la note à cette date."); }
+    }
   } catch(error) { tripMessage(error.message); }
+};
+// Transfert d’une note de remboursement bénévole vers la déclaration d’abandon de la même année.
+function sameLine(a,b) {
+  const n=v=>String(v??"").trim().replace(/\s+/g," ").toLocaleLowerCase("fr");
+  return a.category===b.category && ["date","purpose","route","place","vehicle"].every(k=>n(a[k])===n(b[k])) &&
+    cents(a.amount)===cents(b.amount) && Number(a.km||0)===Number(b.km||0);
+}
+$("transferWaiver").onclick=async()=>{
+  if (running || working.type!=="volunteer") return;
+  const lines=working.lines.filter(l=>l.purpose || cents(l.amount) || Number(l.km) || l.files?.length);
+  if (!lines.length) { status("Aucune dépense à transférer."); return; }
+  if (!working.person?.trim()) { status("Renseignez d’abord le déclarant."); $("identityBox").open=true; form.elements.person.focus(); return; }
+  const year=String(working.year);
+  const parked=parkedNotes.get("waiver");
+  if (parked && fingerprint(parked.note)!==parked.baseline && worthSaving(parked.note))
+    await put("drafts",[{...parked.note,updated:new Date().toISOString()}]);
+  const stored=await all("drafts");
+  const target=stored.filter(d=>d.type==="waiver" && String(d.year)===year && !d.exported &&
+      (working.profileId ? d.profileId===working.profileId : d.person===working.person))
+    .sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")))[0];
+  const source=structuredClone(working);
+  const question=(target ? "Ajouter "+lines.length+" dépense(s) à votre déclaration d’abandon "+year+" ?" : "Créer votre déclaration d’abandon "+year+" avec "+lines.length+" dépense(s) ?")+"\n\n"+
+    (source.exported ? "Cette note a déjà été envoyée à la comptabilité : elle reste dans la liste, marquée « transférée ». Prévenez le trésorier qu’elle ne doit pas être remboursée."
+      : "La note de remboursement sera retirée de vos brouillons.");
+  if (!confirm(question)) return;
+  freeze(true);
+  try {
+    const copies=structuredClone(lines).map(line=>({...line,files:line.files.map(file=>({...file,id:id()}))}));
+    const rebased=rebaseRates(copies,"waiver",year);
+    const base=target || {...fresh("waiver"),year,person:source.person,address:source.address,place:source.place,profileId:source.profileId,org:source.org,lines:[]};
+    const added=copies.filter(line=>!base.lines.some(existing=>sameLine(existing,line)));
+    const next={...appendTrips(base,added),updated:new Date().toISOString()};
+    await put("drafts",[next]);
+    clearTimeout(autosaveTimer);
+    if (source.exported) await put("drafts",[{...source,transferred:year,updated:new Date().toISOString()}]);
+    else await transaction("drafts","readwrite",store=>store.delete(source.id));
+    drafts=await all("drafts");
+    renderNote(fresh("volunteer"));
+    parkedNotes.delete("waiver");
+    tab("waiver");
+    renderNote(next);
+    $("lines").scrollIntoView({behavior:"smooth",block:"start"});
+    const skipped=copies.length-added.length;
+    status(added.length+" dépense(s) transférée(s) dans l’abandon "+year+"."+(rebased?" Kilomètres recalculés au barème fiscal (base salarié).":"")+(skipped?" "+skipped+" déjà présente(s).":"")+" Cochez la renonciation avant l’envoi.");
+  } catch { status("Le transfert n’a pas pu être enregistré. Réessayez."); }
+  finally { freeze(false); }
 };
 function appendTrips(note,added) {
   const first=note.lines[0];
@@ -2242,8 +2434,10 @@ try {
   }
   profiles=config.filter(item=>item.id.startsWith("profile:"));
   lastProfileId=config.find(item=>item.id==="lastProfile")?.value||"";
-  if (!isDirty()) renderNote(fresh());
-  else { renderIdentity(); fillTripLists(); }
+  if (!resumeTrip(config.find(item=>item.id==="tripResume"))) {
+    if (!isDirty()) renderNote(fresh());
+    else { renderIdentity(); fillTripLists(); }
+  }
   showDrafts(); showRegister();
 } catch { status("Le stockage local est indisponible dans ce navigateur."); }
 
