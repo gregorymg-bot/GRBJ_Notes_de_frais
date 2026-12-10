@@ -263,7 +263,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "10 décembre 2026 (a)";
+const APP_VERSION = "10 décembre 2026 (b)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1387,11 +1387,6 @@ async function pack(notes,kind) {
   const blob=new Blob([JSON.stringify({format:"grbj-frais-v1",kind,notes:clean})],{type:"application/json"});
   return {blob,name:kind==="register" ? "GRBJ-registre-"+today()+".json" : fileStem(notes[0])+".json"};
 }
-function fileStem(note) {
-  const who=String(note.person||"").normalize("NFD").replace(/\p{M}/gu,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
-  const kind=note.type==="waiver"?"abandon":note.type==="employee"?"salarie":"note";
-  return ["GRBJ",kind,note.year+(note.type!=="waiver" && note.month?"-"+note.month:""),who,note.id.slice(0,6)].filter(Boolean).join("-");
-}
 async function deliver({blob,name},title) {
   const file=new File([blob],name,{type:blob.type});
   if (navigator.canShare?.({files:[file]}) && matchMedia("(pointer:coarse)").matches) {
@@ -1693,16 +1688,28 @@ function routeText(route, note) {
   }).join(" → ");
 }
 // Nom du PDF : « Note de frais NOM I Mois Année »
-function pdfTitle(note) {
-  const words = String(note.person||"").trim().split(/\s+/).filter(Boolean);
-  const first = words.length > 1 ? words.pop() : "";
-  const who = [words.join(" ").toLocaleUpperCase("fr"), first ? first[0].toLocaleUpperCase("fr") : ""].filter(Boolean).join(" ");
-  const months = [...new Set((note.lines||[]).map(l => String(l.date||"").slice(5,7)).filter(Boolean))];
-  const month = note.month || (months.length === 1 ? months[0] : "");
-  const period = note.type === "waiver" ? note.year : (month ? monthName(month) + " " : "") + note.year;
-  const kind = note.type === "waiver" ? "Abandon de frais" : "Note de frais";
-  return [kind, who, period].filter(Boolean).join(" ").replace(/[\\/:*?"<>|]/g, "-");
+// Nom commun du PDF et du dossier envoyé : GRBJ-Prénom-NOM-période (AAAA-MM pour une note, AAAA pour un abandon).
+function personParts(person) {
+  const words=String(person||"").trim().split(/\s+/).filter(Boolean);
+  const upper=w=>/\p{L}{2}/u.test(w) && w===w.toLocaleUpperCase("fr");
+  let last=words.filter(upper), first=words.filter(w=>!upper(w));
+  // Sans nom en majuscules, le champ « Nom et prénom » se lit nom puis prénom.
+  if (!last.length || !first.length) { first=words.length>1?[words.at(-1)]:[]; last=words.length>1?words.slice(0,-1):words; }
+  const cap=w=>w.split("-").map(p=>p.charAt(0).toLocaleUpperCase("fr")+p.slice(1).toLocaleLowerCase("fr")).join("-");
+  return {first:first.map(cap).join("-"),last:last.join("-").toLocaleUpperCase("fr")};
 }
+function notePeriod(note) {
+  if (note.type==="waiver") return String(note.year||"");
+  const months=[...new Set((note.lines||[]).map(l=>String(l.date||"").slice(5,7)).filter(Boolean))];
+  const month=note.month || (months.length===1?months[0]:"");
+  return String(note.year||"")+(month?"-"+month:"");
+}
+function fileStem(note) {
+  const {first,last}=personParts(note.person);
+  return ["GRBJ",first,last,notePeriod(note)].filter(Boolean).join("-")
+    .normalize("NFD").replace(/\p{M}/gu,"").replace(/[^A-Za-z0-9-]+/g,"-").replace(/-{2,}/g,"-").replace(/^-|-$/g,"");
+}
+const pdfTitle=fileStem;
 function waiverSheet(note,lines) {
   const sheet=el("section","sheet waiver-doc");
   el("h1","","Déclaration de frais engagés dans le cadre d’une activité bénévole - Année "+note.year,sheet);
