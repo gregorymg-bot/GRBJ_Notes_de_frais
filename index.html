@@ -163,7 +163,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <details class="tools-panel" id="tripMore"><summary id="tripMoreSummary">Véhicule, taux et péage</summary>
 <div class="grid">
 <label>Véhicule<select id="tripVehicle"></select></label>
-<label class="wide">Autre véhicule (modèle · immatriculation · puissance fiscale)<input id="tripVehicleText" placeholder="Renault Clio · AB-123-CD · 5 CV"></label>
+<input id="tripVehicleText" type="hidden"><p id="tripVehicleHint" class="hint compact wide" hidden>Ajoutez d’abord votre véhicule dans <button type="button" class="linkish" data-go-vehicles>Mon profil → Mes véhicules</button>.</p>
 <label>Péage par déplacement (€)<input id="tripTolls" type="number" min="0" step=".01" inputmode="decimal"></label>
 <label class="wide" id="tripTollProofLabel" hidden>Justificatif du péage : ticket, relevé de télépéage (photo ou PDF)<input id="tripTollProof" type="file" accept="image/*,application/pdf,.pdf"><small class="hint pick-hint">Pour une série, un seul justificatif (par exemple le relevé mensuel) suffit : il est joint au premier trajet.</small></label>
 <label>Taux retenu (€/km)<input id="tripRate" type="number" min=".0001" step=".0001" inputmode="decimal"></label>
@@ -190,8 +190,10 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 </div>
 </section>
 <section><h2>Mes adresses</h2><div class="grid">
-<label class="wide">🏠 Domicile<textarea id="pAddress" data-profile="address" rows="2" autocomplete="street-address" placeholder="N° et rue, puis code postal et commune"></textarea></label>
-<label class="wide">💼 Travail (facultatif)<input id="pWork" data-profile="work" placeholder="Adresse de votre lieu de travail"></label>
+<label class="wide">🏠 Domicile actuel<textarea id="pAddress" data-profile="address" rows="2" autocomplete="street-address" placeholder="N° et rue, puis code postal et commune"></textarea></label>
+<div id="homeHistory" class="wide"></div>
+<label class="wide">💼 Travail actuel (facultatif)<input id="pWork" data-profile="work" placeholder="Adresse de votre lieu de travail"></label>
+<div id="workHistory" class="wide"></div>
 </div><p class="hint compact">Le domicile et le travail sont proposés au départ et à l’arrivée des trajets.</p><h3 class="subhead">Autres lieux habituels</h3><div id="profilePlaces"></div>
 <details class="tools-panel" id="placeForm"><summary>+ Ajouter un lieu</summary>
 <div class="grid"><label>Nom du lieu<input id="placeName" placeholder="Gymnase, comité…"></label><label>Adresse du lieu<input id="placeAddress"></label></div>
@@ -201,7 +203,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <section><h2>Mes véhicules</h2><div id="profileVehicles"></div>
 <details class="tools-panel" id="vehicleForm"><summary>+ Ajouter un véhicule</summary>
 <div class="grid"><label class="wide">Type de véhicule<select id="vehicleKind"><option value="car">Voiture thermique, hybride ou hydrogène</option><option value="car-ev">Voiture 100 % électrique</option><option value="moto">Moto ou scooter de plus de 50 cm³</option><option value="moto-ev">Moto ou scooter 100 % électrique</option><option value="moped">Cyclomoteur de 50 cm³ ou moins</option><option value="moped-ev">Cyclomoteur 100 % électrique</option></select></label><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
-<div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button></div></details>
+<div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button><button type="button" id="cancelVehicle" hidden>Annuler</button></div></details>
 </section>
 <section><h2>Trajets mémorisés</h2><div id="profileTrips"></div><p class="hint compact">Mémorisez un trajet depuis « + Trajet » avec « ☆ Mémoriser ce trajet ».</p></section>
 <section id="syncSection"><h2>📲 Transférer mes données</h2><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><label class="inline"><input type="checkbox" id="syncNotes" checked>Inclure mes notes et déclarations</label><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></section>
@@ -258,7 +260,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label data-mile>Distance totale, retour compris (km)<input data-field="km" type="number" min="0" step=".01" inputmode="decimal"></label>
 <label data-mile>Péage (€)<input data-field="tolls" type="number" min="0" step=".01" inputmode="decimal"></label>
 <details class="wide tools-panel" data-mile data-flat><summary data-more-summary>Véhicule et taux</summary><div class="grid">
-<label data-mile class="wide">Véhicule, immatriculation et puissance fiscale<input data-field="vehicle" placeholder="Citroën Berlingo · AB-123-CD · 6 CV"></label>
+<label data-mile class="wide">Véhicule (Mon profil → Mes véhicules)<select data-field="vehicle"></select></label>
 <label data-mile>Taux retenu (€/km)<input data-field="rate" type="number" min="0" step=".0001" inputmode="decimal"></label>
 <label data-mile data-flat>Référence du barème ou du forfait<input data-field="basis"></label>
 <div data-mile class="wide ratehelp" data-ratehelp></div></div></details>
@@ -273,7 +275,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "10 décembre 2026 (f)";
+const APP_VERSION = "10 décembre 2026 (g)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -785,7 +787,7 @@ function fresh(type="volunteer") {
   const profile=profiles.find(p=>p.id===lastProfileId);
   if (profile) {
     const previous=drafts.filter(d=>d.profileId===profile.id && d.place).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0];
-    Object.assign(note,{profileId:profile.id,person:profile.name,address:profile.home||"",place:profile.signPlace||previous?.place||""});
+    Object.assign(note,{profileId:profile.id,person:profile.name,address:addressAt(profile,"home",noteDate(note))||profile.home||"",place:profile.signPlace||previous?.place||""});
   }
   return note;
 }
@@ -872,6 +874,11 @@ form.oninput = event => {
     applyTripRate(); refreshTripRateHelp();
   }
   if (["person","address","place"].includes(name)) syncIdentity();
+  // Changement de période : l’adresse suit celle du profil valable à cette période (déménagement).
+  if (["month","year"].includes(name) && activeProfile() && updatesProfile() && !working.exported) {
+    const address=addressAt(activeProfile(),"home",noteDate(working));
+    if (address && address!==working.address) { working.address=address; renderIdentity(); fillTripLists(); }
+  }
   if (name==="month" && $("tripFrequency").value!=="0") setSeriesPeriod();
   if (name==="address") showProfileLists();
   update();
@@ -1107,10 +1114,18 @@ function addRow(line) {
   const details = row.querySelector("[data-row-details]");
   details.open = !line.bulkTrip && !line.purpose;
   const rateHelp = row.querySelector("[data-ratehelp]");
+  row.fillVehicles=()=>{
+    const select=fields.vehicle, list=(activeProfile()?.vehicles||[]).map(vehicleLabel), current=line.vehicle||"";
+    select.replaceChildren(new Option(list.length?"Choisir un véhicule":"Ajoutez un véhicule dans Mon profil",""),...list.map(l=>new Option(l,l)));
+    if (current && !list.includes(current)) select.add(new Option(current+" (véhicule de l’époque)",current));
+    select.value=current;
+  };
+  row.fillVehicles();
   for (const [key,field] of Object.entries(fields)) {
     field.value = line[key] ?? (key === "category" ? cleanLine().category : "");
     field.oninput = () => {
       line[key] = field.value;
+      if (key === "vehicle") { const v=vehicleByLabel(field.value); if (v) line.vehicleId=v.id; else delete line.vehicleId; }
       if (["route","category","km"].includes(key)) line.distanceSource="";
       if (key === "category" && line.category === mileage && !line.vehicle) fillLineVehicle();
       if (key === "vehicle") applyLineRate();
@@ -1120,7 +1135,8 @@ function addRow(line) {
   function fillLineVehicle() {
     const vehicle=profiles.find(p=>p.id===working.profileId)?.vehicles?.at(-1);
     if (!vehicle) return;
-    line.vehicle=fields.vehicle.value=vehicleLabel(vehicle);
+    line.vehicle=vehicleLabel(vehicle); line.vehicleId=vehicle.id;
+    row.fillVehicles();
     applyLineRate();
   }
   function applyLineRate() {
@@ -1397,7 +1413,7 @@ renderNote=function(note){
 function refreshIdentityFromProfile() {
   const profile=activeProfile();
   if (!profile || working.exported || working.updated) return;
-  const values={person:profile.name||"",address:profile.home||"",place:profile.signPlace||working.place||""};
+  const values={person:profile.name||"",address:addressAt(profile,"home",noteDate(working))||"",place:profile.signPlace||working.place||""};
   if (["person","address","place"].every(k=>(working[k]||"")===values[k])) return;
   for (const [key,value] of Object.entries(values)) working[key]=value;
   renderIdentity(); fillTripLists();
@@ -1741,7 +1757,7 @@ function townOf(address) {
 function routeText(route, note) {
   if (!route) return "";
   const profile = profiles.find(p => p.id === note.profileId);
-  const known = [{label:"Domicile",address:oneLine(note.address)}, ...(profile?.work?[{label:"Travail",address:oneLine(profile.work)}]:[]), ...clubPlaces, ...(profile?.places||[])];
+  const known = [{label:"Domicile",address:oneLine(note.address)}, ...addressHistory(profile,"home").map(e=>({label:"Domicile",address:oneLine(e.address)})), ...addressHistory(profile,"work").map(e=>({label:"Travail",address:oneLine(e.address)})), ...clubPlaces, ...(profile?.places||[])];
   return route.split(" → ").map(address => {
     const place = known.find(p => p.address && addressKey(p.address) === addressKey(address));
     const town = townOf(address);
@@ -2133,7 +2149,9 @@ $("syncFile").onchange=async event=>{
       const merged=local ? {...p,...Object.fromEntries(Object.entries(local).filter(([,v])=>v!=="" && v!=null)),
         vehicles:mergeList(local.vehicles,p.vehicles,v=>(v.plate||v.name||"").toLocaleLowerCase("fr")),
         places:mergeList(local.places,p.places,v=>(v.label||"").toLocaleLowerCase("fr")+"|"+addressKey(v.address||"")),
-        trips:mergeList(local.trips,p.trips,v=>v.id||v.label), id:local.id} : structuredClone(p);
+        trips:mergeList(local.trips,p.trips,v=>v.id||v.label),
+        homes:mergeList(addressHistory(local,"home"),addressHistory(structuredClone(p),"home"),v=>(v.from||"")+"|"+addressKey(v.address)),
+        works:mergeList(addressHistory(local,"work"),addressHistory(structuredClone(p),"work"),v=>(v.from||"")+"|"+addressKey(v.address)), id:local.id} : structuredClone(p);
       await put("config",[merged]);
       profileChanges++;
     }
@@ -2273,6 +2291,44 @@ let agendaRequest = 0;
 const value = key => $(key).value.trim();
 const tripMessage = text => { $("tripStatus").textContent = text; };
 const vehicleLabel = v => [v.name,v.plate,v.kind==="moped"?"cyclomoteur 50 cm³":v.power?v.power+" CV":"",v.kind==="moto"?"moto":"",v.electric?"électrique":""].filter(Boolean).join(" · ");
+// Les trajets ne prennent qu’un véhicule de « Mes véhicules » ; chaque ligne garde son identifiant pour suivre les corrections.
+const vehicleByLabel = (label,profile=activeProfile()) => (profile?.vehicles||[]).find(v=>vehicleLabel(v)===label);
+// Adresses datées : un déménagement ou un nouveau lieu de travail s’ajoute sans effacer l’ancienne adresse.
+// Chaque note prend l’adresse valable à sa période (fin du mois ou de l’année, sans dépasser aujourd’hui).
+const addressKinds={home:{list:"homes",label:"Domicile",icon:"🏠"},work:{list:"works",label:"Travail",icon:"💼"}};
+function addressHistory(profile,kind) {
+  if (!profile) return [];
+  const key=addressKinds[kind].list;
+  if (!Array.isArray(profile[key])) profile[key]=profile[kind]?[{from:"",address:profile[kind]}]:[];
+  profile[key].sort((a,b)=>(a.from||"").localeCompare(b.from||""));
+  return profile[key];
+}
+function addressEntryAt(profile,kind,date) {
+  const list=addressHistory(profile,kind);
+  return list.filter(e=>(e.from||"")<=date).at(-1) || list[0];
+}
+const addressAt = (profile,kind,date) => addressEntryAt(profile,kind,date)?.address||"";
+function noteDate(note) {
+  const year=String(note?.year||today().slice(0,4));
+  const end=note?.type!=="waiver" && note?.month ? new Date(Date.UTC(Number(year),Number(note.month),0)).toISOString().slice(0,10) : year+"-12-31";
+  return end<today() ? end : today();
+}
+// Adresses d’un type valables pendant l’année de la note (plusieurs en cas de déménagement).
+function addressesInYear(profile,kind,year) {
+  const list=addressHistory(profile,kind).filter(e=>e.address);
+  return list.filter((e,i)=>(e.from||"")<=year+"-12-31" && (!list[i+1] || list[i+1].from>year+"-01-01"))
+    .map((e,i,all)=>{
+      const next=list[list.indexOf(e)+1];
+      const until=next ? new Date(Date.parse(next.from)-86400000).toISOString().slice(0,10) : "";
+      const span=all.length<2 ? "" : until && (!e.from || e.from<year+"-01-01") ? " jusqu’au "+frDate(until) : e.from ? " depuis le "+frDate(e.from) : "";
+      return {label:addressKinds[kind].icon+" "+addressKinds[kind].label+span,address:oneLine(e.address)};
+    });
+}
+function ensureVehicleIds(profile) {
+  let changed=false;
+  for (const v of profile?.vehicles||[]) if (!v.id) { v.id=id(); changed=true; }
+  return changed;
+}
 
 function options(control, placeholder, entries) {
   control.replaceChildren(new Option(placeholder,""));
@@ -2293,6 +2349,12 @@ $("profileView").addEventListener("input",event=>{
   if (key!=="work" && (!profile || updatesProfile())) working[key]=text;
   if (!profile) profile=ensureProfile();
   if (profile) {
+    if (key==="address" || key==="work") {
+      const kind=key==="address"?"home":"work";
+      const list=addressHistory(profile,kind), entry=addressEntryAt(profile,kind,today());
+      if (entry) entry.address=text; else list.push({from:"",address:text});
+      if (key==="address" && updatesProfile()) working.address=addressAt(profile,"home",noteDate(working));
+    }
     profile[profileKey[key]]=text;
     clearTimeout(profileTimer);
     profileTimer=setTimeout(()=>storeProfile(profile).catch(()=>status("Impossible de mémoriser le profil dans ce navigateur.")),600);
@@ -2301,12 +2363,51 @@ $("profileView").addEventListener("input",event=>{
   if (key==="address" || key==="work") fillTripLists();
   update();
 });
+function renderAddressHistory(kind) {
+  const box=$(kind==="home"?"homeHistory":"workHistory"); clear(box);
+  const profile=activeProfile();
+  if (!profile) return;
+  const list=addressHistory(profile,kind), current=addressEntryAt(profile,kind,today());
+  if (current?.from) node("p","Depuis le "+frDate(current.from)+".",box).className="hint compact";
+  list.forEach((entry,index)=>{
+    if (entry===current || !entry.address) return;
+    const next=list[index+1];
+    const row=node("div","",box); row.className="file";
+    const span=entry.from>today() ? "À partir du "+frDate(entry.from) : next ? "Jusqu’au "+frDate(new Date(Date.parse(next.from)-86400000).toISOString().slice(0,10)) : "";
+    node("span",span+" : "+oneLine(entry.address),row).style.flex="1";
+    button("Retirer",row,async()=>{
+      if (!confirm("Retirer cette adresse de l’historique ? Les notes déjà saisies la gardent.")) return;
+      list.splice(index,1);
+      profile[kind]=addressAt(profile,kind,today());
+      await storeProfile(profile);
+      if (kind==="home" && updatesProfile()) { working.address=addressAt(profile,"home",noteDate(working)); renderIdentity(); fillTripLists(); update(); }
+    });
+  });
+  const more=node("details","",box); more.className="tools-panel";
+  node("summary",kind==="home"?"🚚 J’ai déménagé : nouveau domicile":"💼 Nouveau lieu de travail",more);
+  const grid=node("div","",more); grid.className="grid";
+  const dateField=node("input","",node("label",kind==="home"?"Date du déménagement":"Date du changement",grid)); dateField.type="date"; dateField.value=today();
+  const addrField=node(kind==="home"?"textarea":"input","",node("label",kind==="home"?"Nouvelle adresse":"Nouvelle adresse de travail",grid)); addrField.rows=2; addrField.placeholder="N° et rue, code postal et commune";
+  const actions=node("div","",more); actions.className="actions route-actions";
+  button("Enregistrer",actions,async()=>{
+    const from=dateField.value, address=addrField.value.trim();
+    if (!from || !address) { status("Indiquez la date et la nouvelle adresse."); return; }
+    const same=list.findIndex(e=>e.from===from);
+    if (same>=0) list[same].address=address; else list.push({from,address});
+    addressHistory(profile,kind);
+    profile[kind]=addressAt(profile,kind,today());
+    await storeProfile(profile);
+    if (kind==="home" && updatesProfile()) working.address=addressAt(profile,"home",noteDate(working));
+    renderIdentity(); fillTripLists(); update();
+    status((kind==="home"?"Nouveau domicile":"Nouveau lieu de travail")+" enregistré à partir du "+frDate(from)+". L’ancienne adresse reste valable avant cette date.");
+  }).className="primary";
+}
 function openProfile() { tab("profile"); $("profileView").scrollIntoView({block:"start"}); if (!idField.person.value) idField.person.focus({preventScroll:true}); }
 $("editProfile").onclick=openProfile;
 $("identityRefresh").onclick=()=>{
   const profile=activeProfile();
   if (!profile) return;
-  working.person=profile.name||""; working.address=profile.home||""; working.place=profile.signPlace||working.place||"";
+  working.person=profile.name||""; working.address=addressAt(profile,"home",noteDate(working)); working.place=profile.signPlace||working.place||"";
   renderIdentity(); fillTripLists(); update();
   status("Coordonnées du profil reprises dans cette déclaration.");
 };
@@ -2333,10 +2434,11 @@ function renderIdentity() {
   options($("profileSelect"),"Nouvelle personne",profiles.map(p=>[p.name||"Sans nom",p.id]));
   $("profileSelect").value=profile?profile.id:"";
   $("deleteProfile").disabled=!profile;
-  const src=profile ? {person:profile.name,address:profile.home,place:profile.signPlace,work:profile.work}
+  const src=profile ? {person:profile.name,address:addressAt(profile,"home",today()),place:profile.signPlace,work:addressAt(profile,"work",today())}
     : {person:working.person,address:working.address,place:working.place,work:""};
   for (const [key,field] of Object.entries(idField)) if (document.activeElement!==field && field.value!==(src[key]||"")) field.value=src[key]||"";
-  const differs=profile && ((profile.name||"")!==(working.person||"") || (profile.home||"")!==(working.address||""));
+  const differs=profile && ((profile.name||"")!==(working.person||"") || addressAt(profile,"home",noteDate(working))!==(working.address||""));
+  renderAddressHistory("home"); renderAddressHistory("work");
   $("identityHint").textContent=working.exported?"Cette note a déjà été envoyée : renvoyez-la si vous corrigez le déclarant."
     : differs && !updatesProfile()?"Déclaration "+working.year+" : elle garde les coordonnées de l’époque. Votre profil actuel vaut pour les nouvelles notes.":"";
   $("identityRefreshBox").hidden=!differs || !!working.exported;
@@ -2364,6 +2466,7 @@ function showProfileLists() {
       row.className="file";
       node("span",describe(item),row).style.flex="1";
       if (key==="profilePlaces") button("Modifier",row,()=>editPlace(item)).setAttribute("aria-label","Modifier "+item.label);
+      if (key==="profileVehicles") button("Modifier",row,()=>editVehicle(item)).setAttribute("aria-label","Modifier "+describe(item));
       if (key==="profileVehicles" && items.length>1) {
         if (index===items.length-1) node("span","par défaut",row).className="chip";
         else button("Par défaut",row,async()=>{ items.push(items.splice(index,1)[0]); await storeProfile(profile); preselectVehicle(); status("Véhicule par défaut : "+describe(item)+"."); });
@@ -2378,11 +2481,13 @@ function showProfileLists() {
   }
 }
 async function storeProfile(profile) {
+  ensureVehicleIds(profile);
   lastProfileId=profile.id;
   await put("config",[profile,{id:"lastProfile",value:profile.id}]);
   renderIdentity();
   fillTripLists();
   if (isCircuit()) renderStops();
+  allRows().forEach(r=>r.fillVehicles?.());
 }
 // Les coordonnées saisies mettent à jour le profil seulement depuis une note nouvelle ou de l’année en cours.
 const updatesProfile = () => !working.updated || Number(working.year) >= Number(today().slice(0,4));
@@ -2395,11 +2500,6 @@ function ensureProfile() {
     profiles.push(profile);
     working.profileId=profile.id;
     return profile;
-  }
-  if (updatesProfile()) {
-    if (name) profile.name=name;
-    profile.home=working.address||"";
-    profile.signPlace=working.place||"";
   }
   return profile;
 }
@@ -2442,18 +2542,78 @@ $("deleteProfile").onclick=async()=>{
   renderIdentity(); fillTripLists(); update();
   status("Personne retirée du téléphone.");
 };
+// Correction d’un véhicule (immatriculation, puissance…) : toutes les notes qui l’utilisent sont mises à jour.
+let editingVehicle=null;
+function editVehicle(vehicle) {
+  editingVehicle=vehicle;
+  $("vehicleKind").value=(vehicle.kind||"car")+(vehicle.electric?"-ev":"");
+  $("vehicleName").value=vehicle.name||""; $("vehiclePlate").value=vehicle.plate||""; $("vehiclePower").value=vehicle.power||"";
+  $("vehicleForm").querySelector("summary").textContent="✎ Corriger « "+(vehicle.name||vehicle.plate)+" »";
+  $("appendVehicle").textContent="Enregistrer la correction";
+  $("cancelVehicle").hidden=false;
+  openProfile(); $("vehicleForm").open=true;
+  $("vehicleForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function endVehicleEdit() {
+  editingVehicle=null;
+  for (const key of ["vehicleName","vehiclePlate","vehiclePower"]) $(key).value="";
+  $("vehicleKind").value="car";
+  $("vehicleForm").querySelector("summary").textContent="+ Ajouter un véhicule";
+  $("appendVehicle").textContent="Ajouter le véhicule";
+  $("cancelVehicle").hidden=true;
+  $("vehicleForm").open=false;
+}
+$("cancelVehicle").onclick=endVehicleEdit;
+document.addEventListener("click",event=>{ if (event.target.closest("[data-go-vehicles]")) { openProfile(); $("vehicleForm").open=true; $("vehicleForm").scrollIntoView({behavior:"smooth",block:"center"}); } });
+function fixVehicleLines(note,vehicle,oldLabel,profile) {
+  const label=vehicleLabel(vehicle);
+  let count=0;
+  for (const l of note?.lines||[]) {
+    if (l.category!==mileage) continue;
+    const mine=l.vehicleId===vehicle.id || (!l.vehicleId && l.vehicle===oldLabel && (note.profileId===profile.id || !note.profileId));
+    if (!mine) continue;
+    l.vehicle=label; l.vehicleId=vehicle.id;
+    if (isAutoBasis(l.basis)) { const auto=autoRate(label,note.year,note.type); if (auto) { l.rate=auto.rate; l.basis=auto.basis; } }
+    count++;
+  }
+  return count;
+}
+async function propagateVehicle(profile,vehicle,oldLabel) {
+  const now=new Date().toISOString(), changed=[];
+  for (const note of drafts) if (note.id!==working.id && fixVehicleLines(note,vehicle,oldLabel,profile)) changed.push({...note,updated:now});
+  const inWorking=fixVehicleLines(working,vehicle,oldLabel,profile);
+  for (const parked of parkedNotes.values()) fixVehicleLines(parked.note,vehicle,oldLabel,profile);
+  for (const trip of profile.trips||[]) if (trip.vehicle===oldLabel) trip.vehicle=vehicleLabel(vehicle);
+  if (changed.length) { await put("drafts",changed); drafts=await all("drafts"); }
+  if (inWorking) { renderLines(); update(); if (worthSaving(working)) await save(); }
+  showDrafts();
+  const sent=[...changed,...(inWorking&&working.exported?[working]:[])].filter(n=>n.exported).length;
+  return {notes:changed.length+(inWorking?1:0),sent};
+}
 $("appendVehicle").onclick=async()=>{
   const name=value("vehicleName"), plate=value("vehiclePlate").toUpperCase().replace(/\s+/g,"-"), power=Number(value("vehiclePower"));
   const [kind,ev]=value("vehicleKind").split("-");
   if (!name || !plate || (kind!=="moped" && (!Number.isInteger(power) || power<1))) { status("Renseignez le modèle, l’immatriculation et la puissance fiscale (carte grise, case P.6)."); return; }
   const profile=ensureProfile();
   if (!profile) { status("Indiquez d’abord le nom du déclarant."); idField.person.focus(); return; }
+  ensureVehicleIds(profile);
+  const editing=editingVehicle && profile.vehicles.includes(editingVehicle) ? editingVehicle : null;
+  const fields={name,plate,power:kind==="moped"?null:power,kind,electric:ev==="ev"};
+  if (editing) {
+    if (profile.vehicles.some(v=>v!==editing && v.plate===plate)) { status("Un autre véhicule a déjà l’immatriculation "+plate+"."); return; }
+    const oldLabel=vehicleLabel(editing);
+    Object.assign(editing,fields);
+    endVehicleEdit();
+    await storeProfile(profile);
+    const result=await propagateVehicle(profile,editing,oldLabel);
+    preselectVehicle();
+    status("Véhicule corrigé."+(result.notes?" "+result.notes+" note(s) ou déclaration(s) mise(s) à jour (taux recalculé si besoin).":"")+(result.sent?" "+result.sent+" déjà envoyée(s) à la comptabilité : renvoyez-la(les).":""));
+    return;
+  }
   const position=profile.vehicles.findIndex(v=>v.plate===plate);
   if (position>=0) profile.vehicles.splice(position,1);
-  profile.vehicles.push({name,plate,power:kind==="moped"?null:power,kind,electric:ev==="ev",added:today()});
-  for (const key of ["vehicleName","vehiclePlate","vehiclePower"]) $(key).value="";
-  $("vehicleKind").value="car";
-  $("vehicleForm").open=false;
+  profile.vehicles.push({id:id(),...fields,added:today()});
+  endVehicleEdit();
   await storeProfile(profile);
   preselectVehicle();
   status("Véhicule ajouté.");
@@ -2508,20 +2668,21 @@ $("appendPlace").onclick=async()=>{
 function applyProfile(profile) {
   working.profileId=profile.id;
   working.person=idField.person.value=profile.name;
-  working.address=idField.address.value=profile.home||"";
+  working.address=addressAt(profile,"home",noteDate(working)); idField.address.value=addressAt(profile,"home",today());
   working.place=idField.place.value=profile.signPlace||working.place||"";
   lastProfileId=profile.id;
   put("config",[{id:"lastProfile",value:profile.id}]).catch(()=>{});
   renderIdentity();
   fillTripLists();
-  $("tripFrom").value=$("tripFromPlace").value=oneLine(profile.home);
+  $("tripFrom").value=$("tripFromPlace").value=oneLine(working.address);
   preselectVehicle();
   resetRoute();
   update();
 }
 function preselectVehicle() {
   const vehicles=profiles.find(p=>p.id===working.profileId)?.vehicles||[];
-  $("tripVehicleText").value=$("tripVehicle").value=vehicles.length?vehicleLabel(vehicles.at(-1)):"";
+  $("tripVehicle").value=vehicles.length?vehicleLabel(vehicles.at(-1)):"";
+  $("tripVehicleText").value=value("tripVehicle");
   applyTripRate();
   syncTripFields();
   refreshTripRateHelp();
@@ -2531,8 +2692,12 @@ let previousHome="";
 function fillTripLists() {
   const profile=profiles.find(p=>p.id===working.profileId);
   const home=oneLine(working.address);
-  const work=oneLine(profile?.work);
-  const personal=[...(home?[{label:"🏠 Domicile",address:home}]:[]),...(work&&work!==home?[{label:"💼 Travail",address:work}]:[]),...(profile?.places||[]).filter(p=>p.address!==home&&p.address!==work)];
+  const year=String(working.year||today().slice(0,4));
+  const dated=[...addressesInYear(profile,"home",year),...addressesInYear(profile,"work",year)];
+  const homes=dated.length ? dated : [];
+  if (home && !homes.some(h=>addressKey(h.address)===addressKey(home))) homes.unshift({label:"🏠 Domicile",address:home});
+  const seen=new Set(homes.map(h=>addressKey(h.address)));
+  const personal=[...homes,...(profile?.places||[]).filter(p=>!seen.has(addressKey(p.address)))];
   for (const key of ["tripFromPlace","tripToPlace"]) {
     const old=value(key);
     const select=$(key);
@@ -2556,8 +2721,8 @@ function fillTripLists() {
   const vehicles=(profile?.vehicles||[]).map(vehicleLabel).reverse();
   const old=value("tripVehicle");
   previousHome=home;
-  $("tripVehicle").replaceChildren(...vehicles.map(v=>new Option(v,v)),new Option("Autre véhicule…",""));
-  $("tripVehicle").value=vehicles.includes(old)?old:"";
+  $("tripVehicle").replaceChildren(...(vehicles.length?vehicles.map(v=>new Option(v,v)):[new Option("Aucun véhicule : ajoutez-le dans Mon profil","")]));
+  $("tripVehicle").value=vehicles.includes(old)?old:(vehicles[0]||"");
   syncTripFields();
 }
 // Un seul choix par élément : liste des lieux et véhicules enregistrés, saisie libre seulement pour « Autre… ».
@@ -2567,9 +2732,8 @@ function syncTripFields() {
     $(input).closest("label").hidden=!!chosen;
     $(hint).textContent=chosen;
   }
-  const hasVehicles=$("tripVehicle").options.length>1;
-  $("tripVehicle").closest("label").hidden=!hasVehicles;
-  $("tripVehicleText").closest("label").hidden=hasVehicles && !!value("tripVehicle");
+  $("tripVehicleText").value=value("tripVehicle");
+  $("tripVehicleHint").hidden=!!value("tripVehicle");
 }
 
 function routeLocation(address) {
@@ -2688,7 +2852,7 @@ function showRecentTrips() {
         }
         tripStops=parts.slice(1,-1).map(address=>({address}));
         if ([...$("tripVehicle").options].some(o=>o.value===line.vehicle)) $("tripVehicle").value=line.vehicle;
-        $("tripVehicleText").value=line.vehicle||$("tripVehicleText").value;
+        $("tripVehicleText").value=value("tripVehicle");
         applyTripRate();
         $("tripTolls").value=line.tolls||"";
         setCircuitMode(); renderStops();
@@ -2709,7 +2873,7 @@ function showRecentTrips() {
         $(input).value=address;
       }
       if ([...$("tripVehicle").options].some(o=>o.value===line.vehicle)) $("tripVehicle").value=line.vehicle;
-      $("tripVehicleText").value=line.vehicle||$("tripVehicleText").value;
+      $("tripVehicleText").value=value("tripVehicle");
       applyTripRate();
       $("tripTolls").value=line.tolls||"";
       resetRoute();
@@ -2998,8 +3162,7 @@ function applyTemplate(t) {
   legTotal();
   if (t.vehicle) {
     if ([...$("tripVehicle").options].some(o=>o.value===t.vehicle)) $("tripVehicle").value=t.vehicle;
-    else $("tripVehicle").value="";
-    $("tripVehicleText").value=t.vehicle;
+    $("tripVehicleText").value=value("tripVehicle");
   }
   applyTripRate();
   $("tripTolls").value=t.tolls||"";
@@ -3052,14 +3215,15 @@ $("saveTripTemplate").onclick=async()=>{
 };
 function readTrip() {
   const from=value("tripFrom"), to=value("tripTo");
-  const purpose=value("tripPurpose"), vehicle=value("tripVehicleText"), basis=value("tripBasis");
+  const purpose=value("tripPurpose"), vehicle=value("tripVehicle"), basis=value("tripBasis");
+  const vehicleId=vehicleByLabel(vehicle)?.id;
   const circuit=isCircuit();
   const points=circuitPoints();
   const legInputs=[...$("tripLegs").querySelectorAll("input")];
   const legsOk=circuit ? points.every(Boolean) && points.slice(1).every((p,i)=>addressKey(p)!==addressKey(points[i])) : true;
   const km=value("tripKm"), rate=value("tripRate"), tolls=value("tripTolls");
   const needsProof=Number(tolls)>0 && !$("tripTollProof").files.length;
-  const missing=[!purpose&&"l’objet",circuit ? (!points.every(Boolean)&&"les adresses du circuit") : ((!from||!to||from===to)&&"deux adresses différentes"),circuit ? ((!legsOk&&points.every(Boolean)&&"deux lieux différents à chaque tronçon") || (!(Number(km)>0)&&"la distance totale")) : (!(Number(km)>0)&&"la distance aller"),!vehicle&&"le véhicule",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
+  const missing=[!purpose&&"l’objet",circuit ? (!points.every(Boolean)&&"les adresses du circuit") : ((!from||!to||from===to)&&"deux adresses différentes"),circuit ? ((!legsOk&&points.every(Boolean)&&"deux lieux différents à chaque tronçon") || (!(Number(km)>0)&&"la distance totale")) : (!(Number(km)>0)&&"la distance aller"),!vehicle&&"le véhicule (à ajouter dans Mon profil)",(!(Number(rate)>0)||!basis)&&"le taux",needsProof&&"le justificatif du péage"].filter(Boolean);
   if (missing.length) {
     if (!vehicle || !(Number(rate)>0) || !basis || needsProof) $("tripMore").open=true;
     throw new Error("Il manque "+missing.join(", ").replace(/, ([^,]*)$/," et $1")+".");
@@ -3069,13 +3233,13 @@ function readTrip() {
   if (circuit) {
     const detailed=legInputs.length && legInputs.every(i=>Number(i.value)>0);
     const legs=points.slice(1).map((to,i)=>({from:points[i],to,...(detailed?{km:Number(legInputs[i].value)}:{})}));
-    return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,basis,km,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+    return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,vehicleId,basis,km,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
   }
   const back=value("tripDirection")==="return";
   const route=from+" → "+to+(back?" → "+from:"");
   // La distance saisie est toujours celle de l’aller ; un aller-retour compte le double.
   const total=String(Math.round(Number(km)*(back?2:1)*100)/100);
-  return {category:mileage,purpose,route,vehicle,basis,km:total,oneWayKm:km,rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+  return {category:mileage,purpose,route,vehicle,vehicleId,basis,km:total,oneWayKm:km,rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
 }
 
 function showTripYearCounts() {
@@ -3358,6 +3522,8 @@ try {
     image.src=DEFAULT_LOGO;
   }
   profiles=config.filter(item=>item.id.startsWith("profile:"));
+  const withIds=profiles.filter(ensureVehicleIds);
+  if (withIds.length) await put("config",withIds);
   lastProfileId=config.find(item=>item.id==="lastProfile")?.value||"";
   if (!resumeTrip(config.find(item=>item.id==="tripResume"))) {
     if (!isDirty()) renderNote(fresh());
