@@ -71,7 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .autosave{font-size:.8rem;color:#625a6c}
 .draft{display:flex;gap:.5rem;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:.7rem;padding:.4rem .5rem;margin:.4rem 0}
 .draft .open{flex:1;text-align:left;border:0;background:none;font-weight:600;padding:.4rem}.draft small{display:block;font-weight:400;color:#625a6c}
-.draft.current{border-color:var(--accent);background:#a72b440a}
+.draft>button:not(.open){min-height:36px;padding:.25rem .55rem;font-size:.85rem}.draft.current{border-color:var(--accent);background:#a72b440a}
 .chip{display:inline-block;border-radius:999px;padding:.05rem .55rem;font-size:.75rem;font-weight:700;background:#efe9f3;color:#4a3b5c;margin-left:.3rem}
 .ratehelp{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0 .2rem}.ratehelp button{min-height:36px;padding:.3rem .6rem;font-size:.85rem}
 #lines .card{padding:.55rem .8rem;margin-bottom:.5rem}.row-head{display:flex;gap:.5rem;align-items:center;cursor:pointer;list-style:none;min-height:40px}.row-head::-webkit-details-marker{display:none}.row-head::before{content:"▸";color:var(--accent);font-weight:800}details[open]>.row-head::before{content:"▾"}.row-head h3{font-size:.95rem;flex:1;font-weight:650}.row-files{font-size:.8rem;color:#625a6c;white-space:nowrap}.row-files.missing{color:#b3261e;font-weight:700}details[open]>.row-head{margin-bottom:.6rem}
@@ -85,7 +85,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.move-panel button.danger{color:#b3261e;border-color:#b3261e66}.move-panel{margin:0 .8rem .6rem;padding:.5rem;border:1px solid #d8cfe0;border-radius:.6rem;background:#fff}.move-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.3rem;border-bottom:1px solid #eee;font-weight:650}
 .move-list{max-height:16rem;overflow:auto;display:grid;gap:.1rem;margin:.3rem 0}.move-list label,.move-head label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;min-height:36px;font-weight:inherit}.move-list input,.move-head input{width:20px;height:20px;flex:none}
 .merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
-.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
+@media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
 .identity-section{padding:.4rem 1rem}.identity-head{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;min-height:48px;flex-wrap:wrap}.identity-head::-webkit-details-marker{display:none}
@@ -110,7 +110,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <nav aria-label="Espaces"><button id="entryTab" aria-pressed="true">Mes notes</button><button id="waiverTab" aria-pressed="false">Abandon de frais</button><button id="officeTab" aria-pressed="false" hidden>Comptabilité</button></nav>
 <div id="status" role="status" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="entry">
-<section><div class="summary"><h2 id="entryHeading">Mes notes</h2><button type="button" id="newNote">Nouvelle note</button></div><div id="mine"></div></section>
+<section><div class="summary"><h2 id="entryHeading">Mes notes</h2><button type="button" id="newNote">Nouvelle note</button></div><div id="mine"></div><details class="sync"><summary>📲 Passer du téléphone à l’ordinateur (et inversement)</summary><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></details></section>
 <form id="form">
 <section id="identity" class="identity-section"><details id="identityBox">
 <summary class="identity-head"><span class="identity-label">Déclarant</span><span id="identitySummary"></span><span class="identity-edit">Modifier</span></summary>
@@ -263,7 +263,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "10 décembre 2026 (b)";
+const APP_VERSION = "10 décembre 2026 (e)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -614,7 +614,7 @@ const cents = n => Math.round((Number(n || 0) + Number.EPSILON) * 100);
 const gross = l => l.category === mileage ? cents(Number(l.km) * Number(l.rate)) + cents(l.tolls) : cents(l.amount);
 const net = l => Math.max(0, gross(l) - cents(l.paid));
 const lineSum = note => note.lines.reduce((a,l) => a + net(l), 0);
-const sum = note => lineSum(note) + (note.type==="waiver" ? fiscalPart(note).cents : 0);
+const sum = note => lineSum(note) + (["waiver","employee"].includes(note.type) ? fiscalPart(note).cents : 0);
 const money = n => euro.format(n / 100);
 let toastTimer;
 const status = s => {
@@ -699,24 +699,51 @@ function rebaseRates(lines,type,year) {
   }
   return changed;
 }
-// Part forfaitaire du barème au-delà de la première tranche, pour une déclaration d’abandon tenue au barème fiscal.
+// Barème fiscal sur le cumul annuel : jusqu’au 1er seuil d × t, puis (d × a) + b, au-delà d × c (montant en centimes).
+function scaleTotal(scale,km) {
+  return km<=scale.limits[0] ? cents(km*scale.first) : km<=scale.limits[1] ? cents(km*scale.a+scale.b) : cents(km*scale.beyond);
+}
+const mileageTrips = note => (note.lines||[]).filter(l=>l.category===mileage && net(l)>0 && Number(l.km)>0);
+// Notes salarié déjà établies la même année par la même personne, avant celle-ci (mois, puis première date).
+function periodKey(note) {
+  const dates=(note.lines||[]).map(l=>l.date).filter(Boolean).sort();
+  return String(note.year)+"-"+(note.month||String(dates[0]||"").slice(5,7)||"00")+"|"+(dates[0]||"")+"|"+note.id;
+}
+function earlierNotes(note) {
+  const pool=register.some(n=>n.id===note.id) ? register : drafts;
+  const who=n=>(n.profileId&&note.profileId) ? n.profileId===note.profileId : addressKey(n.person)===addressKey(note.person);
+  const key=periodKey(note);
+  return pool.filter(n=>n.id!==note.id && n.type===note.type && String(n.year)===String(note.year) && who(n) && periodKey(n)<key);
+}
+// Part du barème au-delà de la première tranche :
+// - abandon : sur la déclaration de l’année ;
+// - salarié : sur le cumul de ses notes de l’année ; la note qui franchit un seuil porte la régularisation.
 function fiscalPart(note) {
-  const trips=note.lines.filter(l=>l.category===mileage && net(l)>0 && Number(l.km)>0);
-  const km=trips.reduce((a,l)=>a+Number(l.km),0);
-  const result={km,cents:0,applies:false,detail:"",label:"Part forfaitaire barème kilométrique 5001 à 20 000 km"};
-  if (note.type!=="waiver" || !trips.length) return result;
-  const scale=fiscalScale(trips[0].vehicle);
-  if (scale) result.label="Part forfaitaire barème kilométrique "+(scale.limits[0]+1)+" à "+kmLimit(scale.limits[1])+" km";
-  if (km<=(scale?scale.limits[0]:3000)) return result;
-  const same=new Set(trips.map(l=>JSON.stringify(fiscalScale(l.vehicle))));
-  if (!scale || same.size!==1) { result.detail="Distance élevée : vérifiez le barème, les véhicules sont de types ou puissances différents, ou non renseignés."; return result; }
-  if (km<=scale.limits[0]) return result;
-  if (!trips.every(l=>Number(l.rate)===scale.first)) { result.detail="Distance supérieure à "+kmLimit(scale.limits[0])+" km : le taux saisi n’est pas celui du barème fiscal, aucune part forfaitaire n’est calculée."; return result; }
-  const charged=trips.reduce((s,l)=>s+cents(Number(l.km)*Number(l.rate)),0);
-  const total=km<=scale.limits[1] ? cents(km*scale.a+scale.b) : cents(km*scale.beyond);
-  result.cents=total-charged;
+  const own=mileageTrips(note);
+  const km=own.reduce((a,l)=>a+Number(l.km),0);
+  const employee=note.type==="employee";
+  const result={km,cents:0,applies:false,detail:"",prior:0,label:"Part forfaitaire barème kilométrique 5001 à 20 000 km"};
+  if (!["waiver","employee"].includes(note.type) || !own.length) return result;
+  const before=employee ? earlierNotes(note).flatMap(mileageTrips) : [];
+  const prior=before.reduce((a,l)=>a+Number(l.km),0);
+  const cumul=prior+km;
+  result.prior=prior;
+  const scale=fiscalScale(own[0].vehicle);
+  const limit=scale?scale.limits[0]:5000;
+  const cumulText="Cumul "+note.year+" : "+(employee&&prior?kmLimit(Math.round(prior))+" km des notes précédentes + "+kmLimit(Math.round(km))+" km = ":"")+kmLimit(Math.round(cumul))+" km";
+  if (scale) result.label=employee ? "Régularisation barème kilométrique (cumul "+note.year+" : "+kmLimit(Math.round(cumul))+" km)" : "Part forfaitaire barème kilométrique "+(limit+1)+" à "+kmLimit(scale.limits[1])+" km";
+  if (cumul<=limit) {
+    result.detail=cumulText+" sur "+kmLimit(limit)+" km de la 1re tranche du barème.";
+    return result;
+  }
+  const same=new Set([...before,...own].map(l=>JSON.stringify(fiscalScale(l.vehicle))));
+  if (!scale || same.size!==1) { result.detail=cumulText+". Au-delà de "+kmLimit(limit)+" km : vérifiez le barème, les véhicules sont de types ou puissances différents, ou non renseignés."; return result; }
+  if (![...before,...own].every(l=>Number(l.rate)===scale.first)) { result.detail=cumulText+". Au-delà de "+kmLimit(limit)+" km : un taux saisi n’est pas celui du barème fiscal, aucune régularisation n’est calculée."; return result; }
+  const charged=own.reduce((s,l)=>s+cents(Number(l.km)*Number(l.rate)),0);
+  result.cents=scaleTotal(scale,cumul)-scaleTotal(scale,prior)-charged;
   result.applies=true;
-  result.detail=(km<=scale.limits[1]?"Barème "+scale.name+" de "+kmLimit(scale.limits[0]+1)+" à "+kmLimit(scale.limits[1])+" km : (d × "+frNumber(scale.a)+") + "+scale.b.toLocaleString("fr-FR")+" €":"Barème "+scale.name+" au-delà de "+kmLimit(scale.limits[1])+" km : d × "+frNumber(scale.beyond))+" pour "+km.toLocaleString("fr-FR")+" km.";
+  result.detail=cumulText+". "+(cumul<=scale.limits[1]?"Barème "+scale.name+" de "+kmLimit(limit+1)+" à "+kmLimit(scale.limits[1])+" km : (d × "+frNumber(scale.a)+") + "+scale.b.toLocaleString("fr-FR")+" €":"Barème "+scale.name+" au-delà de "+kmLimit(scale.limits[1])+" km : d × "+frNumber(scale.beyond))+
+    (employee&&prior?", diminué de ce qui revient aux notes précédentes.":".");
   return result;
 }
 const org = "Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)";
@@ -795,7 +822,7 @@ function update() {
   if (groupsOf(working).length) refreshGroups();
   const part = fiscalPart(working);
   $("fiscalNote").hidden = !part.detail;
-  $("fiscalNote").textContent = part.detail + (part.applies ? " Part forfaitaire : "+money(part.cents)+"." : "");
+  $("fiscalNote").textContent = part.detail + (part.applies ? (working.type==="employee"?" Régularisation : ":" Part forfaitaire : ")+money(part.cents)+"." : "");
   scheduleAutosave();
 }
 let autosaveTimer;
@@ -1285,10 +1312,31 @@ function openRow(index) {
   row.querySelector("[data-row-details]").open=true;
   row.scrollIntoView({behavior:"smooth",block:"center"});
 }
+// Archives : les notes archivées sont masquées de la liste mais restent sur l’appareil (et dans l’export).
+let showArchived=false;
+async function setArchived(note,archived) {
+  if (note.id===working.id && isDirty() && worthSaving(working)) { await save(); note=drafts.find(n=>n.id===note.id)||note; }
+  const next={...note,updated:new Date().toISOString()};
+  if (archived) next.archived=today(); else delete next.archived;
+  await put("drafts",[next]);
+  drafts=await all("drafts");
+  if (note.id===working.id) { working.archived=next.archived; working.updated=next.updated; baseline=fingerprint(working); if (archived) renderNote(fresh(entryMode==="waiver"?"waiver":"volunteer")); }
+  showDrafts();
+  status(archived?"Archivée. Retrouvez-la avec « Afficher les archives ».":"Désarchivée.");
+}
 function showDrafts() {
   const parent=$("mine"); clear(parent);
-  const matching=drafts.filter(note=>(note.type==="waiver")===(entryMode==="waiver"));
-  if (!matching.length) node("p",entryMode==="waiver"?"Aucune déclaration enregistrée. Remplissez la déclaration ci-dessous : elle s’enregistre automatiquement.":"Aucune note enregistrée. Remplissez la note ci-dessous : elle s’enregistre automatiquement.",parent).className="hint";
+  const sameTab=drafts.filter(note=>(note.type==="waiver")===(entryMode==="waiver"));
+  const archivedCount=sameTab.filter(n=>n.archived).length;
+  if (!archivedCount) showArchived=false;
+  const matching=sameTab.filter(n=>showArchived ? n.archived : !n.archived);
+  if (archivedCount) {
+    const bar=node("div","",parent); bar.className="archive-bar";
+    button(showArchived?"← Retour aux notes en cours":"🗄 Afficher les archives ("+archivedCount+")",bar,()=>{ showArchived=!showArchived; showDrafts(); });
+  }
+  if (showArchived && !matching.length) node("p","Aucune archive.",parent).className="hint";
+  if (!matching.length && !showArchived && archivedCount) node("p","Aucune note en cours : les autres sont dans les archives.",parent).className="hint";
+  else if (!matching.length && !showArchived) node("p",entryMode==="waiver"?"Aucune déclaration enregistrée. Remplissez la déclaration ci-dessous : elle s’enregistre automatiquement.":"Aucune note enregistrée. Remplissez la note ci-dessous : elle s’enregistre automatiquement.",parent).className="hint";
   matching.sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")));
   for (const note of matching) {
     const row=node("div","",parent);
@@ -1302,10 +1350,13 @@ function showDrafts() {
     open.className="open";
     const period=note.type==="waiver"?"Année "+note.year:(note.month?monthName(note.month)+" ":"")+note.year;
     open.append((note.person||"Sans nom")+" · "+period);
+    if (note.archived) node("span","archivée le "+frDate(note.archived),open).className="chip";
     if (note.transferred) node("span","transférée en abandon",open).className="chip";
     else if (note.exported) node("span","transmise",open).className="chip";
     node("small",money(sum(note))+" · "+note.lines.length+" ligne(s)"+(note.updated?" · modifiée le "+new Date(note.updated).toLocaleDateString("fr-FR"):""),open);
     open.disabled=running>0;
+    const archive=button(note.archived?"Désarchiver":"Archiver",row,()=>setArchived(note,!note.archived));
+    archive.disabled=running>0;
     const remove=button("Supprimer",row,async()=>{
       if (!confirm("Supprimer définitivement ce brouillon du téléphone ? Les dossiers déjà transmis à la comptabilité ne sont pas concernés.")) return;
       await transaction("drafts","readwrite",s=>s.delete(note.id));
@@ -1868,6 +1919,8 @@ function claimSheet(note,lines) {
   const sign=el("table","c-sign","",left);
   for (const label of ["Signature","Visa du trésorier","Date de paiement - n° CB"]) { const row=el("tr","","",sign); cell(row,label); cell(row,""); }
   const right=el("div","","",footer);
+  const part=note.type==="employee" ? fiscalPart(note) : null;
+  if (part?.applies) el("p","",part.label+" : "+money(part.cents),right).style.cssText="text-align:right;margin-bottom:2mm";
   if (paid) el("p","","Déjà remboursé : "+money(paid),right).style.cssText="text-align:right;margin-bottom:2mm";
   const netBox=el("div","c-net","",right);
   el("span","","Net à rembourser",netBox);
@@ -2012,6 +2065,78 @@ async function unpackNote(source) {
   }
   return {...source,lines,state:"À contrôler",comment:""};
 }
+// Transfert personnel entre appareils : brouillons + profils (adresses, véhicules, favoris, trajets mémorisés).
+$("syncExport").onclick=async()=>{
+  try {
+    if (isDirty() && worthSaving(working)) await save();
+    const own=drafts.filter(note=>note.lines?.length);
+    const {blob}=await pack(own,"transfer");
+    const payload=JSON.parse(await blob.text());
+    payload.profiles=profiles.map(p=>structuredClone(p));
+    const person=activeProfile()?.name || working.person || own[0]?.person || "";
+    const name=fileStem({person,type:"waiver",year:""}).replace(/-?$/,"")+"-transfert-"+today()+".json";
+    const result=await deliver({blob:new Blob([JSON.stringify(payload)],{type:"application/json"}),name},"Mes notes de frais GRBJ");
+    status(result==="cancelled" ? "Export annulé." : own.length+" note(s) et déclaration(s) exportée(s) ("+name+"). Importez ce fichier sur l’autre appareil.");
+  } catch { status("Échec de l’export."); }
+};
+$("syncImport").onclick=()=>$("syncFile").click();
+function mergeList(local=[],incoming=[],key) {
+  const out=[...local];
+  for (const item of incoming) if (!out.some(x=>key(x)===key(item))) out.push(item);
+  return out;
+}
+$("syncFile").onchange=async event=>{
+  const file=event.target.files[0]; event.target.value="";
+  if (!file) return;
+  try {
+    const payload=JSON.parse(await file.text());
+    if (payload.format!=="grbj-frais-v1" || !["note","transfer"].includes(payload.kind) || !Array.isArray(payload.notes))
+      throw new Error(payload.kind==="register" ? "Ce fichier est une sauvegarde du registre : importez-la dans l’espace Comptabilité." : "Choisissez un fichier exporté depuis Notes de frais GRBJ.");
+    if (isDirty() && worthSaving(working)) await save();
+    let added=0, updated=0, kept=0;
+    const incoming=[];
+    for (const source of payload.notes) {
+      if (!source || !Object.hasOwn(categories,source.type) || typeof source.id!=="string" || !Array.isArray(source.lines)) continue;
+      const local=drafts.find(n=>n.id===source.id);
+      if (local && !(String(source.updated||"")>String(local.updated||""))) { kept++; continue; }
+      const lines=[];
+      for (const l of source.lines) {
+        const files=[];
+        for (const f of l.files||[]) {
+          if (typeof f.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data)) continue;
+          files.push({id:typeof f.id==="string"?f.id:id(),name:String(f.name||"piece"),marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
+        }
+        lines.push({...l,files});
+      }
+      const {state,comment,...note}=source;
+      incoming.push({...note,lines});
+      if (local) updated++; else added++;
+    }
+    if (incoming.length) await put("drafts",incoming);
+    // Profils : on complète sans rien écraser (même identifiant ou même nom).
+    let profileChanges=0;
+    for (const p of Array.isArray(payload.profiles)?payload.profiles:[]) {
+      if (!p || typeof p.id!=="string" || !p.id.startsWith("profile:")) continue;
+      const local=profiles.find(x=>x.id===p.id) || profiles.find(x=>x.name && p.name && x.name.trim().toLocaleLowerCase("fr")===p.name.trim().toLocaleLowerCase("fr"));
+      const merged=local ? {...p,...Object.fromEntries(Object.entries(local).filter(([,v])=>v!=="" && v!=null)),
+        vehicles:mergeList(local.vehicles,p.vehicles,v=>(v.plate||v.name||"").toLocaleLowerCase("fr")),
+        places:mergeList(local.places,p.places,v=>(v.label||"").toLocaleLowerCase("fr")+"|"+addressKey(v.address||"")),
+        trips:mergeList(local.trips,p.trips,v=>v.id||v.label), id:local.id} : structuredClone(p);
+      await put("config",[merged]);
+      profileChanges++;
+    }
+    const config=await all("config");
+    profiles=config.filter(item=>item.id.startsWith("profile:"));
+    drafts=await all("drafts");
+    const current=drafts.find(n=>n.id===working.id);
+    if (current && incoming.some(n=>n.id===current.id)) renderNote(current);
+    else { renderIdentity(); fillTripLists(); }
+    showDrafts();
+    status(added+" ajoutée(s), "+updated+" mise(s) à jour"+(kept?", "+kept+" déjà à jour":"")+(profileChanges?". Adresses, véhicules et trajets mémorisés repris.":".")+" Les abandons sont dans l’onglet Abandon de frais.");
+  } catch(error) {
+    status(error instanceof SyntaxError ? "Le fichier n’est pas lisible." : error.message);
+  }
+};
 $("importButton").onclick=()=>$("importFile").click();
 $("importFile").onchange=async event=>{
   const file=event.target.files[0]; event.target.value="";
