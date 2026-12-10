@@ -85,7 +85,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.move-panel button.danger{color:#b3261e;border-color:#b3261e66}.move-panel{margin:0 .8rem .6rem;padding:.5rem;border:1px solid #d8cfe0;border-radius:.6rem;background:#fff}.move-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.3rem;border-bottom:1px solid #eee;font-weight:650}
 .move-list{max-height:16rem;overflow:auto;display:grid;gap:.1rem;margin:.3rem 0}.move-list label,.move-head label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;min-height:36px;font-weight:inherit}.move-list input,.move-head input{width:20px;height:20px;flex:none}
 .merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
-@media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
+@media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.linkish{border:0;background:none;color:var(--accent);padding:0;min-height:0;font-weight:700;text-decoration:underline;cursor:pointer}.inline{display:flex;align-items:center;gap:.3rem;font-weight:500}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
 .identity-section{padding:.4rem 1rem}.identity-head{display:flex;align-items:center;gap:.6rem;cursor:pointer;list-style:none;min-height:48px;flex-wrap:wrap}.identity-head::-webkit-details-marker{display:none}
@@ -107,34 +107,13 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <body>
 <header><img id="logo" alt="Logo GRBJ" hidden><div><h1>Notes de frais GRBJ</h1><p>Gymnastique Rythmique de Bourgoin-Jallieu</p></div></header>
 <main>
-<nav aria-label="Espaces"><button id="entryTab" aria-pressed="true">Mes notes</button><button id="waiverTab" aria-pressed="false">Abandon de frais</button><button id="officeTab" aria-pressed="false" hidden>Comptabilité</button></nav>
+<nav aria-label="Espaces"><button id="entryTab" aria-pressed="true">Mes notes</button><button id="waiverTab" aria-pressed="false">Abandon de frais</button><button id="profileTab" aria-pressed="false">Mon profil</button><button id="officeTab" aria-pressed="false" hidden>Comptabilité</button></nav>
 <div id="status" role="status" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="entry">
-<section><div class="summary"><h2 id="entryHeading">Mes notes</h2><button type="button" id="newNote">Nouvelle note</button></div><div id="mine"></div><details class="sync"><summary>📲 Passer du téléphone à l’ordinateur (et inversement)</summary><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></details></section>
+<section><div class="summary"><h2 id="entryHeading">Mes notes</h2><button type="button" id="newNote">Nouvelle note</button></div><div id="mine"></div><p class="hint compact sync-link">📲 Pour passer vos notes du téléphone à l’ordinateur (et inversement) : onglet <button type="button" class="linkish" id="goSync">Mon profil → Transférer mes données</button>.</p></section>
 <form id="form">
-<section id="identity" class="identity-section"><details id="identityBox">
-<summary class="identity-head"><span class="identity-label">Déclarant</span><span id="identitySummary"></span><span class="identity-edit">Modifier</span></summary>
-<p id="identityHint" class="hint compact"></p>
-<div class="grid">
-<label class="wide">Nom et prénom<input name="person" required autocomplete="name"></label>
-<label class="wide">Adresse<textarea name="address" rows="2" autocomplete="street-address" placeholder="N° et rue, puis code postal et commune"></textarea></label>
-<label>Fait à (commune de signature)<input name="place" placeholder="Commune"></label>
-</div>
-<h3 class="subhead">Mes véhicules</h3><div id="profileVehicles"></div>
-<details class="tools-panel" id="vehicleForm"><summary>+ Ajouter un véhicule</summary>
-<div class="grid"><label class="wide">Type de véhicule<select id="vehicleKind"><option value="car">Voiture thermique, hybride ou hydrogène</option><option value="car-ev">Voiture 100 % électrique</option><option value="moto">Moto ou scooter de plus de 50 cm³</option><option value="moto-ev">Moto ou scooter 100 % électrique</option><option value="moped">Cyclomoteur de 50 cm³ ou moins</option><option value="moped-ev">Cyclomoteur 100 % électrique</option></select></label><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
-<div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button></div></details>
-<h3 class="subhead">Mes lieux habituels</h3><div id="profilePlaces"></div>
-<details class="tools-panel" id="placeForm"><summary>+ Ajouter un lieu</summary>
-<div class="grid"><label>Nom du lieu<input id="placeName" placeholder="Gymnase, comité…"></label><label>Adresse du lieu<input id="placeAddress"></label></div>
-<div class="actions route-actions"><button type="button" class="primary" id="appendPlace">Ajouter le lieu</button><button type="button" id="cancelPlace" hidden>Annuler</button></div></details>
-<details class="tools-panel"><summary>Lieux de l’association</summary><p class="hint compact">Proposés au départ et à l’arrivée des trajets, pour tous les déclarants.</p><ul id="clubPlaceDirectory"></ul></details>
-<details class="tools-panel" id="otherPerson"><summary>Saisir pour une autre personne (trésorier)</summary>
-<label>Déclarant de cette note<select id="profileSelect"></select></label>
-<p class="hint compact">Chaque personne garde son nom, son adresse, ses véhicules et ses lieux. Choisissez « Nouvelle personne », puis saisissez son nom ci-dessus.</p>
-<div class="actions"><button type="button" id="deleteProfile">Retirer cette personne du téléphone</button></div></details>
-<p class="hint compact">Mémorisé sur ce téléphone et repris automatiquement dans chaque nouvelle note.</p>
-</details></section>
+<section id="identity" class="identity-section"><div class="identity-head"><span class="identity-label">Déclarant</span><span id="identitySummary"></span><button type="button" id="editProfile" class="identity-edit">Modifier</button></div>
+<p id="identityHint" class="hint compact"></p><div class="actions" id="identityRefreshBox" hidden><button type="button" id="identityRefresh">Reprendre les coordonnées de mon profil</button></div></section>
 <section><h2>Déclaration</h2><div class="grid">
 <label class="wide" id="noteType">Type de note<select name="type"><option value="volunteer">Remboursement bénévole</option><option value="employee">Remboursement salarié</option><option value="waiver" hidden>Abandon de frais bénévole</option></select></label>
 <label><span id="noteYearTitle">Année</span><input name="year" type="number" min="2000" max="2100" required inputmode="numeric"></label>
@@ -202,6 +181,37 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <section class="summary savebar"><div><div id="totalLabel">Total</div><output id="total" class="total"></output><div id="fiscalNote" class="fiscal" hidden></div><div id="autosave" class="autosave" aria-live="polite"></div></div><div class="actions"><button type="button" id="save">Enregistrer</button><button type="button" id="print">Aperçu PDF</button><button class="primary" type="button" id="export">Envoyer</button></div></section>
 </form>
 </div>
+<div id="profileView" hidden>
+<section><h2>Mon profil</h2><p class="hint compact">Vos informations sont mémorisées sur cet appareil et reprises dans chaque nouvelle note et déclaration d’abandon. Les déclarations déjà enregistrées gardent les coordonnées de l’époque.</p>
+<div class="grid">
+<label class="wide">Nom et prénom<input id="pPerson" data-profile="person" autocomplete="name" placeholder="NOM Prénom"></label>
+
+<label>Fait à (commune de signature)<input id="pPlace" data-profile="place" placeholder="Commune"></label>
+</div>
+</section>
+<section><h2>Mes adresses</h2><div class="grid">
+<label class="wide">🏠 Domicile<textarea id="pAddress" data-profile="address" rows="2" autocomplete="street-address" placeholder="N° et rue, puis code postal et commune"></textarea></label>
+<label class="wide">💼 Travail (facultatif)<input id="pWork" data-profile="work" placeholder="Adresse de votre lieu de travail"></label>
+</div><p class="hint compact">Le domicile et le travail sont proposés au départ et à l’arrivée des trajets.</p><h3 class="subhead">Autres lieux habituels</h3><div id="profilePlaces"></div>
+<details class="tools-panel" id="placeForm"><summary>+ Ajouter un lieu</summary>
+<div class="grid"><label>Nom du lieu<input id="placeName" placeholder="Gymnase, comité…"></label><label>Adresse du lieu<input id="placeAddress"></label></div>
+<div class="actions route-actions"><button type="button" class="primary" id="appendPlace">Ajouter le lieu</button><button type="button" id="cancelPlace" hidden>Annuler</button></div></details>
+<details class="tools-panel"><summary>Lieux de l’association</summary><p class="hint compact">Proposés au départ et à l’arrivée des trajets, pour tous les déclarants.</p><ul id="clubPlaceDirectory"></ul></details>
+</section>
+<section><h2>Mes véhicules</h2><div id="profileVehicles"></div>
+<details class="tools-panel" id="vehicleForm"><summary>+ Ajouter un véhicule</summary>
+<div class="grid"><label class="wide">Type de véhicule<select id="vehicleKind"><option value="car">Voiture thermique, hybride ou hydrogène</option><option value="car-ev">Voiture 100 % électrique</option><option value="moto">Moto ou scooter de plus de 50 cm³</option><option value="moto-ev">Moto ou scooter 100 % électrique</option><option value="moped">Cyclomoteur de 50 cm³ ou moins</option><option value="moped-ev">Cyclomoteur 100 % électrique</option></select></label><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
+<div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button></div></details>
+</section>
+<section><h2>Trajets mémorisés</h2><div id="profileTrips"></div><p class="hint compact">Mémorisez un trajet depuis « + Trajet » avec « ☆ Mémoriser ce trajet ».</p></section>
+<section id="syncSection"><h2>📲 Transférer mes données</h2><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><label class="inline"><input type="checkbox" id="syncNotes" checked>Inclure mes notes et déclarations</label><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></section>
+<section><details class="tools-panel" id="otherPerson"><summary>Profils d’autres personnes (trésorier)</summary>
+<label>Profil affiché<select id="profileSelect"></select></label>
+<p class="hint compact">Chaque personne garde son nom, son adresse, ses véhicules et ses lieux. Choisissez « Nouvelle personne », puis saisissez son nom en haut de la page.</p>
+<div class="actions"><button type="button" id="deleteProfile">Retirer cette personne du téléphone</button></div></details>
+
+</section>
+</div>
 <div id="office" hidden>
 <section><h2>Comptabilité</h2><p class="hint">Importez les dossiers transmis depuis les smartphones. Le registre est conservé dans ce navigateur, sur cet appareil uniquement.</p>
 <div class="actions"><button id="importButton">Importer un dossier</button><button id="csv">Exporter le registre CSV</button><button id="backup">Sauvegarder le registre et ses pièces</button></div>
@@ -263,7 +273,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "10 décembre 2026 (e)";
+const APP_VERSION = "10 décembre 2026 (f)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1273,6 +1283,7 @@ function validate() {
     field.reportValidity();
     return false;
   }
+  if (!working.person?.trim()) { status("Indiquez votre nom dans « Mon profil »."); openProfile(); return false; }
   if (!working.lines.length || sum(working)<=0) { status("Ajoutez au moins une dépense avec un solde positif."); return false; }
   const misplaced=working.lines.find(l=>l.date.slice(0,4)!==String(working.year) || (working.type!=="waiver" && working.month && l.date.slice(5,7)!==working.month));
   if (misplaced) {
@@ -1379,7 +1390,7 @@ const loadNote=renderNote;
 renderNote=function(note){
   loadNote(note); resetTripForm(); baseline=fingerprint(working);
   refreshIdentityFromProfile();
-  showDrafts(); $("identityBox").open=!working.person?.trim();
+  showDrafts();
 };
 // Un même déclarant sert aux notes de frais et aux abandons. Une nouvelle note reprend les coordonnées à jour ;
 // une déclaration déjà enregistrée garde l’adresse et les véhicules qu’elle contenait.
@@ -1388,7 +1399,7 @@ function refreshIdentityFromProfile() {
   if (!profile || working.exported || working.updated) return;
   const values={person:profile.name||"",address:profile.home||"",place:profile.signPlace||working.place||""};
   if (["person","address","place"].every(k=>(working[k]||"")===values[k])) return;
-  for (const [key,value] of Object.entries(values)) working[key]=form.elements[key].value=value;
+  for (const [key,value] of Object.entries(values)) working[key]=value;
   renderIdentity(); fillTripLists();
   $("tripFrom").value=$("tripFromPlace").value=oneLine(working.address);
   update();
@@ -1730,7 +1741,7 @@ function townOf(address) {
 function routeText(route, note) {
   if (!route) return "";
   const profile = profiles.find(p => p.id === note.profileId);
-  const known = [{label:"Domicile",address:oneLine(note.address)}, ...clubPlaces, ...(profile?.places||[])];
+  const known = [{label:"Domicile",address:oneLine(note.address)}, ...(profile?.work?[{label:"Travail",address:oneLine(profile.work)}]:[]), ...clubPlaces, ...(profile?.places||[])];
   return route.split(" → ").map(address => {
     const place = known.find(p => p.address && addressKey(p.address) === addressKey(address));
     const town = townOf(address);
@@ -2069,17 +2080,18 @@ async function unpackNote(source) {
 $("syncExport").onclick=async()=>{
   try {
     if (isDirty() && worthSaving(working)) await save();
-    const own=drafts.filter(note=>note.lines?.length);
+    const own=$("syncNotes").checked ? drafts.filter(note=>note.lines?.length) : [];
     const {blob}=await pack(own,"transfer");
     const payload=JSON.parse(await blob.text());
     payload.profiles=profiles.map(p=>structuredClone(p));
     const person=activeProfile()?.name || working.person || own[0]?.person || "";
     const name=fileStem({person,type:"waiver",year:""}).replace(/-?$/,"")+"-transfert-"+today()+".json";
     const result=await deliver({blob:new Blob([JSON.stringify(payload)],{type:"application/json"}),name},"Mes notes de frais GRBJ");
-    status(result==="cancelled" ? "Export annulé." : own.length+" note(s) et déclaration(s) exportée(s) ("+name+"). Importez ce fichier sur l’autre appareil.");
+    status(result==="cancelled" ? "Export annulé." : (own.length?own.length+" note(s) et déclaration(s) exportée(s)":"Profil exporté")+" avec adresses, véhicules et trajets mémorisés ("+name+"). Importez ce fichier sur l’autre appareil, dans Mon profil.");
   } catch { status("Échec de l’export."); }
 };
 $("syncImport").onclick=()=>$("syncFile").click();
+$("goSync").onclick=()=>{ tab("profile"); $("syncSection").scrollIntoView({behavior:"smooth",block:"start"}); };
 function mergeList(local=[],incoming=[],key) {
   const out=[...local];
   for (const item of incoming) if (!out.some(x=>key(x)===key(item))) out.push(item);
@@ -2128,6 +2140,12 @@ $("syncFile").onchange=async event=>{
     const config=await all("config");
     profiles=config.filter(item=>item.id.startsWith("profile:"));
     drafts=await all("drafts");
+    // Appareil neuf : le profil importé devient celui de l’appareil.
+    if (!profiles.some(p=>p.id===lastProfileId) && profiles.length) {
+      lastProfileId=profiles[0].id;
+      await put("config",[{id:"lastProfile",value:lastProfileId}]);
+      if (!working.profileId && !worthSaving(working)) renderNote(fresh(entryMode==="waiver"?"waiver":"volunteer"));
+    }
     const current=drafts.find(n=>n.id===working.id);
     if (current && incoming.some(n=>n.id===current.id)) renderNote(current);
     else { renderIdentity(); fillTripLists(); }
@@ -2187,8 +2205,8 @@ $("csv").onclick=()=>{
 };
 $("search").oninput=$("filter").onchange=showRegister;
 function tab(mode) {
-  const office=mode==="office";
-  if (!office && mode!==entryMode) {
+  const office=mode==="office", own=mode==="profile";
+  if (!office && !own && mode!==entryMode) {
     parkedNotes.set(entryMode,{note:working,baseline});
     entryMode=mode;
     const saved=parkedNotes.get(mode);
@@ -2198,15 +2216,18 @@ function tab(mode) {
     $("newNote").textContent=mode==="waiver"?"Nouvelle déclaration":"Nouvelle note";
     showDrafts();
   }
-  $("entry").hidden=office; $("office").hidden=!office;
+  $("entry").hidden=office||own; $("office").hidden=!office; $("profileView").hidden=!own;
+  if (own) renderIdentity();
   $("officeTab").setAttribute("aria-pressed",office);
-  $("entryTab").setAttribute("aria-pressed",mode==="reimburse");
-  $("waiverTab").setAttribute("aria-pressed",mode==="waiver");
+  $("profileTab").setAttribute("aria-pressed",own);
+  $("entryTab").setAttribute("aria-pressed",!own&&!office&&entryMode==="reimburse");
+  $("waiverTab").setAttribute("aria-pressed",!own&&!office&&entryMode==="waiver");
   status("");
 }
 $("entryTab").onclick=()=>tab("reimburse");
 $("waiverTab").onclick=()=>tab("waiver");
 $("officeTab").onclick=()=>tab("office");
+$("profileTab").onclick=()=>tab("profile");
 let logoUrl;
 function setLogo(blob) {
   if (logoUrl) URL.revokeObjectURL(logoUrl);
@@ -2259,6 +2280,50 @@ function options(control, placeholder, entries) {
 }
 
 function activeProfile() { return profiles.find(p=>p.id===working?.profileId); }
+// Onglet « Mon profil » : identité, adresses, véhicules et lieux du déclarant, communs aux notes et aux abandons.
+const idField={person:$("pPerson"),address:$("pAddress"),place:$("pPlace"),work:$("pWork")};
+const profileKey={person:"name",address:"home",place:"signPlace",work:"work"};
+let profileTimer;
+$("profileView").addEventListener("input",event=>{
+  const key=event.target.dataset.profile;
+  if (!key) return;
+  const text=event.target.value;
+  let profile=activeProfile();
+  // La note ouverte suit le profil si elle est nouvelle ou de l’année en cours ; une déclaration ancienne garde ses coordonnées.
+  if (key!=="work" && (!profile || updatesProfile())) working[key]=text;
+  if (!profile) profile=ensureProfile();
+  if (profile) {
+    profile[profileKey[key]]=text;
+    clearTimeout(profileTimer);
+    profileTimer=setTimeout(()=>storeProfile(profile).catch(()=>status("Impossible de mémoriser le profil dans ce navigateur.")),600);
+  }
+  renderIdentitySummaryOnly();
+  if (key==="address" || key==="work") fillTripLists();
+  update();
+});
+function openProfile() { tab("profile"); $("profileView").scrollIntoView({block:"start"}); if (!idField.person.value) idField.person.focus({preventScroll:true}); }
+$("editProfile").onclick=openProfile;
+$("identityRefresh").onclick=()=>{
+  const profile=activeProfile();
+  if (!profile) return;
+  working.person=profile.name||""; working.address=profile.home||""; working.place=profile.signPlace||working.place||"";
+  renderIdentity(); fillTripLists(); update();
+  status("Coordonnées du profil reprises dans cette déclaration.");
+};
+function showProfileTrips() {
+  const box=$("profileTrips"); clear(box);
+  const profile=activeProfile(), trips=profile?.trips||[];
+  if (!trips.length) { node("p","Aucun trajet mémorisé.",box).className="hint compact"; return; }
+  trips.forEach((trip,index)=>{
+    const row=node("div","",box); row.className="file";
+    node("span","★ "+trip.label,row).style.flex="1";
+    button("Retirer",row,async()=>{
+      if (!confirm("Oublier le trajet mémorisé « "+trip.label+" » ?")) return;
+      profile.trips.splice(index,1);
+      await storeProfile(profile);
+    });
+  });
+}
 function renderIdentity() {
   const profile=activeProfile();
   const name=working.person?.trim();
@@ -2268,8 +2333,14 @@ function renderIdentity() {
   options($("profileSelect"),"Nouvelle personne",profiles.map(p=>[p.name||"Sans nom",p.id]));
   $("profileSelect").value=profile?profile.id:"";
   $("deleteProfile").disabled=!profile;
+  const src=profile ? {person:profile.name,address:profile.home,place:profile.signPlace,work:profile.work}
+    : {person:working.person,address:working.address,place:working.place,work:""};
+  for (const [key,field] of Object.entries(idField)) if (document.activeElement!==field && field.value!==(src[key]||"")) field.value=src[key]||"";
+  const differs=profile && ((profile.name||"")!==(working.person||"") || (profile.home||"")!==(working.address||""));
   $("identityHint").textContent=working.exported?"Cette note a déjà été envoyée : renvoyez-la si vous corrigez le déclarant."
-    : !updatesProfile()?"Déclaration "+working.year+" : l’adresse modifiée ici ne vaut que pour elle. Les nouvelles notes gardent votre adresse actuelle.":"";
+    : differs && !updatesProfile()?"Déclaration "+working.year+" : elle garde les coordonnées de l’époque. Votre profil actuel vaut pour les nouvelles notes.":"";
+  $("identityRefreshBox").hidden=!differs || !!working.exported;
+  showProfileTrips();
   showProfileLists();
 }
 function showProfileLists() {
@@ -2280,7 +2351,7 @@ function showProfileLists() {
   ]) {
     const container=$(key);
     clear(container);
-    const home=key==="profilePlaces" ? oneLine(working.address) : "";
+    const home="";
     if (home) {
       const row=node("div","",container);
       row.className="file";
@@ -2352,9 +2423,10 @@ $("profileSelect").onchange=()=>{
   const profile=profiles.find(p=>p.id===value("profileSelect"));
   if (profile) { applyProfile(profile); status("Déclarant : "+profile.name+"."); return; }
   working.profileId="";
-  for (const key of ["person","address","place"]) working[key]=form.elements[key].value="";
+  for (const key of ["person","address","place"]) working[key]=idField[key].value="";
+  idField.work.value="";
   renderIdentity(); fillTripLists(); preselectVehicle(); resetRoute(); update();
-  form.elements.person.focus();
+  idField.person.focus();
   status("Saisissez le nom de la nouvelle personne : elle sera mémorisée sur ce téléphone.");
 };
 $("deleteProfile").onclick=async()=>{
@@ -2375,7 +2447,7 @@ $("appendVehicle").onclick=async()=>{
   const [kind,ev]=value("vehicleKind").split("-");
   if (!name || !plate || (kind!=="moped" && (!Number.isInteger(power) || power<1))) { status("Renseignez le modèle, l’immatriculation et la puissance fiscale (carte grise, case P.6)."); return; }
   const profile=ensureProfile();
-  if (!profile) { status("Indiquez d’abord le nom du déclarant."); form.elements.person.focus(); return; }
+  if (!profile) { status("Indiquez d’abord le nom du déclarant."); idField.person.focus(); return; }
   const position=profile.vehicles.findIndex(v=>v.plate===plate);
   if (position>=0) profile.vehicles.splice(position,1);
   profile.vehicles.push({name,plate,power:kind==="moped"?null:power,kind,electric:ev==="ev",added:today()});
@@ -2395,7 +2467,7 @@ function editPlace(place) {
   $("placeForm").querySelector("summary").textContent="✎ Modifier « "+place.label+" »";
   $("appendPlace").textContent="Enregistrer les modifications";
   $("cancelPlace").hidden=false;
-  $("identityBox").open=true; $("placeForm").open=true;
+  openProfile(); $("placeForm").open=true;
   $("placeForm").scrollIntoView({behavior:"smooth",block:"center"});
   $("placeAddress").focus({preventScroll:true});
 }
@@ -2412,7 +2484,7 @@ $("appendPlace").onclick=async()=>{
   const label=value("placeName"), address=value("placeAddress");
   if (!label || !address) { status("Renseignez le nom et l’adresse du lieu."); return; }
   const profile=ensureProfile();
-  if (!profile) { status("Indiquez d’abord le nom du déclarant."); form.elements.person.focus(); return; }
+  if (!profile) { status("Indiquez d’abord le nom du déclarant."); idField.person.focus(); return; }
   const editing=editingPlace && profile.places.includes(editingPlace) ? editingPlace : null;
   const duplicate=profile.places.findIndex(p=>p!==editing && p.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
   if (editing) {
@@ -2435,9 +2507,9 @@ $("appendPlace").onclick=async()=>{
 };
 function applyProfile(profile) {
   working.profileId=profile.id;
-  working.person=form.elements.person.value=profile.name;
-  working.address=form.elements.address.value=profile.home||"";
-  working.place=form.elements.place.value=profile.signPlace||working.place||"";
+  working.person=idField.person.value=profile.name;
+  working.address=idField.address.value=profile.home||"";
+  working.place=idField.place.value=profile.signPlace||working.place||"";
   lastProfileId=profile.id;
   put("config",[{id:"lastProfile",value:profile.id}]).catch(()=>{});
   renderIdentity();
@@ -2459,7 +2531,8 @@ let previousHome="";
 function fillTripLists() {
   const profile=profiles.find(p=>p.id===working.profileId);
   const home=oneLine(working.address);
-  const personal=[...(home?[{label:"🏠 Domicile",address:home}]:[]),...(profile?.places||[]).filter(p=>p.address!==home)];
+  const work=oneLine(profile?.work);
+  const personal=[...(home?[{label:"🏠 Domicile",address:home}]:[]),...(work&&work!==home?[{label:"💼 Travail",address:work}]:[]),...(profile?.places||[]).filter(p=>p.address!==home&&p.address!==work)];
   for (const key of ["tripFromPlace","tripToPlace"]) {
     const old=value(key);
     const select=$(key);
@@ -2680,7 +2753,7 @@ function resetTripForm() {
   resetRoute();
   clearAgenda();
 }
-form.elements.address.addEventListener("input",fillTripLists);
+
 form.elements.year.addEventListener("input",()=>queueMicrotask(()=>{setTripYear(); if (value("tripFrequency")!=="0") setSeriesPeriod(); applyTripRate(); invalidateTrips(); clearAgenda();}));
 for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripTo"],["tripVehicle","tripVehicleText"]]) {
   $(select).onchange=()=>{
@@ -2877,7 +2950,7 @@ async function saveFavorite(address) {
   const label=(prompt("Nom de ce lieu habituel (par exemple Travail, Comité, Gymnase de Crolles) :",townOf(address)||"")||"").trim();
   if (!label) return null;
   const profile=ensureProfile();
-  if (!profile) { status("Indiquez d’abord votre nom dans le bloc Déclarant."); $("identityBox").open=true; form.elements.person.focus(); return null; }
+  if (!profile) { status("Indiquez d’abord votre nom dans le bloc Déclarant."); openProfile(); idField.person.focus(); return null; }
   const position=profile.places.findIndex(p=>p.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
   if (position<0) profile.places.push({label,address}); else profile.places[position]={label,address};
   await storeProfile(profile);
@@ -2896,7 +2969,7 @@ for (const fav of document.querySelectorAll("[data-fav]")) {
 }
 $("managePlaces").onclick=event=>{
   event.preventDefault();
-  $("identityBox").open=true; $("placeForm").open=true;
+  openProfile(); $("placeForm").open=true;
   $("profilePlaces").scrollIntoView({behavior:"smooth",block:"center"});
   $("placeName").focus({preventScroll:true});
 };
@@ -2948,7 +3021,7 @@ function showSavedTrips() {
     const row=node("span","",box); row.className="saved-trip";
     button("★ "+trip.label,row,()=>{
       applyTemplate(trip);
-      tripMessage("« "+trip.label+" » repris. "+(value("tripFrequency")==="0"?"Choisissez la date, puis touchez « Ajouter le trajet ».":"Vérifiez la période, puis touchez « Voir les dates de la série »."));
+      tripMessage("« "+trip.label+" » repris. "+(value("tripFrequency")==="0"?"Choisissez la date, puis touchez « Ajouter le trajet ».":"Vérifiez la période, puis touchez « Ajouter les trajets »."));
       $("tripStart").focus();
     });
     const remove=button("✕",row,async()=>{
@@ -2969,7 +3042,7 @@ $("saveTripTemplate").onclick=async()=>{
   const label=(prompt("Nom du trajet mémorisé :",suggestion)||"").trim();
   if (!label) return;
   const profile=ensureProfile();
-  if (!profile) { status("Indiquez d’abord votre nom dans le bloc Déclarant."); $("identityBox").open=true; return; }
+  if (!profile) { status("Indiquez d’abord votre nom dans le bloc Déclarant."); openProfile(); return; }
   profile.trips ||= [];
   const position=profile.trips.findIndex(t=>t.label.toLocaleLowerCase("fr")===label.toLocaleLowerCase("fr"));
   if (position<0) profile.trips.push({label,...trip}); else profile.trips[position]={label,...trip};
@@ -3076,7 +3149,7 @@ $("transferWaiver").onclick=async()=>{
   if (running || working.type!=="volunteer") return;
   const lines=working.lines.filter(l=>l.purpose || cents(l.amount) || Number(l.km) || l.files?.length);
   if (!lines.length) { status("Aucune dépense à transférer."); return; }
-  if (!working.person?.trim()) { status("Renseignez d’abord le déclarant."); $("identityBox").open=true; form.elements.person.focus(); return; }
+  if (!working.person?.trim()) { status("Renseignez d’abord le déclarant."); openProfile(); idField.person.focus(); return; }
   const year=String(working.year);
   const parked=parkedNotes.get("waiver");
   if (parked && fingerprint(parked.note)!==parked.baseline && worthSaving(parked.note))

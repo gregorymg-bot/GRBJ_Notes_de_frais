@@ -1,5 +1,5 @@
 // Service worker de l'application Notes de frais GRBJ : ouverture hors connexion et mises à jour automatiques.
-const VERSION = "grbj-frais-2026-12-10e";
+const VERSION = "grbj-frais-2026-12-10f";
 const SHELL = ["./", "./index.html", "./logo-grbj.webp", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const LIBRARIES = "https://cdn.jsdelivr.net/npm/";
 
