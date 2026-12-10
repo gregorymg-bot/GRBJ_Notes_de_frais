@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-rename{min-height:32px;min-width:32px;padding:0 .4rem;border:1px solid #d8cfe0;background:#fff;border-radius:.5rem;order:-0}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
 .group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.move-panel button.danger{color:#b3261e;border-color:#b3261e66}.move-panel{margin:0 .8rem .6rem;padding:.5rem;border:1px solid #d8cfe0;border-radius:.6rem;background:#fff}.move-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.3rem;border-bottom:1px solid #eee;font-weight:650}
 .move-list{max-height:16rem;overflow:auto;display:grid;gap:.1rem;margin:.3rem 0}.move-list label,.move-head label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;min-height:36px;font-weight:inherit}.move-list input,.move-head input{width:20px;height:20px;flex:none}
-.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
+.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
 @media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.linkish{border:0;background:none;color:var(--accent);padding:0;min-height:0;font-weight:700;text-decoration:underline;cursor:pointer}.inline{display:flex;align-items:center;gap:.3rem;font-weight:500}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
@@ -119,7 +119,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label><span id="noteYearTitle">Année</span><input name="year" type="number" min="2000" max="2100" required inputmode="numeric"></label>
 <label id="monthField">Mois (facultatif)<select name="month"><option value="">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label>
 <label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
-<datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"></datalist>
+<datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"><option value="Événement"><option value="Voyage"></datalist>
 <label>Date de signature<input name="signDate" type="date"></label>
 <div class="wide transfer" id="transferBox" hidden><button type="button" id="transferWaiver">Transférer en abandon de frais</button><span class="hint compact">Vous renoncez au remboursement de ces frais au profit du club (réduction d’impôt). Les dépenses passent dans votre déclaration d’abandon de la même année.</span></div>
 <details class="wide tools-panel"><summary>Organisme bénéficiaire</summary><label>Organisme<input name="org" required value="Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)"></label></details>
@@ -216,7 +216,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 </div>
 <div id="office" hidden>
 <section><h2>Comptabilité</h2><p class="hint">Importez les dossiers transmis depuis les smartphones. Le registre est conservé dans ce navigateur, sur cet appareil uniquement.</p>
-<div class="actions"><button id="importButton">Importer un dossier</button><button id="csv">Exporter le registre CSV</button><button id="backup">Sauvegarder le registre et ses pièces</button></div>
+<div class="actions"><button id="importButton">Importer un dossier</button><button id="csv">CSV notes de frais (bilan)</button><button id="csvWaiver">CSV abandons (bilan)</button><button id="csvRegister">CSV registre</button><button id="backup">Sauvegarder le registre et ses pièces</button></div>
 <input id="importFile" type="file" accept=".json,application/json" hidden>
 </section>
 <section><h2>Registre</h2><div class="grid"><label>Rechercher<input id="search" type="search" placeholder="Nom, organisme ou année"></label><label>État<select id="filter"><option value="">Tous les états</option><option>À contrôler</option><option>À corriger</option><option>Validée</option><option>Remboursée</option><option>Abandon enregistré</option></select></label></div><div id="register"></div></section>
@@ -275,7 +275,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "10 décembre 2026 (g)";
+const APP_VERSION = "10 décembre 2026 (h)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -952,6 +952,12 @@ function renderLines() {
       status(n+" ligne(s) rangée(s) dans les groupes selon leur objet.");
     });
     if (group.id) {
+      if (working.type!=="waiver") {
+        const imp=node("label","",tools); imp.className="inline group-imp"; imp.append("Imputation ");
+        const input=node("input","",imp); input.setAttribute("list","imputations"); input.placeholder=working.imputation||"comme la note"; input.value=group.imputation||"";
+        input.onchange=()=>{ group.imputation=input.value.trim(); update(); };
+        input.onclick=e=>e.stopPropagation();
+      }
       button("Renommer",tools,()=>{
         const label=(prompt("Nom du groupe :",group.label)||"").trim();
         if (!label) return;
@@ -2026,6 +2032,44 @@ $("print").onclick=async()=>{
 };
 
 const states=["À contrôler","À corriger","Validée","Remboursée","Abandon enregistré"];
+// Export vers le classeur « Bilan GRBJ » du trésorier : onglets et colonnes du classeur (exercice du 1er août au 31 juillet).
+const bilanSheets=["COMPETITIONS","TOURNOIS","STAGES","ENTRAINEMENTS","EVENEMENTS","FORMATIONS","ACHAT MATERIELS","FOURNITURES ADMINISTRATIVES","RECEPTIONS-CADEAUX-REPRES","OPERATIONS SPECIALES","VOYAGES","AFFILIATIONS-LICENCES","PUBLICITE","NUMERIQUE","SALAIRES & CHARGES","À ventiler"];
+function bilanSheet(imputation) {
+  const t=String(imputation||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+  const rules=[[/compet|championnat|precompet/,"COMPETITIONS"],[/tournoi/,"TOURNOIS"],[/stage/,"STAGES"],[/entrain/,"ENTRAINEMENTS"],[/formation|examen|recyclage/,"FORMATIONS"],
+    [/materiel/,"ACHAT MATERIELS"],[/fourniture/,"FOURNITURES ADMINISTRATIVES"],[/reception|cadeau|represent/,"RECEPTIONS-CADEAUX-REPRES"],[/operation/,"OPERATIONS SPECIALES"],
+    [/voyage/,"VOYAGES"],[/gala|loto|tombola|forum|evenement|virade|master|soiree|buvette|fete/,"EVENEMENTS"],[/licence|affiliation/,"AFFILIATIONS-LICENCES"],[/publicite/,"PUBLICITE"]];
+  return rules.find(([r])=>r.test(t))?.[1] || "À ventiler";
+}
+const exercice = date => { const y=Number(String(date).slice(0,4)), m=Number(String(date).slice(5,7)), start=m>=8?y:y-1; return {label:start+"-"+(start+1),code:String(start).slice(2)+String(start+1).slice(2)}; };
+const bilanDate = note => note.payDate || note.signDate || (note.lines||[]).map(l=>l.date).filter(Boolean).sort().at(-1) || today();
+function nextRef(note) {
+  const prefix=(note.type==="waiver"?"DON":"NDF")+exercice(bilanDate(note)).code;
+  const used=register.map(n=>String(n.ref||"")).filter(r=>r.startsWith(prefix)).map(r=>Number(r.slice(prefix.length))||0);
+  return prefix+String((used.length?Math.max(...used):0)+1).padStart(3,"0");
+}
+const missingProof = lines => lines.some(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files?.length) || !tollProofOk(l,lines));
+// Une ligne de classeur par groupe (événement) pour une note de frais ; une seule ligne par abandon (onglet SPONSORING & DONS).
+function bilanRows(note) {
+  const {first,last}=personParts(note.person), who=[first,last].filter(Boolean).join(" ");
+  const date=bilanDate(note), ex=exercice(date).label;
+  const base={exercice:ex,date,ref:note.ref||"",refGrbj:note.refGrbj||"",dest:who,state:note.state||"",type:categories[note.type],address:oneLine(note.address),comment:note.comment||"",id:note.id};
+  const groups=(note.groups||[]).filter(g=>note.lines.some(l=>l.groupId===g.id));
+  const blocks=groups.length ? [...groups.map(g=>({label:g.label,imputation:g.imputation||(bilanSheet(g.label)!=="À ventiler"?g.label:note.imputation),lines:note.lines.filter(l=>l.groupId===g.id)})),
+    {label:"Divers",imputation:note.imputation,lines:note.lines.filter(l=>!groups.some(g=>g.id===l.groupId))}].filter(b=>b.lines.length)
+    : [{label:note.imputation||"",imputation:note.imputation,lines:note.lines}];
+  const km=lines=>lines.filter(l=>l.category===mileage).reduce((a,l)=>a+Number(l.km||0),0);
+  if (note.type==="waiver") {
+    return [{...base,sheet:"SPONSORING & DONS",block:"ABANDON FRAIS PAR BENEVOLES",details:who+" - Frais engagés dans activité bénévole - Année "+note.year,mode:"Abandon de frais",
+      amount:sum(note),justif:missingProof(note.lines)?"-":"*",relcpt:"-",km:km(note.lines),
+      detail:blocks.map(b=>(b.label||"Frais")+" : "+money(b.lines.reduce((a,l)=>a+net(l),0))).join(" / ")+(fiscalPart(note).applies?" / "+fiscalPart(note).label+" : "+money(fiscalPart(note).cents):"")}];
+  }
+  const rows=blocks.map(b=>({...base,sheet:note.sheets?.[b.label]||bilanSheet(b.imputation),block:b.label,details:"NDF "+(first||who)+(b.label?" - "+b.label:""),mode:"Virement émis",
+    amount:b.lines.reduce((a,l)=>a+net(l),0),justif:missingProof(b.lines)?"-":"*",relcpt:"",km:km(b.lines),detail:b.lines.length+" ligne(s)"}));
+  const part=fiscalPart(note);
+  if (part.applies && part.cents) rows.push({...base,sheet:bilanSheet(note.imputation),block:"",details:"NDF "+(first||who)+" - "+part.label,mode:"Virement émis",amount:part.cents,justif:"*",relcpt:"",km:0,detail:part.detail});
+  return rows;
+}
 function showRegister() {
   const parent=$("register"); clear(parent);
   const query=$("search").value.trim().toLocaleLowerCase("fr");
@@ -2055,6 +2099,23 @@ function showDetail(key) {
       if (markCount(f)) node("span",markCount(f)+" annotation(s)",row).className="chip";
     });
   }
+  const bilan=node("section","",panel); bilan.className="tools-panel";
+  node("h3","Pour le classeur Bilan GRBJ",bilan);
+  const refGrid=node("div","",bilan); refGrid.className="grid";
+  const refInput=node("input","",node("label",note.type==="waiver"?"Réf. DON":"Réf. NDF",refGrid)); refInput.value=note.ref||""; refInput.placeholder=nextRef(note);
+  const grbjInput=node("input","",node("label","Réf. GRBJ (virement)",refGrid)); grbjInput.value=note.refGrbj||""; grbjInput.placeholder=note.type==="waiver"?"-":"VIR…";
+  const dateInput=node("input","",node("label",note.type==="waiver"?"Date d’enregistrement":"Date du virement",refGrid)); dateInput.type="date"; dateInput.value=note.payDate||"";
+  const sheetSelects={};
+  if (note.type!=="waiver") {
+    node("p","Ventilation par onglet (une ligne par groupe) :",bilan).className="hint compact";
+    for (const row of bilanRows(note)) {
+      if (!row.block && /Régularisation/.test(row.details)) continue;
+      const line=node("div","",bilan); line.className="file";
+      node("span",(row.block||"Note")+" · "+money(row.amount)+(row.justif==="-"?" · justificatif manquant":""),line).style.flex="1";
+      const sel=node("select","",line); for (const sheet of bilanSheets) sel.add(new Option(sheet,sheet)); sel.value=row.sheet;
+      sheetSelects[row.block]=sel;
+    }
+  } else node("p","Onglet SPONSORING & DONS › ABANDON FRAIS PAR BENEVOLES · "+money(sum(note)),bilan).className="hint compact";
   const label=node("label","État comptable",panel);
   const select=node("select","",label);
   for (const state of states.filter(s=>note.type==="waiver"?s!=="Remboursée":s!=="Abandon enregistré")) node("option",state,select).value=state;
@@ -2063,7 +2124,9 @@ function showDetail(key) {
   comment.value=note.comment||"";
   const actions=node("div","",panel); actions.className="actions";
   button("Enregistrer le contrôle",actions,async()=>{
-    const updated={...note,state:select.value,comment:comment.value,reviewed:new Date().toISOString()};
+    const sheets=Object.fromEntries(Object.entries(sheetSelects).map(([k,sel])=>[k,sel.value]));
+    const updated={...note,state:select.value,comment:comment.value,reviewed:new Date().toISOString(),
+      ref:refInput.value.trim()||(["Validée","Remboursée","Abandon enregistré"].includes(select.value)?refInput.placeholder:""),refGrbj:grbjInput.value.trim(),payDate:dateInput.value,sheets};
     await put("register",[updated]); register=await all("register"); showRegister(); showDetail(key); status("Contrôle enregistré.");
   });
   button("PDF avec justificatifs",actions,()=>printNote(note,async()=>{
@@ -2211,15 +2274,37 @@ $("backup").onclick=async()=>{
   try { download(...Object.values(await pack(register,"register"))); status("Sauvegarde du registre téléchargée."); }
   catch { status("Impossible d’exporter la sauvegarde."); }
 };
-$("csv").onclick=()=>{
-  const quote=value=>{
-    const string=String(value??"");
-    const safe=/^[\s]*[=+\-@]/.test(string) ? "'"+string : string;
-    return '"'+safe.replaceAll('"','""')+'"';
-  };
-  const lines=[["Référence","Type","Nom","Organisme","Année","Solde (€)","État","Commentaire"],
-    ...register.map(n=>[n.id,categories[n.type],n.person,n.org,n.year,(sum(n)/100).toFixed(2).replace(".",","),n.state,n.comment])];
-  download(new Blob(["\ufeff"+lines.map(l=>l.map(quote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"GRBJ-registre.csv");
+function csvQuote(value) {
+  const string=String(value??"");
+  const safe=/^\s*[=+@]/.test(string) || /^\s*-[^\d\s]/.test(string) ? "'"+string : string;
+  return '"'+safe.replaceAll('"','""')+'"';
+}
+const csvMoney = c => (c/100).toFixed(2).replace(".",",");
+function filteredRegister() {
+  const query=$("search").value.trim().toLocaleLowerCase("fr"), filter=$("filter").value;
+  return register.filter(n=>(!filter||n.state===filter) && [n.person,n.org,n.year,categories[n.type]].join(" ").toLocaleLowerCase("fr").includes(query));
+}
+// Les colonnes « Date » à « RelCpt » suivent l’ordre du classeur : elles se collent telles quelles dans l’onglet indiqué.
+function exportBilan(kind) {
+  const notes=filteredRegister().filter(n=>kind==="waiver" ? n.type==="waiver" : n.type!=="waiver");
+  const rows=notes.flatMap(bilanRows).sort((a,b)=>a.sheet.localeCompare(b.sheet)||a.date.localeCompare(b.date));
+  const head=kind==="waiver"
+    ? ["Exercice","Onglet","Bloc","Date","Détails","Réf. DON","Mode","Réf. GRBJ","Montant","RelCpt","","Bénévole","Adresse (reçu fiscal)","Ventilation","Km","Justificatifs","État","Commentaire","Identifiant"]
+    : ["Exercice","Onglet","Bloc / événement","Date","Détails","Réf. Facture","Mode","Réf. GRBJ","Destinataire","Montant","Justif","RelCpt","","Type","Km","Lignes","État","Commentaire","Identifiant"];
+  const body=rows.map(r=>kind==="waiver"
+    ? [r.exercice,r.sheet,r.block,frDate(r.date),r.details,r.ref,r.mode,r.refGrbj||"-",csvMoney(r.amount),r.relcpt,"",r.dest,r.address,r.detail,kmText(r.km),r.justif==="*"?"complets":"à compléter",r.state,r.comment,r.id]
+    : [r.exercice,r.sheet,r.block,frDate(r.date),r.details,r.ref,r.mode,r.refGrbj,r.dest,csvMoney(r.amount),r.justif,r.relcpt,"",r.type,kmText(r.km),r.detail,r.state,r.comment,r.id]);
+  if (!body.length) { status("Aucun dossier "+(kind==="waiver"?"d’abandon":"de note de frais")+" dans la sélection."); return; }
+  const name="GRBJ-"+(kind==="waiver"?"abandons":"NDF")+"-bilan-"+today()+".csv";
+  download(new Blob(["\ufeff"+[head,...body].map(l=>l.map(csvQuote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),name);
+  status(body.length+" ligne(s) exportée(s) pour le classeur Bilan GRBJ ("+name+").");
+}
+$("csv").onclick=()=>exportBilan("claim");
+$("csvWaiver").onclick=()=>exportBilan("waiver");
+$("csvRegister").onclick=()=>{
+  const lines=[["Référence","Type","Nom","Organisme","Année","Solde (€)","État","Commentaire","Réf.","Réf. GRBJ"],
+    ...filteredRegister().map(n=>[n.id,categories[n.type],n.person,n.org,n.year,csvMoney(sum(n)),n.state,n.comment,n.ref||"",n.refGrbj||""])];
+  download(new Blob(["\ufeff"+lines.map(l=>l.map(csvQuote).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"GRBJ-registre.csv");
 };
 $("search").oninput=$("filter").onchange=showRegister;
 function tab(mode) {
