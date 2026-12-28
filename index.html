@@ -214,7 +214,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button><button type="button" id="cancelVehicle" hidden>Annuler</button></div></details>
 </section>
 <section id="rolesSection"><h2>Mes rôles</h2><p class="hint compact">Proposés dans le champ « Rôle » des trajets et des dépenses, en plus de la liste de base (juge, membre du comité directeur, président(e), aide entraîneur(e), animateur(trice)…). Un rôle saisi dans une note s’ajoute aussi ici.</p><div id="profileRoles"></div><div class="actions"><input id="newRole" placeholder="Nouveau rôle" style="max-width:16rem"><button type="button" id="addRole">Ajouter</button></div></section>
-<section id="distanceSection"><h2>Distances de mes trajets</h2><p class="hint compact">Distances aller retenues dans toutes vos notes et déclarations (archives comprises). Corrigez-en une ici : tous les trajets concernés sont recalculés (aller au 0,5 km près, aller-retour au km).</p><div id="profileDistances"></div></section>
+<section id="distanceSection"><h2>Distances de mes trajets</h2><p class="hint compact">Distances retenues dans toutes vos notes et déclarations (archives comprises). Corrigez-en une ici : tous les trajets qui suivent le même parcours, dans un sens ou dans l’autre, sont recalculés (aller au 0,5 km près, aller-retour et boucles au km).</p><div id="profileDistances"></div></section>
 <section><h2>Trajets mémorisés</h2><div id="profileTrips"></div><p class="hint compact">Mémorisez un trajet depuis « + Trajet » avec « ☆ Mémoriser ce trajet ».</p></section>
 <section id="syncSection"><h2>📲 Transférer mes données</h2><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><label class="inline"><input type="checkbox" id="syncNotes" checked>Inclure mes notes et déclarations</label><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></section>
 <section><details class="tools-panel" id="otherPerson"><summary>Profils d’autres personnes (trésorier)</summary>
@@ -287,11 +287,11 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <input data-pick="photo" type="file" accept="image/*" capture="environment" hidden>
 <input data-pick="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
 <p data-message class="hint" role="status"></p><div data-review hidden></div>
-<div class="actions route-actions"><button data-action="duplicate" type="button">⧉ Dupliquer</button><button data-action="remove" type="button">Supprimer cette dépense</button><button data-action="fold" type="button">Replier</button></div></details></article></template>
+<div class="actions route-actions"><button data-action="duplicate" type="button">⧉ Dupliquer</button><button data-action="return" type="button" hidden>↩ Créer le retour</button><button data-action="remove" type="button">Supprimer cette dépense</button><button data-action="fold" type="button">Replier</button></div></details></article></template>
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (m)";
+const APP_VERSION = "28 décembre 2026 (o)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1151,6 +1151,7 @@ function addRow(line) {
   const message = row.querySelector("[data-message]");
   const review = row.querySelector("[data-review]");
   const remove = row.querySelector('[data-action="remove"]');
+  const returnButton = row.querySelector('[data-action="return"]');
   const details = row.querySelector("[data-row-details]");
   details.open = !line.bulkTrip && !line.purpose;
   const rateHelp = row.querySelector("[data-ratehelp]");
@@ -1224,6 +1225,8 @@ function addRow(line) {
     // Justificatif exigé seulement pour une dépense d’un montant supérieur à 0 €.
     const missing = (!isMileage && !isFixed && cents(line.amount) > 0 && !hasProof(line,working.lines)) || !tollProofOk(line, working.lines);
     const shared=sharedFiles(line,working.lines).length;
+    const reverse=String(line.route||"").split(" → ").reverse().join(" → ");
+    returnButton.hidden=!isOneWay() || working.lines.some(l=>l!==line && l.category===mileage && l.date===line.date && addressKey(l.route)===addressKey(reverse));
     const badge = row.querySelector(".row-files");
     badge.textContent = line.files.length||shared ? [line.files.length?"📎 "+line.files.length:"",shared?"🔗 "+shared:""].filter(Boolean).join(" ") : missing ? (isMileage ? "justificatif péage manquant" : "justificatif manquant") : "";
     badge.className = "row-files"+(missing ? " missing" : "");
@@ -1386,6 +1389,26 @@ function addRow(line) {
       if (added.length===1 && !missing) void read(added[0]);
     };
   }
+  // Trajet simple (aller sans retour) : créer le trajet retour, adresses inversées, même date et même distance.
+  function isOneWay() { const parts=String(line.route||"").split(" → ").filter(Boolean); return line.category===mileage && parts.length>=2 && addressKey(parts[0])!==addressKey(parts.at(-1)); }
+  returnButton.onclick=()=>{
+    if (!isOneWay()) return;
+    const {files:_files,sharedFileIds,paidFiles,seriesId,bulkTrip,...rest}=line;
+    const copy={...structuredClone(rest),files:[]};
+    copy.route=String(line.route).split(" → ").reverse().join(" → ");
+    if (line.legs?.length) copy.legs=[...line.legs].reverse().map(l=>({...l,from:l.to,to:l.from}));
+    copy.purpose=line.purpose ? line.purpose.replace(/\s*\(aller\)$/i,"")+" (retour)" : "Retour";
+    if (line.purpose && !/\(aller\)$/i.test(line.purpose)) line.purpose=line.purpose+" (aller)";
+    const exists=working.lines.some(l=>l!==line && l.category===mileage && l.date===copy.date && addressKey(l.route)===addressKey(copy.route));
+    if (exists && !confirm("Un trajet retour identique existe déjà à cette date. En créer un autre ?")) return;
+    working.lines.splice(working.lines.indexOf(line)+1,0,copy);
+    if (copy.groupId) groupOpen.add(copy.groupId);
+    renderLines(); update();
+    const fresh=allRows().find(r=>r.line===copy);
+    if (fresh) { fresh.querySelector("[data-row-details]").open=true; fresh.scrollIntoView({behavior:"smooth",block:"center"}); }
+    allRows().forEach(r=>r.refresh());
+    status("Trajet retour créé ("+kmText(copy.km)+" km). Vérifiez la date et le péage"+(cents(copy.tolls)?" : joignez son justificatif ou « 📂 Pièce déjà enregistrée »":"")+".");
+  };
   // Dupliquer : copie de la ligne (sans les justificatifs) juste après, prête pour une autre date.
   row.querySelector('[data-action="duplicate"]').onclick=()=>{
     const {files:_files,sharedFileIds,paidFiles,seriesId,bulkTrip,...rest}=line;
@@ -2827,6 +2850,15 @@ function linePairs(line) {
   if (parts.length===2 || (parts.length===3 && addressKey(parts[2])===addressKey(parts[0]))) return [{from:parts[0],to:parts[1],aller:Number(oneWay(line))}];
   return [];
 }
+// Parcours complexes (étapes, arrivée différente) : même suite de lieux, dans un sens ou dans l’autre.
+function circuitKey(line) {
+  if (line.category!==mileage) return "";
+  const parts=String(line.route||"").split(" → ").filter(Boolean);
+  const simple=parts.length===2 || (parts.length===3 && addressKey(parts[2])===addressKey(parts[0]));
+  if (parts.length<3 || simple) return "";
+  const seq=parts.map(addressKey), a=seq.join(">"), b=[...seq].reverse().join(">");
+  return a<b?a:b;
+}
 const distancePool = () => [...drafts.filter(d=>d.id!==working.id),working];
 function showDistances() {
   const box=$("profileDistances"); clear(box);
@@ -2838,7 +2870,27 @@ function showDistances() {
     g.values.set(pair.aller,(g.values.get(pair.aller)||0)+1); g.count++; g.notes.add(note.id);
     groups.set(key,g);
   }
-  if (!groups.size) { node("p","Aucun trajet enregistré pour l’instant.",box).className="hint compact"; return; }
+  const circuits=new Map();
+  for (const note of distancePool()) for (const line of note.lines||[]) {
+    const key=circuitKey(line); if (!key || !(Number(line.km)>0)) continue;
+    const c=circuits.get(key)||{route:line.route,values:new Map(),count:0,notes:new Set()};
+    c.values.set(Number(line.km),(c.values.get(Number(line.km))||0)+1); c.count++; c.notes.add(note.id);
+    circuits.set(key,c);
+  }
+  if (!groups.size && !circuits.size) { node("p","Aucun trajet enregistré pour l’instant.",box).className="hint compact"; return; }
+  if (circuits.size) {
+    node("h3","Parcours avec étapes (distance totale)",box).className="subhead";
+    for (const [key,c] of [...circuits].sort((a,b)=>b[1].count-a[1].count)) {
+      const row=node("div","",box); row.className="file distance-row";
+      const values=[...c.values].sort((a,b)=>b[1]-a[1]);
+      const text=node("span","",row);
+      node("strong",String(c.route).split(" → ").map(placeLabel).join(" → "),text);
+      text.append(" · "+values.map(([km,n])=>kmText(km)+" km au total"+(values.length>1?" ("+n+")":"")).join(", ")+" · "+c.count+" trajet(s) dans "+c.notes.size+" note(s)");
+      const input=node("input","",row); input.type="number"; input.min=".5"; input.step=".5"; input.inputMode="decimal"; input.value=values[0][0]; input.className="km-input";
+      button("Appliquer",row,()=>applyCircuitDistance(key,c,Number(input.value)));
+    }
+    if (groups.size) node("h3","Trajets simples et aller-retour (distance aller)",box).className="subhead";
+  }
   for (const [key,g] of [...groups].sort((a,b)=>b[1].count-a[1].count)) {
     const row=node("div","",box); row.className="file distance-row";
     const values=[...g.values].sort((a,b)=>b[1]-a[1]);
@@ -2849,6 +2901,38 @@ function showDistances() {
     input.setAttribute("aria-label","Nouvelle distance aller "+placeLabel(g.from)+" – "+placeLabel(g.to));
     button("Appliquer",row,()=>applyDistance(key,g,Number(input.value)));
   }
+}
+async function applyCircuitDistance(key,group,value) {
+  const closed=closedRoute(String(group.route).split(" → "));
+  const total=closed ? Math.round(Number(value)) : halfKm(value);
+  if (!(total>0)) { status("Indiquez la distance totale du parcours."); return; }
+  if (!confirm("Distance totale du parcours : "+kmText(total)+" km pour les "+group.count+" trajet(s) de "+group.notes.size+" note(s) ?")) return;
+  const now=new Date().toISOString(), changed=[];
+  let trips=0;
+  const fix=note=>{
+    let n=0;
+    for (const line of note.lines||[]) {
+      if (circuitKey(line)!==key || Number(line.km)===total) continue;
+      line.km=String(total);
+      // Le détail par tronçon ne correspond plus au total corrigé : seul le total est gardé.
+      if (line.legs?.length) line.legs=line.legs.map(({km,...leg})=>leg);
+      n++;
+    }
+    return n;
+  };
+  for (const note of drafts) if (note.id!==working.id) { const n=fix(note); if (n) { trips+=n; changed.push({...note,updated:now}); } }
+  const inWorking=fix(working); trips+=inWorking;
+  for (const parked of parkedNotes.values()) if (parked.note.id!==working.id) fix(parked.note);
+  const profile=activeProfile();
+  if (profile) {
+    for (const t of profile.trips||[]) if (t.stops?.length && circuitKey({category:mileage,route:[t.from,...t.stops,t.to].join(" → ")})===key) { t.km=String(total); t.legs=[]; }
+    await storeProfile(profile);
+  }
+  if (changed.length) { await put("drafts",changed); drafts=await all("drafts"); }
+  if (inWorking) { renderLines(); update(); if (worthSaving(working)) await save(); }
+  showDrafts(); showDistances();
+  const sent=[...changed,...(inWorking&&working.exported?[working]:[])].filter(n=>n.exported).length;
+  status(trips ? trips+" trajet(s) recalculé(s) dans "+(changed.length+(inWorking?1:0))+" note(s)."+(sent?" "+sent+" déjà envoyée(s) à la comptabilité : renvoyez-la(les).":"") : "Toutes ces distances étaient déjà à jour.");
 }
 async function applyDistance(key,group,value) {
   const aller=halfKm(value);
