@@ -276,7 +276,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (a)";
+const APP_VERSION = "28 décembre 2026 (b)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1398,6 +1398,18 @@ function showDrafts() {
     else if (note.exported) node("span","transmise",open).className="chip";
     node("small",money(sum(note))+" · "+note.lines.length+" ligne(s)"+(note.updated?" · modifiée le "+new Date(note.updated).toLocaleDateString("fr-FR"):""),open);
     open.disabled=running>0;
+    // « Envoyer » touché par erreur : la note redevient un brouillon non transmis.
+    if (note.exported && !note.transferred) button("Non transmise",row,async()=>{
+      if (!confirm("Marquer cette note comme non transmise à la comptabilité ? Elle redevient un simple brouillon.")) return;
+      if (note.id===working.id && isDirty() && worthSaving(working)) await save();
+      const source=drafts.find(n=>n.id===note.id)||note;
+      const {exported,...rest}=source;
+      await put("drafts",[{...rest,updated:new Date().toISOString()}]);
+      drafts=await all("drafts");
+      if (note.id===working.id) { delete working.exported; working.updated=drafts.find(n=>n.id===note.id)?.updated; baseline=fingerprint(working); renderIdentity(); }
+      showDrafts();
+      status("Note remise en brouillon (non transmise).");
+    }).title="Annuler le statut « transmise » si le dossier n’a pas réellement été envoyé";
     const archive=button(note.archived?"Désarchiver":"Archiver",row,()=>setArchived(note,!note.archived));
     archive.disabled=running>0;
     const remove=button("Supprimer",row,async()=>{
