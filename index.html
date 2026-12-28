@@ -238,13 +238,15 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <button type="button" data-tool="highlight"><span class="sw hl"></span>Surligner</button>
 <button type="button" data-tool="mask"><span class="sw mask"></span>Masquer</button>
 <button type="button" data-tool="erase">Gomme</button>
-<button type="button" data-tool="">Déplacer</button>
+<button type="button" data-tool="adjust">✥ Ajuster</button>
+<button type="button" data-tool="">Faire défiler</button>
 </div>
 <div class="mark-tools">
 <span class="hint compact">Zoom</span><button type="button" data-zoom="1">1×</button><button type="button" data-zoom="1.5">1,5×</button><button type="button" data-zoom="2.5">2,5×</button>
 <button type="button" id="markPrev" aria-label="Page précédente">‹</button><span id="markPage" class="hint compact"></span><button type="button" id="markNext" aria-label="Page suivante">›</button>
 </div>
-<p class="hint compact">Tracez un cadre au doigt ou à la souris autour de la dépense. Utilisez « Déplacer » et le zoom pour viser une ligne précise. La pièce d’origine n’est pas modifiée.</p>
+<div class="mark-tools" id="markSelTools" hidden><span class="hint compact">Annotation choisie :</span><button type="button" data-convert="circle">Encadrer</button><button type="button" data-convert="highlight">Surligner</button><button type="button" data-convert="mask">Masquer</button><button type="button" id="markDelete">Supprimer</button></div>
+<p class="hint compact">Tracez un cadre au doigt ou à la souris autour de la dépense. « ✥ Ajuster » : touchez une annotation pour la déplacer, l’agrandir par ses coins ou changer son type. « Faire défiler » et le zoom aident à viser une ligne précise. La pièce d’origine n’est pas modifiée.</p>
 </div>
 <div id="markStage"><canvas id="markCanvas"></canvas></div>
 <div class="mark-foot"><span id="markCount" class="hint compact"></span><button type="button" id="markUndo">↶ Annuler</button><button type="button" id="markClear">Tout effacer</button><button type="button" id="markCancel">Fermer</button><button type="button" class="primary" id="markSave">Enregistrer</button></div>
@@ -273,7 +275,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <input data-pick="paidfile" type="file" accept="image/*,application/pdf,.pdf" multiple hidden><p class="hint compact">Par exemple une prise en charge du comité de l’Isère, du comité régional AURA ou du club. Le solde seul est retenu.</p></details>
 </div>
 <p class="hint">Justificatifs (obligatoires pour les dépenses et les péages)</p><div data-files></div>
-<div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button></div>
+<div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button><button type="button" data-action="share">🔗 Pièce déjà jointe</button></div><div data-share-panel class="move-panel" hidden></div>
 <input data-pick="photo" type="file" accept="image/*" capture="environment" hidden>
 <input data-pick="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
 <p data-message class="hint" role="status"></p><div data-review hidden></div>
@@ -281,7 +283,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (e)";
+const APP_VERSION = "28 décembre 2026 (g)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -926,7 +928,7 @@ function autoGroup() {
 }
 function groupStats(lines) {
   const total=lines.reduce((a,l)=>a+net(l),0);
-  const missing=lines.filter(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files.length) || !tollProofOk(l,working.lines)).length;
+  const missing=lines.filter(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !hasProof(l,working.lines)) || !tollProofOk(l,working.lines)).length;
   const dates=lines.map(l=>l.date).filter(Boolean).sort();
   return {total,missing,first:dates[0]||"",last:dates.at(-1)||""};
 }
@@ -1053,7 +1055,8 @@ function renderLines() {
     const body=node("div","",block); body.className="group-body";
     if (!lines.length) node("p","Groupe vide : ajoutez un trajet ou une dépense.",body).className="hint compact";
   }
-  working.lines.forEach(addRow);
+  // Dans chaque groupe, les lignes sont classées par date (ordre de saisie conservé pour une même date).
+  [...working.lines].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))).forEach(addRow);
   refreshGroups();
 }
 function refreshGroups() {
@@ -1133,6 +1136,13 @@ function addRow(line) {
     select.value=current;
   };
   row.fillVehicles();
+  fields.date.addEventListener("change",()=>{
+    if (!groupsOf(working).length) return;
+    groupOpen.add(findGroup(line.groupId)?line.groupId:"");
+    renderLines(); update();
+    const moved=allRows().find(r=>r.line===line);
+    if (moved) { moved.querySelector("[data-row-details]").open=true; moved.scrollIntoView({block:"nearest"}); }
+  });
   fields.km.step=".5";
   fields.km.addEventListener("change",()=>{
     const v=Number(fields.km.value);
@@ -1186,9 +1196,10 @@ function addRow(line) {
     const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
     row.querySelector("h3").textContent = [date, line.purpose || line.category, money(net(line))].join(" · ");
     // Justificatif exigé seulement pour une dépense d’un montant supérieur à 0 €.
-    const missing = (!isMileage && !isFixed && cents(line.amount) > 0 && !line.files.length) || !tollProofOk(line, working.lines);
+    const missing = (!isMileage && !isFixed && cents(line.amount) > 0 && !hasProof(line,working.lines)) || !tollProofOk(line, working.lines);
+    const shared=sharedFiles(line,working.lines).length;
     const badge = row.querySelector(".row-files");
-    badge.textContent = line.files.length ? "📎 "+line.files.length : missing ? (isMileage ? "justificatif péage manquant" : "justificatif manquant") : "";
+    badge.textContent = line.files.length||shared ? [line.files.length?"📎 "+line.files.length:"",shared?"🔗 "+shared:""].filter(Boolean).join(" ") : missing ? (isMileage ? "justificatif péage manquant" : "justificatif manquant") : "";
     badge.className = "row-files"+(missing ? " missing" : "");
   };
   const paidBox=row.querySelector("[data-paid-files]"), paidPick=row.querySelector('[data-pick="paidfile"]');
@@ -1209,8 +1220,59 @@ function addRow(line) {
     showPaidFiles(); update();
   };
   showPaidFiles();
+  const sharePanel=row.querySelector("[data-share-panel]");
+  const refreshAllFiles=()=>{ allRows().forEach(r=>r.showFiles?.()); update(); };
+  const lineText=l=>[frDate(l.date),l.purpose||l.category,money(net(l))].filter(Boolean).join(" · ");
+  // Relier cette ligne à une pièce jointe sur une autre ligne.
+  row.querySelector('[data-action="share"]').onclick=()=>{
+    clear(sharePanel);
+    const choices=working.lines.filter(l=>l!==line).flatMap(l=>l.files.map(file=>({file,line:l})));
+    sharePanel.hidden=false;
+    if (!choices.length) { node("p","Aucune pièce jointe sur les autres lignes de cette note.",sharePanel).className="hint compact"; return; }
+    node("p","Choisissez la pièce qui justifie aussi cette ligne :",sharePanel).className="hint compact";
+    for (const {file,line:owner} of choices) {
+      const already=(line.sharedFileIds||[]).includes(file.id);
+      button((already?"✓ ":"")+file.name+" · "+lineText(owner),sharePanel,()=>{
+        if (!already) (line.sharedFileIds ||= []).push(file.id);
+        sharePanel.hidden=true; refreshAllFiles();
+      });
+    }
+    button("Fermer",sharePanel,()=>{ sharePanel.hidden=true; });
+  };
+  // Utiliser une pièce de cette ligne pour d’autres lignes (cases à cocher).
+  function shareTo(file,anchor) {
+    clear(sharePanel); sharePanel.hidden=false;
+    node("p","« "+file.name+" » justifie aussi :",sharePanel).className="hint compact";
+    const month=String(line.date||"").slice(0,7);
+    const others=working.lines.filter(l=>l!==line).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const boxes=others.map(l=>{
+      const label=node("label","",sharePanel); label.className="inline";
+      const box=node("input","",label); box.type="checkbox"; box.line=l; box.checked=(l.sharedFileIds||[]).includes(file.id);
+      label.append(" "+lineText(l)+(l.category===mileage&&cents(l.tolls)?" · péage "+money(cents(l.tolls)):""));
+      return box;
+    });
+    const tools=node("div","",sharePanel); tools.className="actions";
+    const isToll=l=>l.category==="Péage" || (l.category===mileage && cents(l.tolls)>0);
+    button("Cocher les péages de "+(month?monthName(month.slice(5))+" "+month.slice(0,4):"ce mois"),tools,()=>boxes.forEach(b=>{ if (isToll(b.line) && String(b.line.date).startsWith(month)) b.checked=true; }));
+    button("Enregistrer",tools,()=>{
+      for (const b of boxes) {
+        const ids=new Set(b.line.sharedFileIds||[]);
+        if (b.checked) ids.add(file.id); else ids.delete(file.id);
+        if (ids.size) b.line.sharedFileIds=[...ids]; else delete b.line.sharedFileIds;
+      }
+      sharePanel.hidden=true; refreshAllFiles();
+      status(boxes.filter(b=>b.checked).length+" ligne(s) justifiée(s) par « "+file.name+" ».");
+    }).className="primary";
+    button("Fermer",tools,()=>{ sharePanel.hidden=true; });
+    sharePanel.scrollIntoView({block:"nearest"});
+  }
   function showFiles() {
     clear(files);
+    for (const {file,line:owner} of sharedFiles(line,working.lines)) {
+      const wrapper=node("div","",files); wrapper.className="file";
+      node("span","🔗 "+file.name+" (pièce de la ligne "+lineText(owner)+")",wrapper).style.flex="1";
+      button("Retirer le lien",wrapper,()=>{ line.sharedFileIds=line.sharedFileIds.filter(x=>x!==file.id); if (!line.sharedFileIds.length) delete line.sharedFileIds; refreshAllFiles(); });
+    }
     for (const file of line.files) {
       const wrapper = node("div","",files);
       wrapper.className = "file";
@@ -1220,7 +1282,9 @@ function addRow(line) {
         if (await editMarks(file,(line.purpose||line.category)+" · "+file.name)) { showFiles(); update(); status(markCount(file)?"Annotations enregistrées. Elles figureront sur le PDF.":"Annotations retirées."); }
       });
       button("Lire les données",wrapper,()=>read(file));
-      button("Retirer la pièce",wrapper,()=>{ line.files.splice(line.files.indexOf(file),1); clear(review); review.hidden=true; showFiles(); update(); });
+      const users=working.lines.filter(l=>(l.sharedFileIds||[]).includes(file.id)).length;
+      button(users?"Utilisée pour "+users+" autre(s) ligne(s)":"Utiliser aussi pour d’autres lignes",wrapper,()=>shareTo(file));
+      button("Retirer la pièce",wrapper,()=>{ line.files.splice(line.files.indexOf(file),1); clear(review); review.hidden=true; refreshAllFiles(); });
     }
     row.refresh();
   }
@@ -1350,7 +1414,7 @@ function validate() {
     [l=>cents(l.paid)>gross(l),"La part déjà remboursée dépasse le montant de cette dépense."],
     [l=>cents(l.paid)>0 && !String(l.paidBy||"").trim(),"Précisez qui a déjà remboursé une partie de cette dépense (comité de l’Isère, comité AURA, club…)."],
     [l=>working.type!=="employee" && l.category===fixed,"L’allocation forfaitaire est réservée aux notes de salarié. Changez la catégorie."],
-    [l=>l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."],
+    [l=>l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !hasProof(l,working.lines),"Joignez le justificatif de cette dépense (photo ou PDF), ou reliez une pièce déjà jointe avec « 🔗 Pièce déjà jointe »."],
     [l=>!tollProofOk(l,working.lines),"Joignez le justificatif du péage (ticket ou relevé de télépéage) à ce trajet."]
   ];
   for (const [test,message] of checks) {
@@ -1368,8 +1432,18 @@ function validate() {
   return true;
 }
 // Péage d’un trajet : justificatif sur la ligne, ou sur un autre trajet de la même série.
+// Une même pièce (par exemple la facture mensuelle Ulys) peut justifier plusieurs lignes : les autres lignes la référencent.
+function sharedFiles(line,lines) {
+  const out=[];
+  for (const fid of line.sharedFileIds||[]) for (const other of lines) {
+    const file=other!==line && other.files?.find(f=>f.id===fid);
+    if (file) { out.push({file,line:other}); break; }
+  }
+  return out;
+}
+const hasProof = (line,lines) => !!line.files?.length || sharedFiles(line,lines).length>0;
 function tollProofOk(line,lines) {
-  if (line.category!==mileage || !cents(line.tolls) || line.files?.length) return true;
+  if (line.category!==mileage || !cents(line.tolls) || hasProof(line,lines)) return true;
   return !!line.seriesId && lines.some(other=>other.seriesId===line.seriesId && other.files?.length);
 }
 function openRow(index) {
@@ -1636,13 +1710,36 @@ async function editMarks(file,title) {
     return false;
   }
   const marks=structuredClone(sanitizeMarks(file.marks));
-  let page=1, tool="circle", zoom=1, drag=null, pending=null;
+  let page=1, tool="circle", zoom=1, drag=null, pending=null, selected=null;
   const list=()=>marks[page]||=[];
+  // Historique pour « Annuler » : ajout, déplacement, redimensionnement, changement de type, suppression.
+  const history=[];
+  const remember=()=>{ history.push(JSON.stringify(marks)); if (history.length>100) history.shift(); };
+  const selectedMark=()=>selected===null?null:list()[selected]||null;
+  function select(index) {
+    selected=index;
+    const mark=selectedMark();
+    $("markSelTools").hidden=!mark;
+    for (const b of dialog.querySelectorAll("[data-convert]")) b.setAttribute("aria-pressed",mark?.mode===b.dataset.convert);
+  }
+  function hitMark(point) {
+    const items=list();
+    for (let i=items.length-1;i>=0;i--) { const m=items[i]; if (point.x>=m.x && point.x<=m.x+m.w && point.y>=m.y && point.y<=m.y+m.h) return i; }
+    return null;
+  }
+  function hitHandle(point) {
+    const m=selectedMark(); if (!m) return null;
+    const bounds=canvas.getBoundingClientRect(), tx=16/bounds.width, ty=16/bounds.height;
+    const corners={nw:[m.x,m.y],ne:[m.x+m.w,m.y],sw:[m.x,m.y+m.h],se:[m.x+m.w,m.y+m.h]};
+    return Object.entries(corners).find(([,[x,y]])=>Math.abs(point.x-x)<=tx && Math.abs(point.y-y)<=ty)?.[0]||null;
+  }
   function setTool(value) {
     tool=value;
     for (const b of dialog.querySelectorAll("[data-tool]")) b.setAttribute("aria-pressed",b.dataset.tool===tool);
     canvas.style.touchAction=tool?"none":"auto";
-    canvas.style.cursor=tool==="erase"?"not-allowed":tool?"crosshair":"grab";
+    canvas.style.cursor=tool==="erase"?"not-allowed":tool==="adjust"?"move":tool?"crosshair":"grab";
+    if (tool!=="adjust") select(null);
+    if (canvas.width) redraw();
   }
   function setZoom(value) {
     zoom=value;
@@ -1659,7 +1756,15 @@ async function editMarks(file,title) {
   }
   function redraw() {
     paintPage(canvas,images[page-1],marks[page]||[],pending);
-    $("markUndo").disabled=!(marks[page]?.length);
+    const m=selectedMark();
+    if (m) {
+      const ctx=canvas.getContext("2d"), W=canvas.width, H=canvas.height, lw=Math.max(2,W/500), hs=Math.max(10,W/90);
+      ctx.save(); ctx.setLineDash([lw*4,lw*3]); ctx.lineWidth=lw; ctx.strokeStyle="#1a5fd0";
+      ctx.strokeRect(m.x*W-lw*2,m.y*H-lw*2,m.w*W+lw*4,m.h*H+lw*4); ctx.setLineDash([]); ctx.fillStyle="#fff";
+      for (const [x,y] of [[m.x,m.y],[m.x+m.w,m.y],[m.x,m.y+m.h],[m.x+m.w,m.y+m.h]]) { ctx.fillRect(x*W-hs/2,y*H-hs/2,hs,hs); ctx.strokeRect(x*W-hs/2,y*H-hs/2,hs,hs); }
+      ctx.restore();
+    }
+    $("markUndo").disabled=!history.length;
     $("markClear").disabled=!markTotal();
     $("markCount").textContent=markTotal()?markTotal()+" annotation(s)":"Aucune annotation";
   }
@@ -1672,11 +1777,18 @@ async function editMarks(file,title) {
     if (!tool || drag || event.button>0) return;
     const point=position(event);
     if (tool==="erase") {
-      const items=list();
-      for (let i=items.length-1;i>=0;i--) {
-        const m=items[i];
-        if (point.x>=m.x && point.x<=m.x+m.w && point.y>=m.y && point.y<=m.y+m.h) { items.splice(i,1); redraw(); break; }
-      }
+      const hit=hitMark(point);
+      if (hit!==null) { remember(); list().splice(hit,1); redraw(); }
+      return;
+    }
+    if (tool==="adjust") {
+      const corner=hitHandle(point);
+      const hit=corner ? selected : hitMark(point);
+      select(hit); redraw();
+      if (hit===null) return;
+      event.preventDefault();
+      canvas.setPointerCapture(event.pointerId);
+      drag={...point,id:event.pointerId,corner,origin:{...list()[hit]},changed:false};
       return;
     }
     event.preventDefault();
@@ -1686,22 +1798,44 @@ async function editMarks(file,title) {
   canvas.onpointermove=event=>{
     if (drag?.id!==event.pointerId) return;
     const end=position(event);
+    if (tool==="adjust" && drag.origin) {
+      const m=selectedMark(); if (!m) return;
+      if (!drag.changed) { remember(); drag.changed=true; }
+      const o=drag.origin, dx=end.x-drag.x, dy=end.y-drag.y, min=0.005;
+      if (!drag.corner) {
+        m.x=Math.max(0,Math.min(1-o.w,o.x+dx)); m.y=Math.max(0,Math.min(1-o.h,o.y+dy));
+      } else {
+        let x1=o.x, y1=o.y, x2=o.x+o.w, y2=o.y+o.h;
+        if (drag.corner.includes("w")) x1=Math.min(x2-min,Math.max(0,o.x+dx)); else x2=Math.max(x1+min,Math.min(1,o.x+o.w+dx));
+        if (drag.corner.includes("n")) y1=Math.min(y2-min,Math.max(0,o.y+dy)); else y2=Math.max(y1+min,Math.min(1,o.y+o.h+dy));
+        Object.assign(m,{x:x1,y:y1,w:x2-x1,h:y2-y1});
+      }
+      redraw();
+      return;
+    }
     pending={mode:tool,x:Math.min(drag.x,end.x),y:Math.min(drag.y,end.y),w:Math.abs(drag.x-end.x),h:Math.abs(drag.y-end.y)};
     redraw();
   };
   canvas.onpointerup=event=>{
     if (drag?.id!==event.pointerId) return;
-    if (pending && pending.w*canvas.width>=4 && pending.h*canvas.height>=4) list().push(pending);
+    if (pending && pending.w*canvas.width>=4 && pending.h*canvas.height>=4) { remember(); list().push(pending); }
     drag=pending=null;
     redraw();
   };
   canvas.onpointercancel=()=>{ drag=pending=null; redraw(); };
   for (const b of dialog.querySelectorAll("[data-tool]")) b.onclick=()=>setTool(b.dataset.tool);
   for (const b of dialog.querySelectorAll("[data-zoom]")) b.onclick=()=>setZoom(Number(b.dataset.zoom));
-  $("markPrev").onclick=()=>{ page--; show(); stage.scrollTo(0,0); };
-  $("markNext").onclick=()=>{ page++; show(); stage.scrollTo(0,0); };
-  $("markUndo").onclick=()=>{ marks[page]?.pop(); redraw(); };
-  $("markClear").onclick=()=>{ if (confirm("Effacer toutes les annotations de cette pièce ?")) { for (const key of Object.keys(marks)) delete marks[key]; redraw(); } };
+  $("markPrev").onclick=()=>{ select(null); page--; show(); stage.scrollTo(0,0); };
+  $("markNext").onclick=()=>{ select(null); page++; show(); stage.scrollTo(0,0); };
+  $("markUndo").onclick=()=>{
+    const previous=history.pop(); if (!previous) return;
+    for (const key of Object.keys(marks)) delete marks[key];
+    Object.assign(marks,JSON.parse(previous));
+    select(selectedMark()?selected:null); redraw();
+  };
+  $("markClear").onclick=()=>{ if (confirm("Effacer toutes les annotations de cette pièce ?")) { remember(); for (const key of Object.keys(marks)) delete marks[key]; select(null); redraw(); } };
+  for (const b of dialog.querySelectorAll("[data-convert]")) b.onclick=()=>{ const m=selectedMark(); if (!m || m.mode===b.dataset.convert) return; remember(); m.mode=b.dataset.convert; select(selected); redraw(); };
+  $("markDelete").onclick=()=>{ if (selected===null) return; remember(); list().splice(selected,1); select(null); redraw(); };
   $("markSave").disabled=false;
   setTool("circle"); setZoom(1); show();
   stage.scrollTo(0,0);
@@ -1711,6 +1845,7 @@ async function editMarks(file,title) {
       if (dialog.open) dialog.close();
       canvas.width=canvas.height=0;
       markEditorOpen=false;
+      select(null);
       if (saved) file.marks=sanitizeMarks(marks);
       resolve(saved);
     };
@@ -1780,7 +1915,7 @@ function pieceRefs(line,index,lines=[]) {
     const source=lines.find(other=>other.seriesId===line.seriesId && other.files.length);
     return source ? "Péage : pièce "+pieceNumber(source.files[0]) : "";
   }
-  return [...line.files.map(file=>"Pièce "+pieceNumber(file)),...(line.paidFiles||[]).map(file=>"Remboursement : pièce "+pieceNumber(file))].join(", ");
+  return [...line.files.map(file=>"Pièce "+pieceNumber(file)),...sharedFiles(line,lines).map(({file})=>"Pièce "+pieceNumber(file)+" (commune)"),...(line.paidFiles||[]).map(file=>"Remboursement : pièce "+pieceNumber(file))].join(", ");
 }
 function vehiclesOf(lines) {
   const found=new Map();
@@ -2113,7 +2248,7 @@ function nextRef(note) {
   return prefix+String((used.length?Math.max(...used):0)+1).padStart(3,"0");
 }
 const paidText = lines => { const parts=lines.filter(l=>cents(l.paid)).map(l=>money(Math.min(cents(l.paid),gross(l)))+" par "+(l.paidBy||"?")); return parts.length?" · déjà remboursé : "+parts.join(", "):""; };
-const missingProof = lines => lines.some(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files?.length) || !tollProofOk(l,lines));
+const missingProof = (lines,all=lines) => lines.some(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !hasProof(l,all)) || !tollProofOk(l,all));
 // Une ligne de classeur par groupe (événement) pour une note de frais ; une seule ligne par abandon (onglet SPONSORING & DONS).
 function bilanRows(note) {
   const {first,last}=personParts(note.person), who=[first,last].filter(Boolean).join(" ");
@@ -2130,7 +2265,7 @@ function bilanRows(note) {
       detail:blocks.map(b=>(b.label||"Frais")+" : "+money(b.lines.reduce((a,l)=>a+net(l),0))).join(" / ")+(fiscalPart(note).applies?" / "+fiscalPart(note).label+" : "+money(fiscalPart(note).cents):"")}];
   }
   const rows=blocks.map(b=>({...base,sheet:note.sheets?.[b.label]||bilanSheet(b.imputation),block:b.label,details:"NDF "+(first||who)+(b.label?" - "+b.label:""),mode:"Virement émis",
-    amount:b.lines.reduce((a,l)=>a+net(l),0),justif:missingProof(b.lines)?"-":"*",relcpt:"",km:km(b.lines),detail:b.lines.length+" ligne(s)"+paidText(b.lines)}));
+    amount:b.lines.reduce((a,l)=>a+net(l),0),justif:missingProof(b.lines,note.lines)?"-":"*",relcpt:"",km:km(b.lines),detail:b.lines.length+" ligne(s)"+paidText(b.lines)}));
   const part=fiscalPart(note);
   if (part.applies && part.cents) rows.push({...base,sheet:bilanSheet(note.imputation),block:"",details:"NDF "+(first||who)+" - "+part.label,mode:"Virement émis",amount:part.cents,justif:"*",relcpt:"",km:0,detail:part.detail});
   return rows;
@@ -3582,7 +3717,9 @@ $("transferWaiver").onclick=async()=>{
   if (!confirm(question)) return;
   freeze(true);
   try {
-    const copies=structuredClone(lines).map(line=>({...line,files:line.files.map(file=>({...file,id:id()})),...(line.paidFiles?{paidFiles:line.paidFiles.map(file=>({...file,id:id()}))}:{})}));
+    const idMap=new Map();
+    const copies=structuredClone(lines).map(line=>({...line,files:line.files.map(file=>{ const fresh=id(); idMap.set(file.id,fresh); return {...file,id:fresh}; }),...(line.paidFiles?{paidFiles:line.paidFiles.map(file=>({...file,id:id()}))}:{})}));
+    copies.forEach(line=>{ if (line.sharedFileIds) line.sharedFileIds=line.sharedFileIds.map(x=>idMap.get(x)).filter(Boolean); });
     const rebased=rebaseRates(copies,"waiver",year);
     // Dans l’abandon, la note transférée forme un groupe (ou garde ses propres groupes).
     const carried=(source.groups||[]).filter(g=>copies.some(l=>l.groupId===g.id));
