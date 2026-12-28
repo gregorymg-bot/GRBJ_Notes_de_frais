@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-rename{min-height:32px;min-width:32px;padding:0 .4rem;border:1px solid #d8cfe0;background:#fff;border-radius:.5rem;order:-0}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
 .group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.move-panel button.danger{color:#b3261e;border-color:#b3261e66}.move-panel{margin:0 .8rem .6rem;padding:.5rem;border:1px solid #d8cfe0;border-radius:.6rem;background:#fff}.move-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.3rem;border-bottom:1px solid #eee;font-weight:650}
 .move-list{max-height:16rem;overflow:auto;display:grid;gap:.1rem;margin:.3rem 0}.move-list label,.move-head label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;min-height:36px;font-weight:inherit}.move-list input,.move-head input{width:20px;height:20px;flex:none}
-.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.distance-row{align-items:center;flex-wrap:wrap}.distance-row>span{flex:1 1 100%!important}input.km-input{width:7rem!important;min-height:38px}.update-bar{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff4d6;border:1px solid #e0b84a;border-radius:.7rem;padding:.5rem .8rem;margin-bottom:.8rem;font-weight:600}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
+.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.distance-row{align-items:center;flex-wrap:wrap}.distance-row>span{flex:1 1 100%!important}input.km-input{width:7rem!important;min-height:38px}[data-share-panel]>button{display:block;width:100%;text-align:left;margin:.25rem 0;font-weight:600;overflow-wrap:anywhere}.update-bar{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff4d6;border:1px solid #e0b84a;border-radius:.7rem;padding:.5rem .8rem;margin-bottom:.8rem;font-weight:600}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
 @media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.linkish{border:0;background:none;color:var(--accent);padding:0;min-height:0;font-weight:700;text-decoration:underline;cursor:pointer}.inline{display:flex;align-items:center;gap:.3rem;font-weight:500}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
@@ -275,7 +275,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <input data-pick="paidfile" type="file" accept="image/*,application/pdf,.pdf" multiple hidden><p class="hint compact">Par exemple une prise en charge du comité de l’Isère, du comité régional AURA ou du club. Le solde seul est retenu.</p></details>
 </div>
 <p class="hint">Justificatifs (obligatoires pour les dépenses et les péages)</p><div data-files></div>
-<div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button><button type="button" data-action="share">🔗 Pièce déjà jointe</button></div><div data-share-panel class="move-panel" hidden></div>
+<div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button><button type="button" data-action="share">📂 Pièce déjà enregistrée</button></div><div data-share-panel class="move-panel" hidden></div>
 <input data-pick="photo" type="file" accept="image/*" capture="environment" hidden>
 <input data-pick="file" type="file" accept="image/*,application/pdf,.pdf" multiple hidden>
 <p data-message class="hint" role="status"></p><div data-review hidden></div>
@@ -283,7 +283,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (g)";
+const APP_VERSION = "28 décembre 2026 (h)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1224,20 +1224,37 @@ function addRow(line) {
   const refreshAllFiles=()=>{ allRows().forEach(r=>r.showFiles?.()); update(); };
   const lineText=l=>[frDate(l.date),l.purpose||l.category,money(net(l))].filter(Boolean).join(" · ");
   // Relier cette ligne à une pièce jointe sur une autre ligne.
+  // Choisir une pièce déjà enregistrée : dans cette note, elle est reliée (une seule fois dans le PDF) ;
+  // dans une autre note ou déclaration, elle est recopiée dans cette ligne.
   row.querySelector('[data-action="share"]').onclick=()=>{
-    clear(sharePanel);
-    const choices=working.lines.filter(l=>l!==line).flatMap(l=>l.files.map(file=>({file,line:l})));
-    sharePanel.hidden=false;
-    if (!choices.length) { node("p","Aucune pièce jointe sur les autres lignes de cette note.",sharePanel).className="hint compact"; return; }
-    node("p","Choisissez la pièce qui justifie aussi cette ligne :",sharePanel).className="hint compact";
-    for (const {file,line:owner} of choices) {
-      const already=(line.sharedFileIds||[]).includes(file.id);
-      button((already?"✓ ":"")+file.name+" · "+lineText(owner),sharePanel,()=>{
-        if (!already) (line.sharedFileIds ||= []).push(file.id);
-        sharePanel.hidden=true; refreshAllFiles();
-      });
+    clear(sharePanel); sharePanel.hidden=false;
+    const here=working.lines.filter(l=>l!==line).flatMap(l=>l.files.map(file=>({file,line:l})));
+    const seen=new Set(here.map(({file})=>file.name+"|"+file.blob?.size));
+    const elsewhere=[];
+    for (const note of [...drafts].filter(d=>d.id!==working.id).sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||"")))) {
+      for (const l of note.lines||[]) for (const file of l.files||[]) {
+        const key=file.name+"|"+file.blob?.size;
+        if (seen.has(key)) continue; seen.add(key);
+        elsewhere.push({file,line:l,note});
+      }
+    }
+    if (!here.length && !elsewhere.length) { node("p","Aucune pièce enregistrée pour l’instant. Ajoutez-la avec « Ajouter une photo ou un PDF ».",sharePanel).className="hint compact"; button("Fermer",sharePanel,()=>{ sharePanel.hidden=true; }); return; }
+    const pick=(file,owner,note)=>{
+      if (!note) { const ids=new Set(line.sharedFileIds||[]); ids.add(file.id); line.sharedFileIds=[...ids]; }
+      else line.files.push({id:id(),name:file.name,blob:file.blob,marks:structuredClone(sanitizeMarks(file.marks))});
+      sharePanel.hidden=true; refreshAllFiles();
+      status("« "+file.name+" » ajoutée comme justificatif de cette ligne.");
+    };
+    if (here.length) {
+      node("p","Dans cette note :",sharePanel).className="hint compact";
+      for (const {file,line:owner} of here) button(((line.sharedFileIds||[]).includes(file.id)?"✓ ":"📎 ")+file.name+" · "+lineText(owner),sharePanel,()=>pick(file,owner,null));
+    }
+    if (elsewhere.length) {
+      node("p","Dans mes autres notes et déclarations :",sharePanel).className="hint compact";
+      for (const {file,line:owner,note} of elsewhere.slice(0,40)) button("📎 "+file.name+" · "+lineText(owner)+" · "+(note.type==="waiver"?"abandon ":"note ")+((note.month?monthName(note.month)+" ":"")+note.year),sharePanel,()=>pick(file,owner,note));
     }
     button("Fermer",sharePanel,()=>{ sharePanel.hidden=true; });
+    sharePanel.scrollIntoView({block:"nearest"});
   };
   // Utiliser une pièce de cette ligne pour d’autres lignes (cases à cocher).
   function shareTo(file,anchor) {
