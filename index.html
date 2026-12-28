@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-rename{min-height:32px;min-width:32px;padding:0 .4rem;border:1px solid #d8cfe0;background:#fff;border-radius:.5rem;order:-0}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
 .group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.move-panel button.danger{color:#b3261e;border-color:#b3261e66}.move-panel{margin:0 .8rem .6rem;padding:.5rem;border:1px solid #d8cfe0;border-radius:.6rem;background:#fff}.move-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.3rem;border-bottom:1px solid #eee;font-weight:650}
 .move-list{max-height:16rem;overflow:auto;display:grid;gap:.1rem;margin:.3rem 0}.move-list label,.move-head label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;min-height:36px;font-weight:inherit}.move-list input,.move-head input{width:20px;height:20px;flex:none}
-.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.distance-row{align-items:center;flex-wrap:wrap}.distance-row>span{flex:1 1 100%!important}input.km-input{width:7rem!important;min-height:38px}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
+.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.distance-row{align-items:center;flex-wrap:wrap}.distance-row>span{flex:1 1 100%!important}input.km-input{width:7rem!important;min-height:38px}.update-bar{display:flex;gap:.6rem;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff4d6;border:1px solid #e0b84a;border-radius:.7rem;padding:.5rem .8rem;margin-bottom:.8rem;font-weight:600}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
 @media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.linkish{border:0;background:none;color:var(--accent);padding:0;min-height:0;font-weight:700;text-decoration:underline;cursor:pointer}.inline{display:flex;align-items:center;gap:.3rem;font-weight:500}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
@@ -108,6 +108,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <header><img id="logo" alt="Logo GRBJ" hidden><div><h1>Notes de frais GRBJ</h1><p>Gymnastique Rythmique de Bourgoin-Jallieu</p></div></header>
 <main>
 <nav aria-label="Espaces"><button id="entryTab" aria-pressed="true">Mes notes</button><button id="waiverTab" aria-pressed="false">Abandon de frais</button><button id="profileTab" aria-pressed="false">Mon profil</button><button id="officeTab" aria-pressed="false" hidden>Comptabilité</button></nav>
+<div id="updateBar" class="update-bar" role="status" hidden><span id="updateText"></span><button type="button" class="primary" id="updateNow">Actualiser</button></div>
 <div id="status" role="status" hidden></div><div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="entry">
 <section><div class="summary"><h2 id="entryHeading">Mes notes</h2><button type="button" id="newNote">Nouvelle note</button></div><div id="mine"></div><p class="hint compact sync-link">📲 Pour passer vos notes du téléphone à l’ordinateur (et inversement) : onglet <button type="button" class="linkish" id="goSync">Mon profil → Transférer mes données</button>.</p></section>
@@ -119,6 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label><span id="noteYearTitle">Année</span><input name="year" type="number" min="2000" max="2100" required inputmode="numeric"></label>
 <label id="monthField">Mois (facultatif)<select name="month"><option value="">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label>
 <label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
+<datalist id="payers"><option value="Comité départemental de l’Isère (FFGym)"><option value="Comité régional Auvergne-Rhône-Alpes (FFGym)"><option value="Club GRBJ"><option value="FFGym"><option value="Ligue / comité FFSA"></datalist>
 <datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"><option value="Événement"><option value="Voyage"></datalist>
 <label>Date de signature<input name="signDate" type="date"></label>
 <div class="wide transfer" id="transferBox" hidden><button type="button" id="transferWaiver">Transférer en abandon de frais</button><span class="hint compact">Vous renoncez au remboursement de ces frais au profit du club (réduction d’impôt). Les dépenses passent dans votre déclaration d’abandon de la même année.</span></div>
@@ -265,7 +267,10 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label data-mile>Taux retenu (€/km)<input data-field="rate" type="number" min="0" step=".0001" inputmode="decimal"></label>
 <label data-mile data-flat>Référence du barème ou du forfait<input data-field="basis"></label>
 <div data-mile class="wide ratehelp" data-ratehelp></div></div></details>
-<details class="wide tools-panel"><summary>Part déjà remboursée</summary><label>Montant déjà remboursé (€)<input data-field="paid" type="number" min="0" step=".01" inputmode="decimal"></label><p class="hint compact">Par exemple un remboursement du comité ou du club. Le solde seul est retenu.</p></details>
+<details class="wide tools-panel"><summary>Part déjà remboursée</summary><div class="grid"><label>Montant déjà remboursé (€)<input data-field="paid" type="number" min="0" step=".01" inputmode="decimal"></label><label>Remboursé par<input data-field="paidBy" list="payers" placeholder="Comité, club…"></label></div>
+<p class="hint compact">Justificatif du remboursement (virement, courrier du comité…) :</p><div data-paid-files></div>
+<div class="actions"><button type="button" data-action="paidfile">Joindre le justificatif du remboursement</button></div>
+<input data-pick="paidfile" type="file" accept="image/*,application/pdf,.pdf" multiple hidden><p class="hint compact">Par exemple une prise en charge du comité de l’Isère, du comité régional AURA ou du club. Le solde seul est retenu.</p></details>
 </div>
 <p class="hint">Justificatifs (obligatoires pour les dépenses et les péages)</p><div data-files></div>
 <div class="actions"><button type="button" data-action="photo">Prendre une photo</button><button type="button" data-action="file">Ajouter une photo ou un PDF</button></div>
@@ -276,7 +281,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (b)";
+const APP_VERSION = "28 décembre 2026 (e)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1186,6 +1191,24 @@ function addRow(line) {
     badge.textContent = line.files.length ? "📎 "+line.files.length : missing ? (isMileage ? "justificatif péage manquant" : "justificatif manquant") : "";
     badge.className = "row-files"+(missing ? " missing" : "");
   };
+  const paidBox=row.querySelector("[data-paid-files]"), paidPick=row.querySelector('[data-pick="paidfile"]');
+  function showPaidFiles() {
+    clear(paidBox);
+    for (const file of line.paidFiles||[]) {
+      const wrapper=node("div","",paidBox); wrapper.className="file";
+      fileLink(file,wrapper);
+      button("Retirer",wrapper,()=>{ line.paidFiles.splice(line.paidFiles.indexOf(file),1); if (!line.paidFiles.length) delete line.paidFiles; showPaidFiles(); update(); });
+    }
+  }
+  row.querySelector('[data-action="paidfile"]').onclick=()=>paidPick.click();
+  paidPick.onchange=()=>{
+    const added=[...paidPick.files].filter(f=>f.size<=20*1024*1024 && (f.type.startsWith("image/") || f.type==="application/pdf" || /\.pdf$/i.test(f.name))).map(f=>({id:id(),name:f.name,blob:f,marks:{}}));
+    paidPick.value="";
+    if (!added.length) { message.textContent="Utilisez une image ou un PDF de 20 Mo maximum."; return; }
+    (line.paidFiles ||= []).push(...added);
+    showPaidFiles(); update();
+  };
+  showPaidFiles();
   function showFiles() {
     clear(files);
     for (const file of line.files) {
@@ -1325,6 +1348,7 @@ function validate() {
   }
   const checks=[
     [l=>cents(l.paid)>gross(l),"La part déjà remboursée dépasse le montant de cette dépense."],
+    [l=>cents(l.paid)>0 && !String(l.paidBy||"").trim(),"Précisez qui a déjà remboursé une partie de cette dépense (comité de l’Isère, comité AURA, club…)."],
     [l=>working.type!=="employee" && l.category===fixed,"L’allocation forfaitaire est réservée aux notes de salarié. Changez la catégorie."],
     [l=>l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files.length,"Joignez le justificatif de cette dépense (photo ou PDF)."],
     [l=>!tollProofOk(l,working.lines),"Joignez le justificatif du péage (ticket ou relevé de télépéage) à ce trajet."]
@@ -1486,7 +1510,9 @@ async function pack(notes,kind) {
     for (const line of note.lines) {
       const files=[];
       for (const file of line.files) files.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),data:await dataUrl(file.blob)});
-      lines.push({...line,files});
+      const paidFiles=[];
+      for (const file of line.paidFiles||[]) paidFiles.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),data:await dataUrl(file.blob)});
+      lines.push({...line,files,...(paidFiles.length?{paidFiles}:{})});
     }
     clean.push({...note,lines});
   }
@@ -1738,12 +1764,23 @@ function cell(tr,text,className,span) {
   if (span) td.colSpan=span;
   return td;
 }
+// Numéro des pièces : date de la dépense (AAAAMMJJ) suivie d’un index par jour, dans l’ordre chronologique.
+const pieceNumbers=new WeakMap();
+function numberPieces(lines) {
+  const perDay=new Map();
+  for (const line of lines) for (const file of [...line.files,...(line.paidFiles||[])]) {
+    const day=String(line.date||"").replaceAll("-","")||"00000000";
+    const n=(perDay.get(day)||0)+1; perDay.set(day,n);
+    pieceNumbers.set(file,day+"-"+n);
+  }
+}
+const pieceNumber = file => pieceNumbers.get(file)||"";
 function pieceRefs(line,index,lines=[]) {
   if (!line.files.length && line.seriesId && cents(line.tolls)) {
-    const source=lines.findIndex(other=>other.seriesId===line.seriesId && other.files.length);
-    return source>=0 ? "Péage : pièce "+(source+1)+".1" : "";
+    const source=lines.find(other=>other.seriesId===line.seriesId && other.files.length);
+    return source ? "Péage : pièce "+pieceNumber(source.files[0]) : "";
   }
-  return line.files.map((_,fileIndex)=>"Pièce "+(index+1)+"."+(fileIndex+1)).join(", ");
+  return [...line.files.map(file=>"Pièce "+pieceNumber(file)),...(line.paidFiles||[]).map(file=>"Remboursement : pièce "+pieceNumber(file))].join(", ");
 }
 function vehiclesOf(lines) {
   const found=new Map();
@@ -1869,7 +1906,7 @@ function waiverSheet(note,lines) {
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
     const what=cell(tr,line.purpose||line.category);
-    if (cents(line.paid)) what.append(el("br"),"(déjà remboursé : "+money(cents(line.paid))+")");
+    if (cents(line.paid)) what.append(el("br"),"(déjà remboursé : "+money(cents(line.paid))+(line.paidBy?" par "+line.paidBy:"")+")");
     const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
     cell(tr,isMileage ? routeText(line.route,note) : [line.category===fixed?"Allocation forfaitaire":line.category,line.place,line.vendor].filter(Boolean).join(" – "));
@@ -1938,7 +1975,7 @@ function claimSheet(note,lines) {
     cell(tr,isMileage?routeText(line.route,note):line.place);
     const what=cell(tr,[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.vendor?"("+line.vendor+")":""].filter(Boolean).join(" "));
     if (line.category===fixed && line.basis) what.append(" – "+line.basis);
-    if (cents(line.paid)) what.append(el("br"),"Déjà remboursé : "+money(cents(line.paid)));
+    if (cents(line.paid)) what.append(el("br"),"Déjà remboursé : "+money(cents(line.paid))+(line.paidBy?" par "+line.paidBy:""));
     const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
     const values={};
@@ -1976,7 +2013,11 @@ function claimSheet(note,lines) {
   const right=el("div","","",footer);
   const part=note.type==="employee" ? fiscalPart(note) : null;
   if (part?.applies) el("p","",part.label+" : "+money(part.cents),right).style.cssText="text-align:right;margin-bottom:2mm";
-  if (paid) el("p","","Déjà remboursé : "+money(paid),right).style.cssText="text-align:right;margin-bottom:2mm";
+  if (paid) {
+    const payers=new Map();
+    for (const l of lines) if (cents(l.paid)) { const who=String(l.paidBy||"non précisé").trim(); payers.set(who,(payers.get(who)||0)+Math.min(cents(l.paid),gross(l))); }
+    el("p","","Déjà remboursé : "+money(paid)+(payers.size?" ("+[...payers].map(([who,c])=>who+" : "+money(c)).join(" ; ")+")":""),right).style.cssText="text-align:right;margin-bottom:2mm";
+  }
   const netBox=el("div","c-net","",right);
   el("span","","Net à rembourser",netBox);
   el("output","",money(sum(note)),netBox);
@@ -2004,12 +2045,13 @@ async function printNote(note,onMarks) {
   const hint=node("p","Vérifiez la déclaration, puis touchez « Imprimer / Enregistrer en PDF » et choisissez « Enregistrer au format PDF ». Sous chaque justificatif, un bouton permet d’encadrer ou de surligner les dépenses concernées et de masquer les autres.",paper);
   hint.className="pdf-controls hint";
   const lines=note.lines.map(l=>normalizeLine({...l})).sort((x,y)=>x.date.localeCompare(y.date));
+  numberPieces(lines);
   const wrap=node("div","",paper);
   wrap.className="sheet-wrap";
   wrap.append(note.type==="waiver" ? waiverSheet(note,lines) : claimSheet(note,lines));
-  const attachments=lines.flatMap((line,index)=>line.files.map((file,fileIndex)=>({
-    file,caption:"Pièce "+(index+1)+"."+(fileIndex+1)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name
-  })));
+  const attachments=lines.flatMap(line=>[
+    ...line.files.map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name})),
+    ...(line.paidFiles||[]).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · justificatif du remboursement"+(line.paidBy?" ("+line.paidBy+")":"")+" · "+file.name}))]);
   const failures=[];
   try {
     if (attachments.length) {
@@ -2043,7 +2085,7 @@ $("print").onclick=async()=>{
   if (!validate()) return;
   try {
     await printNote(structuredClone(working),file=>{
-      const target=working.lines.flatMap(l=>l.files).find(f=>f.id===file.id);
+      const target=working.lines.flatMap(l=>[...l.files,...(l.paidFiles||[])]).find(f=>f.id===file.id);
       if (!target) return;
       target.marks=file.marks;
       allRows().forEach(row=>row.showFiles?.());
@@ -2070,6 +2112,7 @@ function nextRef(note) {
   const used=register.map(n=>String(n.ref||"")).filter(r=>r.startsWith(prefix)).map(r=>Number(r.slice(prefix.length))||0);
   return prefix+String((used.length?Math.max(...used):0)+1).padStart(3,"0");
 }
+const paidText = lines => { const parts=lines.filter(l=>cents(l.paid)).map(l=>money(Math.min(cents(l.paid),gross(l)))+" par "+(l.paidBy||"?")); return parts.length?" · déjà remboursé : "+parts.join(", "):""; };
 const missingProof = lines => lines.some(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !l.files?.length) || !tollProofOk(l,lines));
 // Une ligne de classeur par groupe (événement) pour une note de frais ; une seule ligne par abandon (onglet SPONSORING & DONS).
 function bilanRows(note) {
@@ -2087,7 +2130,7 @@ function bilanRows(note) {
       detail:blocks.map(b=>(b.label||"Frais")+" : "+money(b.lines.reduce((a,l)=>a+net(l),0))).join(" / ")+(fiscalPart(note).applies?" / "+fiscalPart(note).label+" : "+money(fiscalPart(note).cents):"")}];
   }
   const rows=blocks.map(b=>({...base,sheet:note.sheets?.[b.label]||bilanSheet(b.imputation),block:b.label,details:"NDF "+(first||who)+(b.label?" - "+b.label:""),mode:"Virement émis",
-    amount:b.lines.reduce((a,l)=>a+net(l),0),justif:missingProof(b.lines)?"-":"*",relcpt:"",km:km(b.lines),detail:b.lines.length+" ligne(s)"}));
+    amount:b.lines.reduce((a,l)=>a+net(l),0),justif:missingProof(b.lines)?"-":"*",relcpt:"",km:km(b.lines),detail:b.lines.length+" ligne(s)"+paidText(b.lines)}));
   const part=fiscalPart(note);
   if (part.applies && part.cents) rows.push({...base,sheet:bilanSheet(note.imputation),block:"",details:"NDF "+(first||who)+" - "+part.label,mode:"Virement émis",amount:part.cents,justif:"*",relcpt:"",km:0,detail:part.detail});
   return rows;
@@ -2111,13 +2154,22 @@ function showDetail(key) {
   node("p",note.org+" · "+(note.month?monthName(note.month)+" ":"")+note.year+(note.imputation?" · "+note.imputation:"")+" · "+money(sum(note)),panel);
   const part=fiscalPart(note);
   if (part.detail) node("p",part.detail+(part.applies?" Part forfaitaire : "+money(part.cents)+".":""),panel).className="hint";
-  for (const l of note.lines) {
+  const ordered=[...note.lines].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  numberPieces(ordered);
+  for (const l of ordered) {
     const card=node("article","",panel); card.className="card";
     node("h3",l.date+" · "+l.purpose+" · "+money(net(l)),card);
-    node("p",[legacyCategories[l.category]||l.category,l.vendor,l.place,l.route,l.vehicle,l.km?l.km+" km × "+l.rate+" €/km":"",cents(l.tolls)?"péage "+money(cents(l.tolls)):"",l.basis,l.distanceSource,cents(l.paid)?"déjà remboursé "+money(cents(l.paid)):""].filter(Boolean).join(" · "),card);
+    node("p",[legacyCategories[l.category]||l.category,l.vendor,l.place,l.route,l.vehicle,l.km?l.km+" km × "+l.rate+" €/km":"",cents(l.tolls)?"péage "+money(cents(l.tolls)):"",l.basis,l.distanceSource,cents(l.paid)?"déjà remboursé "+money(cents(l.paid))+(l.paidBy?" par "+l.paidBy:""):""].filter(Boolean).join(" · "),card);
+    (l.paidFiles||[]).forEach(f=>{
+      const row=node("div","",card); row.className="file";
+      node("span","Remboursement · pièce "+pieceNumber(f),row).className="chip";
+      fileLink(f,row);
+    });
     l.files.forEach(f=>{
       f.id||=id();
-      const row=node("div","",card); row.className="file"; fileLink(f,row);
+      const row=node("div","",card); row.className="file";
+      node("span","Pièce "+pieceNumber(f),row).className="chip";
+      fileLink(f,row);
       if (markCount(f)) node("span",markCount(f)+" annotation(s)",row).className="chip";
     });
   }
@@ -2158,6 +2210,15 @@ function showDetail(key) {
   }));
 }
 
+// Justificatifs de remboursement (part déjà remboursée) : même format que les pièces.
+async function unpackPaid(list) {
+  const out=[];
+  for (const f of Array.isArray(list)?list:[]) {
+    if (typeof f?.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data)) continue;
+    out.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:String(f.name||"remboursement"),marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
+  }
+  return out.length?{paidFiles:out}:{};
+}
 async function unpackNote(source) {
   if (!source || !Object.hasOwn(categories,source.type) || !/^[\da-f-]{36}$/i.test(source.id) ||
       typeof source.person!=="string" || !source.person.trim() || !Array.isArray(source.lines) || !source.lines.length)
@@ -2173,7 +2234,8 @@ async function unpackNote(source) {
         throw new Error("Une pièce jointe est illisible.");
       files.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:f.name,marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
     }
-    lines.push({...l,files});
+    const {paidFiles,...rest}=l;
+    lines.push({...rest,files,...await unpackPaid(paidFiles)});
   }
   return {...source,lines,state:"À contrôler",comment:""};
 }
@@ -2219,7 +2281,8 @@ $("syncFile").onchange=async event=>{
           if (typeof f.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data)) continue;
           files.push({id:typeof f.id==="string"?f.id:id(),name:String(f.name||"piece"),marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
         }
-        lines.push({...l,files});
+        const {paidFiles,...rest}=l;
+        lines.push({...rest,files,...await unpackPaid(paidFiles)});
       }
       const {state,comment,...note}=source;
       incoming.push({...note,lines});
@@ -3519,7 +3582,7 @@ $("transferWaiver").onclick=async()=>{
   if (!confirm(question)) return;
   freeze(true);
   try {
-    const copies=structuredClone(lines).map(line=>({...line,files:line.files.map(file=>({...file,id:id()}))}));
+    const copies=structuredClone(lines).map(line=>({...line,files:line.files.map(file=>({...file,id:id()})),...(line.paidFiles?{paidFiles:line.paidFiles.map(file=>({...file,id:id()}))}:{})}));
     const rebased=rebaseRates(copies,"waiver",year);
     // Dans l’abandon, la note transférée forme un groupe (ou garde ses propres groupes).
     const carried=(source.groups||[]).filter(g=>copies.some(l=>l.groupId===g.id));
@@ -3674,6 +3737,28 @@ $("agendaFile").onchange=async event=>{
 // Installation sur l’écran d’accueil (site publié en https uniquement).
 if ("serviceWorker" in navigator && location.protocol==="https:")
   navigator.serviceWorker.register("sw.js").catch(()=>{});
+// Nouvelle version publiée sur GitHub : un bandeau propose d’actualiser (l’appli installée reste souvent ouverte en arrière-plan).
+let updateShown=false;
+async function checkUpdate() {
+  if (updateShown || location.protocol!=="https:" || !navigator.onLine) return;
+  try {
+    const text=await (await fetch(location.pathname.replace(/[^/]*$/,"")+"index.html?check="+Date.now(),{cache:"no-store"})).text();
+    const online=text.match(/APP_VERSION = "([^"]+)"/)?.[1];
+    if (!online || online===APP_VERSION) return;
+    updateShown=true;
+    const bar=$("updateBar");
+    $("updateText").textContent="Nouvelle version disponible (« "+online+" »).";
+    bar.hidden=false;
+  } catch {}
+}
+$("updateNow").onclick=async()=>{
+  try { if (isDirty() && worthSaving(working)) await save(); } catch {}
+  try { const reg=await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch {}
+  location.replace(location.pathname+"?v="+Date.now());
+};
+document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="visible") checkUpdate(); });
+setInterval(checkUpdate,30*60_000);
+setTimeout(checkUpdate,4000);
 // Onglet Comptabilité : affiché seulement sur les appareils du trésorier ou des personnes autorisées.
 // Activation : ouvrir l’application avec « ?tresorier » à la fin de l’adresse ; « ?benevole » le retire.
 async function treasurerMode() {
@@ -3684,6 +3769,7 @@ async function treasurerMode() {
     if (params.has("benevole")) await transaction("config","readwrite",store=>store.delete("treasurer"));
     enabled=!!(await all("config")).find(item=>item.id==="treasurer")?.value;
   } catch {}
+  if (params.has("v") && !params.has("tresorier") && !params.has("benevole")) history.replaceState(null,"",location.pathname);
   if (params.has("tresorier") || params.has("benevole")) {
     history.replaceState(null,"",location.pathname);
     status(enabled?"Onglet Comptabilité activé sur cet appareil.":"Onglet Comptabilité masqué sur cet appareil.");
@@ -3698,6 +3784,9 @@ $("leaveOffice").onclick=async()=>{
   status("Onglet Comptabilité masqué. Rouvrez l’application avec ?tresorier pour le retrouver.");
 };
 $("appVersion").textContent="Version du "+APP_VERSION;
+$("appVersion").append(" · ");
+{ const check=node("button","Vérifier les mises à jour",$("appVersion")); check.type="button"; check.className="linkish";
+  check.onclick=async()=>{ updateShown=false; await checkUpdate(); if (!updateShown) status(location.protocol==="https:"?"Vous avez la dernière version.":"Vérification possible seulement depuis le site publié."); }; }
 renderNote(fresh());
 treasurerMode();
 try {
