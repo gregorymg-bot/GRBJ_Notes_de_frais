@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .group>summary::before{content:"▸";color:var(--accent);font-weight:800}.group[open]>summary::before{content:"▾"}.g-title{font-weight:750;flex:1;min-width:10rem}.g-rename{min-height:32px;min-width:32px;padding:0 .4rem;border:1px solid #d8cfe0;background:#fff;border-radius:.5rem;order:-0}.g-meta{font-size:.85rem;color:#625a6c}.g-meta.missing{color:#b3261e;font-weight:700}
 .group-tools{display:flex;flex-wrap:wrap;gap:.35rem;padding:0 .8rem .5rem}.group-tools button{min-height:36px;padding:.25rem .6rem;font-size:.85rem}.group-body{padding:0 .5rem .4rem}.move-panel button.danger{color:#b3261e;border-color:#b3261e66}.move-panel{margin:0 .8rem .6rem;padding:.5rem;border:1px solid #d8cfe0;border-radius:.6rem;background:#fff}.move-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding-bottom:.3rem;border-bottom:1px solid #eee;font-weight:650}
 .move-list{max-height:16rem;overflow:auto;display:grid;gap:.1rem;margin:.3rem 0}.move-list label,.move-head label{display:flex;gap:.45rem;align-items:center;font-size:.88rem;min-height:36px;font-weight:inherit}.move-list input,.move-head input{width:20px;height:20px;flex:none}
-.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
+.group-imp input{width:11rem;min-height:36px;padding:.25rem .4rem;font-size:.85rem}.distance-row{align-items:center;flex-wrap:wrap}.distance-row>span{flex:1 1 100%!important}input.km-input{width:7rem!important;min-height:38px}.merge-tool{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}.merge-tool select{min-height:36px;max-width:14rem;font-size:.85rem}
 @media (max-width:560px){.draft{flex-wrap:wrap;justify-content:flex-end}.draft .open{flex:1 1 100%}}.archive-bar{margin:.2rem 0 .5rem}.archive-bar button{min-height:36px;font-size:.9rem}.linkish{border:0;background:none;color:var(--accent);padding:0;min-height:0;font-weight:700;text-decoration:underline;cursor:pointer}.inline{display:flex;align-items:center;gap:.3rem;font-weight:500}.sync{margin-top:.6rem;border-top:1px solid #eee;padding-top:.4rem}.sync>summary{cursor:pointer;font-weight:650;color:var(--accent);padding:.3rem 0}.dates-box>summary{cursor:pointer;color:var(--accent);font-weight:650;padding:.3rem 0}.target-banner{background:#a72b4412;border:1px solid #a72b4455;border-radius:.6rem;padding:.4rem .6rem;margin-bottom:.6rem;font-weight:600;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.target-banner button{min-height:32px;padding:.15rem .5rem;font-size:.8rem}
 .fav{margin-top:.35rem;min-height:38px;padding:.3rem .6rem;font-size:.85rem}
 .transfer{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;border:1px dashed #c8bdce;border-radius:.7rem;padding:.6rem}
@@ -147,7 +147,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <p class="wide hint compact"><a href="#" id="managePlaces">Gérer mes lieux habituels</a></p>
 <label class="wide">Trajet<select id="tripDirection"><option value="return">Aller-retour (distance × 2)</option><option value="oneway">Aller simple</option><option value="multi">Avec étapes ou arrivée différente</option></select><small id="tripDirectionHint" class="hint pick-hint"></small></label>
 
-<label id="tripKmLabel" class="wide"><span id="tripKmTitle">Distance aller (km)</span><input id="tripKm" type="number" min=".01" step=".01" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
+<label id="tripKmLabel" class="wide"><span id="tripKmTitle">Distance aller (km)</span><input id="tripKm" type="number" min=".5" step=".5" inputmode="decimal"><small id="tripKmHint" class="hint pick-hint"></small></label>
 <details id="tripLegsBox" class="wide tools-panel" hidden><summary>Détailler par tronçon (facultatif)</summary><div id="tripLegs"></div></details>
 </div>
 <div class="actions route-buttons"><a id="openGoogle" class="button" target="_blank" rel="noopener">🗺️ Voir le trajet sur Google Maps</a></div>
@@ -205,6 +205,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div class="grid"><label class="wide">Type de véhicule<select id="vehicleKind"><option value="car">Voiture thermique, hybride ou hydrogène</option><option value="car-ev">Voiture 100 % électrique</option><option value="moto">Moto ou scooter de plus de 50 cm³</option><option value="moto-ev">Moto ou scooter 100 % électrique</option><option value="moped">Cyclomoteur de 50 cm³ ou moins</option><option value="moped-ev">Cyclomoteur 100 % électrique</option></select></label><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
 <div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button><button type="button" id="cancelVehicle" hidden>Annuler</button></div></details>
 </section>
+<section id="distanceSection"><h2>Distances de mes trajets</h2><p class="hint compact">Distances aller retenues dans toutes vos notes et déclarations (archives comprises). Corrigez-en une ici : tous les trajets concernés sont recalculés (aller au 0,5 km près, aller-retour au km).</p><div id="profileDistances"></div></section>
 <section><h2>Trajets mémorisés</h2><div id="profileTrips"></div><p class="hint compact">Mémorisez un trajet depuis « + Trajet » avec « ☆ Mémoriser ce trajet ».</p></section>
 <section id="syncSection"><h2>📲 Transférer mes données</h2><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><label class="inline"><input type="checkbox" id="syncNotes" checked>Inclure mes notes et déclarations</label><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></section>
 <section><details class="tools-panel" id="otherPerson"><summary>Profils d’autres personnes (trésorier)</summary>
@@ -275,7 +276,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "10 décembre 2026 (h)";
+const APP_VERSION = "28 décembre 2026 (a)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1127,6 +1128,15 @@ function addRow(line) {
     select.value=current;
   };
   row.fillVehicles();
+  fields.km.step=".5";
+  fields.km.addEventListener("change",()=>{
+    const v=Number(fields.km.value);
+    if (!(v>0)) return;
+    const parts=String(line.route||"").split(" → ");
+    const rounded=closedRoute(parts) ? Math.round(v) : halfKm(v);
+    if (rounded!==v) { line.km=fields.km.value=String(rounded); if (parts.length===3 && !line.legs) line.oneWayKm=String(rounded/2); row.refresh(); update(); }
+    else if (parts.length===3 && !line.legs) line.oneWayKm=String(v/2);
+  });
   for (const [key,field] of Object.entries(fields)) {
     field.value = line[key] ?? (key === "category" ? cleanLine().category : "");
     field.oninput = () => {
@@ -2496,7 +2506,82 @@ $("identityRefresh").onclick=()=>{
   renderIdentity(); fillTripLists(); update();
   status("Coordonnées du profil reprises dans cette déclaration.");
 };
+// Correction en masse d’une distance : même trajet (dans un sens ou dans l’autre) dans toutes les notes de l’appareil.
+const pairKey = (a,b) => [addressKey(a),addressKey(b)].sort().join("|");
+function linePairs(line) {
+  if (line.category!==mileage) return [];
+  if (line.legs?.length) return line.legs.filter(l=>Number(l.km)>0).map(l=>({from:l.from,to:l.to,aller:Number(l.km)}));
+  const parts=String(line.route||"").split(" → ");
+  if (parts.length===2 || (parts.length===3 && addressKey(parts[2])===addressKey(parts[0]))) return [{from:parts[0],to:parts[1],aller:Number(oneWay(line))}];
+  return [];
+}
+const distancePool = () => [...drafts.filter(d=>d.id!==working.id),working];
+function showDistances() {
+  const box=$("profileDistances"); clear(box);
+  const groups=new Map();
+  for (const note of distancePool()) for (const line of note.lines||[]) for (const pair of linePairs(line)) {
+    if (!(pair.aller>0)) continue;
+    const key=pairKey(pair.from,pair.to);
+    const g=groups.get(key)||{from:pair.from,to:pair.to,values:new Map(),count:0,notes:new Set()};
+    g.values.set(pair.aller,(g.values.get(pair.aller)||0)+1); g.count++; g.notes.add(note.id);
+    groups.set(key,g);
+  }
+  if (!groups.size) { node("p","Aucun trajet enregistré pour l’instant.",box).className="hint compact"; return; }
+  for (const [key,g] of [...groups].sort((a,b)=>b[1].count-a[1].count)) {
+    const row=node("div","",box); row.className="file distance-row";
+    const values=[...g.values].sort((a,b)=>b[1]-a[1]);
+    const text=node("span","",row); text.style.flex="1";
+    node("strong",placeLabel(g.from)+" ⇄ "+placeLabel(g.to),text);
+    text.append(" · "+values.map(([km,n])=>kmText(km)+" km aller"+(values.length>1?" ("+n+")":"")).join(", ")+" · "+g.count+" trajet(s) dans "+g.notes.size+" note(s)");
+    const input=node("input","",row); input.type="number"; input.min=".5"; input.step=".5"; input.inputMode="decimal"; input.value=values[0][0]; input.className="km-input";
+    input.setAttribute("aria-label","Nouvelle distance aller "+placeLabel(g.from)+" – "+placeLabel(g.to));
+    button("Appliquer",row,()=>applyDistance(key,g,Number(input.value)));
+  }
+}
+async function applyDistance(key,group,value) {
+  const aller=halfKm(value);
+  if (!(aller>0)) { status("Indiquez une distance aller (au 0,5 km près)."); return; }
+  if (!confirm("Distance aller "+placeLabel(group.from)+" ⇄ "+placeLabel(group.to)+" : "+kmText(aller)+" km (aller-retour "+kmText(aller*2)+" km) pour les "+group.count+" trajet(s) de "+group.notes.size+" note(s) ?")) return;
+  const now=new Date().toISOString(), changed=[];
+  let trips=0;
+  const fix=note=>{
+    let n=0;
+    for (const line of note.lines||[]) {
+      if (line.category!==mileage) continue;
+      if (line.legs?.length) {
+        let hit=false;
+        for (const leg of line.legs) if (Number(leg.km)>0 && pairKey(leg.from,leg.to)===key && Number(leg.km)!==aller) { leg.km=aller; hit=true; }
+        if (hit) {
+          if (line.legs.every(l=>Number(l.km)>0)) { const sumKm=line.legs.reduce((a,l)=>a+Number(l.km),0); line.km=String(closedRoute(String(line.route).split(" → "))?Math.round(sumKm):halfKm(sumKm)); }
+          n++;
+        }
+        continue;
+      }
+      const pair=linePairs(line)[0];
+      if (!pair || pairKey(pair.from,pair.to)!==key) continue;
+      const back=String(line.route).split(" → ").length===3;
+      const km=String(back?aller*2:aller);
+      if (line.km===km && line.oneWayKm===String(aller)) continue;
+      line.oneWayKm=String(aller); line.km=km; n++;
+    }
+    return n;
+  };
+  for (const note of drafts) if (note.id!==working.id) { const n=fix(note); if (n) { trips+=n; changed.push({...note,updated:now}); } }
+  const inWorking=fix(working); trips+=inWorking;
+  for (const parked of parkedNotes.values()) if (parked.note.id!==working.id) fix(parked.note);
+  const profile=activeProfile();
+  if (profile) {
+    for (const t of profile.trips||[]) if (!t.stops?.length && t.from && t.to && pairKey(t.from,t.to)===key) t.km=String(aller);
+    await storeProfile(profile);
+  }
+  if (changed.length) { await put("drafts",changed); drafts=await all("drafts"); }
+  if (inWorking) { renderLines(); update(); if (worthSaving(working)) await save(); }
+  showDrafts(); showDistances();
+  const sent=[...changed,...(inWorking&&working.exported?[working]:[])].filter(n=>n.exported).length;
+  status(trips ? trips+" trajet(s) recalculé(s) dans "+(changed.length+(inWorking?1:0))+" note(s)."+(sent?" "+sent+" déjà envoyée(s) à la comptabilité : renvoyez-la(les).":"") : "Toutes ces distances étaient déjà à jour.");
+}
 function showProfileTrips() {
+  showDistances();
   const box=$("profileTrips"); clear(box);
   const profile=activeProfile(), trips=profile?.trips||[];
   if (!trips.length) { node("p","Aucun trajet mémorisé.",box).className="hint compact"; return; }
@@ -2889,6 +2974,9 @@ function tripRoute() {
   const from=value("tripFrom"), to=value("tripTo");
   return from && to ? from+" → "+to+(value("tripDirection")==="return"?" → "+from:"") : "";
 }
+// Distances : aller au 0,5 km près, donc aller-retour au km près.
+const halfKm = n => Math.round(Number(n||0)*2)/2;
+const closedRoute = points => points.length>2 && addressKey(points[0])===addressKey(points.at(-1));
 const oneWay = line => line.oneWayKm || String(Math.round(Number(line.km)/(line.route.split(" → ").length===3 && !line.legs?2:1)*100)/100);
 let kmMemo="";
 function kmHint() {
@@ -3015,6 +3103,7 @@ for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripT
 for (const [input,select] of [["tripFrom","tripFromPlace"],["tripTo","tripToPlace"]])
   $(input).oninput=()=>{ $(select).value=""; resetRoute(); };
 $("tripDirection").onchange=()=>{ setCircuitMode(); updateMapLinks(); if (!isCircuit() && !value("tripKm")) fillKnownDistance(); invalidateTrips(); };
+$("tripKm").addEventListener("change",()=>{ const v=value("tripKm"); if (v && Number(v)>0 && halfKm(v)!==Number(v)) { $("tripKm").value=String(isCircuit()&&closedRoute(circuitPoints())?Math.round(Number(v)):halfKm(v)); kmHint(); } });
 $("tripKm").oninput=()=>{ distanceSource=""; kmMemo=""; invalidateTrips(); };
 $("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; applyTripRate(); invalidateTrips(); };
 // Série : par défaut toute l’année de la note (ou son mois). Les vacances scolaires et l’été sont décochés
@@ -3150,7 +3239,9 @@ function renderLegs() {
     const memo=from && to ? knownLeg(from,to) : null;
     input.value=previous[key] ?? (memo?.km || "");
     if (memo && !previous[key]) node("small","repris du "+frDate(memo.date),text);
+    input.step=".5"; input.min=".5";
     input.oninput=()=>legTotal(true);
+    input.onchange=()=>{ if (input.value && halfKm(input.value)!==Number(input.value)) { input.value=String(halfKm(input.value)); legTotal(true); } };
   });
   legTotal();
 }
@@ -3317,14 +3408,16 @@ function readTrip() {
     throw new Error("Vérifiez la distance, le taux et les frais de péage ou de stationnement.");
   if (circuit) {
     const detailed=legInputs.length && legInputs.every(i=>Number(i.value)>0);
-    const legs=points.slice(1).map((to,i)=>({from:points[i],to,...(detailed?{km:Number(legInputs[i].value)}:{})}));
-    return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,vehicleId,basis,km,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+    const legs=points.slice(1).map((to,i)=>({from:points[i],to,...(detailed?{km:halfKm(legInputs[i].value)}:{})}));
+    const circuitKm=String(closedRoute(points) ? Math.round(Number(km)) : halfKm(km));
+    return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,vehicleId,basis,km:circuitKm,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
   }
   const back=value("tripDirection")==="return";
   const route=from+" → "+to+(back?" → "+from:"");
   // La distance saisie est toujours celle de l’aller ; un aller-retour compte le double.
-  const total=String(Math.round(Number(km)*(back?2:1)*100)/100);
-  return {category:mileage,purpose,route,vehicle,vehicleId,basis,km:total,oneWayKm:km,rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+  const aller=halfKm(km);
+  const total=String(aller*(back?2:1));
+  return {category:mileage,purpose,route,vehicle,vehicleId,basis,km:total,oneWayKm:String(aller),rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
 }
 
 function showTripYearCounts() {
