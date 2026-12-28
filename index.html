@@ -291,7 +291,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (o)";
+const APP_VERSION = "28 décembre 2026 (p)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -2108,6 +2108,15 @@ function fileStem(note) {
     .normalize("NFD").replace(/\p{M}/gu,"").replace(/[^A-Za-z0-9-]+/g,"-").replace(/-{2,}/g,"-").replace(/^-|-$/g,"");
 }
 const pdfTitle=fileStem;
+// Part déjà remboursée : elle couvre d’abord le péage (en général pris en charge à 100 %), puis l’indemnité kilométrique.
+function paidSplit(line) {
+  const g=gross(line), paid=Math.min(cents(line.paid),g), isMileage=line.category===mileage;
+  const toll=isMileage?cents(line.tolls):line.category==="Péage"?cents(line.amount):0;
+  const km=isMileage?cents(Number(line.km)*Number(line.rate)):0;
+  const paidToll=isMileage?Math.min(paid,toll):0;
+  return {g,paid,toll,km,paidToll,paidRest:paid-paidToll};
+}
+function struck(text,parent) { const s=el("s","",text,parent); s.style.color="#555"; return s; }
 function waiverSheet(note,lines) {
   const sheet=el("section","sheet waiver-doc");
   el("h1","","Déclaration de frais engagés dans le cadre d’une activité bénévole - Année "+note.year,sheet);
@@ -2161,14 +2170,26 @@ function waiverSheet(note,lines) {
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
     const what=cell(tr,objectText(line));
-    if (cents(line.paid)) what.append(el("br"),"(déjà remboursé : "+money(cents(line.paid))+(line.paidBy?" par "+line.paidBy:"")+")");
+    const split=paidSplit(line);
+    if (split.paid) what.append(el("br"),"(déjà remboursé"+(line.paidBy?" par "+line.paidBy:"")+" : "+money(split.paid)+")");
     const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
     cell(tr,isMileage ? routeText(line.route,note) : [line.category===fixed?"Allocation forfaitaire":line.category,line.place,line.vendor].filter(Boolean).join(" – "));
-    cell(tr,isMileage && net(line)>0 ? kmText(line.km) : "","c");
-    const tolls=isMileage ? cents(line.tolls) : line.category==="Péage" ? cents(line.amount) : 0;
-    cell(tr,tolls?money(tolls):"","r");
-    cell(tr,money(net(line)),"r");
+    cell(tr,isMileage && Number(line.km)>0 ? kmText(line.km) : "","c");
+    const tollCell=cell(tr,"","r");
+    if (split.toll) {
+      if (split.paidToll) {
+        struck(money(split.toll),tollCell);
+        tollCell.append(el("br"),split.paidToll<split.toll?"reste "+money(split.toll-split.paidToll):"pris en charge");
+      } else tollCell.append(money(split.toll));
+    }
+    const amountCell=cell(tr,"","r");
+    if (split.paid) {
+      const normal=isMileage?split.km:split.g, paidHere=isMileage?split.paidRest:split.paid;
+      if (normal) struck(money(normal),amountCell);
+      if (paidHere) amountCell.append(el("br"),"déjà payé "+money(paidHere));
+      const solde=el("b","",money(net(line)),null); amountCell.append(el("br"),solde);
+    } else amountCell.append(money(net(line)));
   }
   const part=fiscalPart(note);
   tr=el("tr","","",body);
@@ -2241,9 +2262,16 @@ function claimSheet(note,lines) {
     } else values[columnOf[line.category]||"misc"]=cents(line.amount);
     paid+=Math.min(cents(line.paid),gross(line));
     cell(tr,isMileage?kmText(line.km):"","c");
+    const split=paidSplit(line);
     for (const [key] of columns) {
       totals[key]+=values[key]||0;
-      cell(tr,values[key]?money(values[key]):"","r");
+      const c=cell(tr,"","r");
+      if (!values[key]) continue;
+      const paidHere=key==="toll"&&isMileage ? split.paidToll : !isMileage ? split.paid : 0;
+      if (!paidHere) { c.append(money(values[key])); continue; }
+      struck(money(values[key]),c);
+      c.append(el("br"),paidHere>=values[key]?"pris en charge":"déjà payé "+money(paidHere));
+      if (!isMileage) c.append(el("br"),el("b","",money(net(line))));
     }
   }
   for (let i=lines.length;i<14;i++) { tr=el("tr","","",body); for (let c=0;c<10;c++) cell(tr,""); }
