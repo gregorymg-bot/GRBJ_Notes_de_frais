@@ -120,7 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label><span id="noteYearTitle">Année</span><input name="year" type="number" min="2000" max="2100" required inputmode="numeric"></label>
 <label id="monthField">Mois (facultatif)<select name="month"><option value="">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label>
 <label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
-<datalist id="roles"><option value="Juge"><option value="Membre du comité directeur"><option value="Président(e)"><option value="Vice-président(e)"><option value="Trésorier(ère)"><option value="Secrétaire"><option value="Entraîneur(e)"><option value="Accompagnateur(trice)"><option value="Bénévole d’organisation"></datalist>
+<datalist id="roles"><option value="Juge"><option value="Membre du comité directeur"><option value="Président(e)"><option value="Vice-président(e)"><option value="Trésorier(ère)"><option value="Secrétaire"><option value="Entraîneur(e)"><option value="Aide entraîneur(e)"><option value="Animateur(trice)"><option value="Accompagnateur(trice)"><option value="Bénévole d’organisation"></datalist>
 <datalist id="payers"><option value="Comité départemental de l’Isère (FFGym)"><option value="Comité régional Auvergne-Rhône-Alpes (FFGym)"><option value="Club GRBJ"><option value="FFGym"><option value="Ligue / comité FFSA"></datalist>
 <datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"><option value="Événement"><option value="Voyage"></datalist>
 <label>Date de signature<input name="signDate" type="date"></label>
@@ -209,6 +209,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div class="grid"><label class="wide">Type de véhicule<select id="vehicleKind"><option value="car">Voiture thermique, hybride ou hydrogène</option><option value="car-ev">Voiture 100 % électrique</option><option value="moto">Moto ou scooter de plus de 50 cm³</option><option value="moto-ev">Moto ou scooter 100 % électrique</option><option value="moped">Cyclomoteur de 50 cm³ ou moins</option><option value="moped-ev">Cyclomoteur 100 % électrique</option></select></label><label>Marque et modèle<input id="vehicleName" placeholder="Peugeot 308 SW"></label><label>Immatriculation<input id="vehiclePlate" placeholder="AB-123-CD" autocapitalize="characters"></label><label>Puissance fiscale (CV)<input id="vehiclePower" type="number" min="1" step="1" inputmode="numeric"></label></div>
 <div class="actions route-actions"><button type="button" class="primary" id="appendVehicle">Ajouter le véhicule</button><button type="button" id="cancelVehicle" hidden>Annuler</button></div></details>
 </section>
+<section id="rolesSection"><h2>Mes rôles</h2><p class="hint compact">Proposés dans le champ « Rôle » des trajets et des dépenses, en plus de la liste de base (juge, membre du comité directeur, président(e), aide entraîneur(e), animateur(trice)…). Un rôle saisi dans une note s’ajoute aussi ici.</p><div id="profileRoles"></div><div class="actions"><input id="newRole" placeholder="Nouveau rôle" style="max-width:16rem"><button type="button" id="addRole">Ajouter</button></div></section>
 <section id="distanceSection"><h2>Distances de mes trajets</h2><p class="hint compact">Distances aller retenues dans toutes vos notes et déclarations (archives comprises). Corrigez-en une ici : tous les trajets concernés sont recalculés (aller au 0,5 km près, aller-retour au km).</p><div id="profileDistances"></div></section>
 <section><h2>Trajets mémorisés</h2><div id="profileTrips"></div><p class="hint compact">Mémorisez un trajet depuis « + Trajet » avec « ☆ Mémoriser ce trajet ».</p></section>
 <section id="syncSection"><h2>📲 Transférer mes données</h2><p class="hint compact">Sur le premier appareil, « Exporter » crée un fichier avec toutes vos notes, déclarations, pièces jointes, adresses, véhicules et trajets mémorisés. Envoyez-le vous (e-mail, Drive, câble…), puis sur l’autre appareil touchez « Importer ». Rien n’est effacé : la version la plus récente de chaque note est gardée. Un dossier envoyé à la comptabilité (.json) s’importe de la même façon.</p><div class="actions"><label class="inline"><input type="checkbox" id="syncNotes" checked>Inclure mes notes et déclarations</label><button type="button" id="syncExport">Exporter mes données</button><button type="button" id="syncImport">Importer un fichier</button><input id="syncFile" type="file" accept=".json,application/json" hidden></div></section>
@@ -286,7 +287,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (i)";
+const APP_VERSION = "28 décembre 2026 (k)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -969,6 +970,23 @@ function renderLines() {
         input.onchange=()=>{ group.imputation=input.value.trim(); update(); };
         input.onclick=e=>e.stopPropagation();
       }
+      // Rôle commun à toutes les lignes du groupe (juge, aide entraîneur…).
+      const roles=[...new Set(lines.map(l=>l.role||""))];
+      const roleBox=node("label","",tools); roleBox.className="inline group-imp"; roleBox.append("Rôle ");
+      const roleInput=node("input","",roleBox); roleInput.setAttribute("list","roles"); roleInput.placeholder="pour tout le groupe";
+      roleInput.value=group.role||(roles.length===1?roles[0]:"");
+      roleInput.onclick=e=>e.stopPropagation();
+      button("Appliquer le rôle",tools,async()=>{
+        const role=roleInput.value.trim();
+        const targets=working.lines.filter(l=>l.groupId===group.id);
+        if (!targets.length) { status("Ce groupe ne contient aucune ligne."); return; }
+        targets.forEach(l=>{ if (role) l.role=role; else delete l.role; });
+        if (role) group.role=role; else delete group.role;
+        if (role) await rememberRole(role);
+        groupOpen.add(group.id);
+        renderLines(); update();
+        status(role ? "Rôle « "+role+" » appliqué aux "+targets.length+" ligne(s) du groupe." : "Rôle retiré des "+targets.length+" ligne(s) du groupe.");
+      });
       button("Renommer",tools,()=>{
         const label=(prompt("Nom du groupe :",group.label)||"").trim();
         if (!label) return;
@@ -1094,7 +1112,7 @@ function openTripFor(groupId) {
   const box=$("tripBox");
   box.open=true;
   showTarget(); showSavedTrips(); showRecentTrips();
-  if (group) { $("tripPurpose").value=group.label; $("tripFrequency").value="0"; showRecurrence(); }
+  if (group) { $("tripPurpose").value=group.label; $("tripRole").value=group.role||""; $("tripFrequency").value="0"; showRecurrence(); }
   box.scrollIntoView({behavior:"smooth",block:"start"});
   $("tripPurpose").focus({preventScroll:true});
 }
@@ -1102,7 +1120,7 @@ function addExpense(groupId) {
   const previous=working.lines.filter(l=>!groupId || l.groupId===groupId).at(-1) || working.lines.at(-1);
   const line=cleanLine();
   if (previous?.date) line.date=previous.date;
-  if (groupId) { line.groupId=groupId; line.purpose=findGroup(groupId)?.label||""; }
+  if (groupId) { line.groupId=groupId; line.purpose=findGroup(groupId)?.label||""; if (findGroup(groupId)?.role) line.role=findGroup(groupId).role; }
   working.lines.push(line);
   if (groupId) groupOpen.add(groupId);
   const row=groupsOf(working).length ? (renderLines(), allRows().find(r=>r.line===line)) : addRow(line);
@@ -1139,6 +1157,7 @@ function addRow(line) {
     select.value=current;
   };
   row.fillVehicles();
+  fields.role.addEventListener("change",()=>rememberRole(fields.role.value));
   fields.date.addEventListener("change",()=>{
     if (!groupsOf(working).length) return;
     groupOpen.add(findGroup(line.groupId)?line.groupId:"");
@@ -1550,7 +1569,7 @@ function fingerprint(note) {
 function isDirty(){ return working && fingerprint(working)!==baseline; }
 const loadNote=renderNote;
 renderNote=function(note){
-  loadNote(note); resetTripForm(); baseline=fingerprint(working);
+  loadNote(note); resetTripForm(); baseline=fingerprint(working); refreshRoles();
   refreshIdentityFromProfile();
   showDrafts();
 };
@@ -1907,6 +1926,43 @@ async function renderAttachment(group,file,caption,onEdit) {
   }
 }
 // Objet affiché sur les documents : « Compétition départementale (juge) ».
+// Rôles : liste de base, enrichie des rôles saisis (mémorisés dans le profil et repris des notes).
+const baseRoles=["Juge","Membre du comité directeur","Président(e)","Vice-président(e)","Trésorier(ère)","Secrétaire","Entraîneur(e)","Aide entraîneur(e)","Animateur(trice)","Accompagnateur(trice)","Bénévole d’organisation"];
+function showProfileRoles() {
+  const box=$("profileRoles"); clear(box);
+  const profile=activeProfile(), roles=profile?.roles||[];
+  if (!roles.length) { node("p","Aucun rôle personnel pour l’instant.",box).className="hint compact"; return; }
+  roles.forEach((role,index)=>{
+    const row=node("div","",box); row.className="file";
+    node("span",role,row).style.flex="1";
+    button("Retirer",row,async()=>{ roles.splice(index,1); await storeProfile(profile); });
+  });
+}
+$("addRole").onclick=async()=>{
+  const text=value("newRole");
+  if (!text) return;
+  if (!activeProfile()) { status("Indiquez d’abord votre nom dans « Mon profil »."); return; }
+  await rememberRole(text);
+  $("newRole").value=""; showProfileRoles();
+  status("Rôle « "+text+" » ajouté.");
+};
+function refreshRoles() {
+  showProfileRoles();
+  const fold=t=>String(t||"").trim().toLocaleLowerCase("fr");
+  const seen=new Set(), roles=[];
+  for (const role of [...baseRoles,...(activeProfile()?.roles||[]),...[working,...drafts].flatMap(n=>(n?.lines||[]).map(l=>l.role))])
+    if (String(role||"").trim() && !seen.has(fold(role))) { seen.add(fold(role)); roles.push(String(role).trim()); }
+  $("roles").replaceChildren(...roles.map(r=>new Option(r,r)));
+}
+async function rememberRole(role) {
+  const text=String(role||"").trim(), profile=activeProfile();
+  if (!text || !profile) return;
+  const fold=t=>t.toLocaleLowerCase("fr");
+  if ([...baseRoles,...(profile.roles||[])].some(r=>fold(r)===fold(text))) return;
+  (profile.roles ||= []).push(text);
+  try { await storeProfile(profile); } catch {}
+  refreshRoles();
+}
 const objectText = line => [line.purpose||line.category, line.role?"("+line.role+")":""].filter(Boolean).join(" ");
 const frDate = iso => iso ? iso.split("-").reverse().join("/") : "";
 const longDate = iso => new Date((iso||today())+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
@@ -2895,6 +2951,7 @@ async function storeProfile(profile) {
   fillTripLists();
   if (isCircuit()) renderStops();
   allRows().forEach(r=>r.fillVehicles?.());
+  refreshRoles();
 }
 // Les coordonnées saisies mettent à jour le profil seulement depuis une note nouvelle ou de l’année en cours.
 const updatesProfile = () => !working.updated || Number(working.year) >= Number(today().slice(0,4));
@@ -3340,6 +3397,7 @@ for (const [select,input] of [["tripFromPlace","tripFrom"],["tripToPlace","tripT
 for (const [input,select] of [["tripFrom","tripFromPlace"],["tripTo","tripToPlace"]])
   $(input).oninput=()=>{ $(select).value=""; resetRoute(); };
 $("tripDirection").onchange=()=>{ setCircuitMode(); updateMapLinks(); if (!isCircuit() && !value("tripKm")) fillKnownDistance(); invalidateTrips(); };
+$("tripRole").addEventListener("change",()=>rememberRole(value("tripRole")));
 $("tripKm").addEventListener("change",()=>{ const v=value("tripKm"); if (v && Number(v)>0 && halfKm(v)!==Number(v)) { $("tripKm").value=String(isCircuit()&&closedRoute(circuitPoints())?Math.round(Number(v)):halfKm(v)); kmHint(); } });
 $("tripKm").oninput=()=>{ distanceSource=""; kmMemo=""; invalidateTrips(); };
 $("tripVehicleText").oninput=()=>{ $("tripVehicle").value=""; applyTripRate(); invalidateTrips(); };
