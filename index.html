@@ -57,8 +57,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .c-foot{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;margin-top:3mm}
 .c-sign{border-collapse:collapse;width:120mm}.c-sign td{border:1px solid #000!important;padding:1.5mm!important;height:9mm;font-size:7.5pt}.c-sign td:first-child{width:42mm;text-align:center;font-weight:bold}
 .c-net{display:flex;align-items:center;gap:3mm;font-weight:bold;font-style:italic}.c-net output{background:#ccc0d9;border:1px solid #000;padding:2mm 4mm;font-style:normal;min-width:32mm;text-align:right}
-@page{size:A4 portrait;margin:8mm}
-@page claim{size:A4 landscape;margin:7mm}
+@page{size:A4 portrait;margin:8mm 8mm 11mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444}}
+@page claim{size:A4 landscape;margin:7mm 7mm 10mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444}}
 @media print{:root,body{background:white}header,main,#toast{display:none!important}#paper{display:block!important;padding:0;background:white}#paper button{display:none}
   .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}
   .w-table tr,.c-table tr{break-inside:avoid}.sign,.c-foot{break-inside:avoid}
@@ -120,6 +120,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label><span id="noteYearTitle">Année</span><input name="year" type="number" min="2000" max="2100" required inputmode="numeric"></label>
 <label id="monthField">Mois (facultatif)<select name="month"><option value="">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label>
 <label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
+<datalist id="roles"><option value="Juge"><option value="Membre du comité directeur"><option value="Président(e)"><option value="Vice-président(e)"><option value="Trésorier(ère)"><option value="Secrétaire"><option value="Entraîneur(e)"><option value="Accompagnateur(trice)"><option value="Bénévole d’organisation"></datalist>
 <datalist id="payers"><option value="Comité départemental de l’Isère (FFGym)"><option value="Comité régional Auvergne-Rhône-Alpes (FFGym)"><option value="Club GRBJ"><option value="FFGym"><option value="Ligue / comité FFSA"></datalist>
 <datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"><option value="Événement"><option value="Voyage"></datalist>
 <label>Date de signature<input name="signDate" type="date"></label>
@@ -139,6 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <div id="recentTrips" class="recent"></div>
 <div class="grid">
 <label class="wide">Objet du déplacement<input id="tripPurpose" list="tripPurposes" placeholder="Entraînement, compétition, réunion…"></label>
+<label>Rôle (facultatif)<input id="tripRole" list="roles" placeholder="Juge, membre du comité directeur…"></label>
 <datalist id="tripPurposes"><option value="Entraînement"><option value="Encadrement"><option value="Aide à l’entraînement"><option value="Compétition – juge"><option value="Réunion"></datalist>
 <label class="wide">Départ<select id="tripFromPlace"></select><small id="tripFromHint" class="hint pick-hint"></small></label>
 <label class="wide">Adresse de départ<input id="tripFrom" autocomplete="off" placeholder="N° et rue, commune"><button type="button" class="fav" data-fav="tripFrom" hidden>☆ Enregistrer dans mes lieux habituels</button></label>
@@ -258,6 +260,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label>Catégorie<select data-field="category"><option>Déplacement kilométrique</option><option>Péage</option><option>Parking</option><option>Hôtel</option><option>Repas</option><option>Train / Métro / Car</option><option>Divers sur justificatif</option><option value="Allocation forfaitaire">Allocation forfaitaire (salarié)</option></select></label>
 <label>Date<input data-field="date" type="date" required></label>
 <label class="wide">Objet<input data-field="purpose" required placeholder="Compétition, réunion, entraînement…"></label>
+<label>Rôle (facultatif)<input data-field="role" list="roles" placeholder="Juge, trésorier…"></label>
 <label data-mile class="wide">Trajet<input data-field="route" placeholder="Départ → arrivée → retour"></label>
 <label data-real>Lieu<input data-field="place" placeholder="Commune ou établissement"></label>
 <label data-real>Fournisseur<input data-field="vendor"></label>
@@ -283,7 +286,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (h)";
+const APP_VERSION = "28 décembre 2026 (i)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1194,7 +1197,7 @@ function addRow(line) {
       line.rate=fields.rate.value=rate; line.basis=fields.basis.value=basis; row.refresh(); update();
     });
     const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
-    row.querySelector("h3").textContent = [date, line.purpose || line.category, money(net(line))].join(" · ");
+    row.querySelector("h3").textContent = [date, objectText(line), money(net(line))].join(" · ");
     // Justificatif exigé seulement pour une dépense d’un montant supérieur à 0 €.
     const missing = (!isMileage && !isFixed && cents(line.amount) > 0 && !hasProof(line,working.lines)) || !tollProofOk(line, working.lines);
     const shared=sharedFiles(line,working.lines).length;
@@ -1903,6 +1906,8 @@ async function renderAttachment(group,file,caption,onEdit) {
     });
   }
 }
+// Objet affiché sur les documents : « Compétition départementale (juge) ».
+const objectText = line => [line.purpose||line.category, line.role?"("+line.role+")":""].filter(Boolean).join(" ");
 const frDate = iso => iso ? iso.split("-").reverse().join("/") : "";
 const longDate = iso => new Date((iso||today())+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
 const kmText = km => { const n=Number(km); return n ? n.toLocaleString("fr-FR",{maximumFractionDigits:2}) : ""; };
@@ -2057,7 +2062,7 @@ function waiverSheet(note,lines) {
     tr=el("tr",cents(line.paid)?"paid":"","",body);
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
-    const what=cell(tr,line.purpose||line.category);
+    const what=cell(tr,objectText(line));
     if (cents(line.paid)) what.append(el("br"),"(déjà remboursé : "+money(cents(line.paid))+(line.paidBy?" par "+line.paidBy:"")+")");
     const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
@@ -2125,7 +2130,7 @@ function claimSheet(note,lines) {
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
     cell(tr,isMileage?routeText(line.route,note):line.place);
-    const what=cell(tr,[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.vendor?"("+line.vendor+")":""].filter(Boolean).join(" "));
+    const what=cell(tr,[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.role?"("+line.role+")":"",line.vendor?"– "+line.vendor:""].filter(Boolean).join(" "));
     if (line.category===fixed && line.basis) what.append(" – "+line.basis);
     if (cents(line.paid)) what.append(el("br"),"Déjà remboursé : "+money(cents(line.paid))+(line.paidBy?" par "+line.paidBy:""));
     const refs=pieceRefs(line,index,lines);
@@ -2185,6 +2190,11 @@ async function printNote(note,onMarks) {
   controls.className="actions pdf-controls controls-bar";
   const appTitle=document.title;
   document.title=pdfTitle(note);
+  // Pied de page des pages A4 : nom du document à gauche, « Page n / N » à droite.
+  let footer=$("printFooter");
+  if (!footer) { footer=document.createElement("style"); footer.id="printFooter"; document.head.append(footer); }
+  const label=pdfTitle(note).replace(/["\\]/g,"");
+  footer.textContent='@page{@bottom-left{content:"'+label+'";font:8pt Arial,sans-serif;color:#444}} @page claim{@bottom-left{content:"'+label+'";font:8pt Arial,sans-serif;color:#444}}';
   const printButton=button("Imprimer / Enregistrer en PDF",controls,()=>{ document.title=pdfTitle(note); window.print(); });
   printButton.disabled=true;
   const close=button("Fermer l’aperçu",controls,()=>{
@@ -3244,7 +3254,7 @@ function showRecentTrips() {
     const [from,to,back]=parts;
     if (line.legs || (parts.length>2 && !(parts.length===3 && back===from))) {
       button("↺ "+line.purpose+" · "+parts.map(placeLabel).join(" → ")+" · "+kmText(line.km)+" km",box,()=>{
-        $("tripPurpose").value=line.purpose;
+        $("tripPurpose").value=line.purpose; $("tripRole").value=line.role||""; $("tripRole").value=line.role||"";
         $("tripDirection").value="multi";
         for (const [select,input,address] of [["tripFromPlace","tripFrom",parts[0]],["tripToPlace","tripTo",parts.at(-1)]]) {
           $(select).value=[...$(select).options].some(o=>o.value===address)?address:"";
@@ -3265,7 +3275,7 @@ function showRecentTrips() {
       continue;
     }
     button("↺ "+line.purpose+" · "+placeName(to)+" · "+kmText(oneWay(line))+" km"+(back===from?" × 2":""),box,()=>{
-      $("tripPurpose").value=line.purpose;
+      $("tripPurpose").value=line.purpose; $("tripRole").value=line.role||"";
       $("tripDirection").value=back===from?"return":"oneway";
       tripStops=[]; setCircuitMode();
       for (const [select,input,address] of [["tripFromPlace","tripFrom",from],["tripToPlace","tripTo",to]]) {
@@ -3295,7 +3305,7 @@ function setTripYear() {
   }
 }
 function resetTripForm() {
-  for (const key of ["tripPurpose","tripFrom","tripTo","tripVehicleText","tripRate","tripTolls","tripBasis","tripStart","tripEnd","tripFromPlace","tripToPlace","tripVehicle"]) $(key).value="";
+  for (const key of ["tripPurpose","tripRole","tripFrom","tripTo","tripVehicleText","tripRate","tripTolls","tripBasis","tripStart","tripEnd","tripFromPlace","tripToPlace","tripVehicle"]) $(key).value="";
   $("tripFrequency").value="0";
   $("tripTollProof").value="";
   $("tripDirection").value="return";
@@ -3362,7 +3372,7 @@ for (const key of ["tripStart","tripEnd","tripRank"]) $(key).oninput=invalidateT
 
 // Aller-retour vers Google Maps : la saisie du trajet est mise de côté, puis reprise au retour,
 // même si le téléphone a fermé l’application entre-temps.
-const tripFieldIds=["tripPurpose","tripFromPlace","tripFrom","tripToPlace","tripTo","tripDirection","tripKm","tripVehicle","tripVehicleText","tripTolls","tripRate","tripBasis","tripFrequency","tripStart","tripEnd","tripWeekday","tripRank"];
+const tripFieldIds=["tripPurpose","tripRole","tripFromPlace","tripFrom","tripToPlace","tripTo","tripDirection","tripKm","tripVehicle","tripVehicleText","tripTolls","tripRate","tripBasis","tripFrequency","tripStart","tripEnd","tripWeekday","tripRank"];
 let awaitingMaps=false;
 $("openGoogle").addEventListener("click",()=>{
   awaitingMaps=true;
@@ -3545,7 +3555,7 @@ $("managePlaces").onclick=event=>{
 function captureTrip() {
   const circuit=isCircuit();
   return {
-    purpose:value("tripPurpose"), from:value("tripFrom"), to:value("tripTo"), direction:value("tripDirection"),
+    purpose:value("tripPurpose"), role:value("tripRole"), from:value("tripFrom"), to:value("tripTo"), direction:value("tripDirection"),
     stops:circuit?tripStops.map(s=>s.address.trim()).filter(Boolean):[],
     legs:circuit?[...$("tripLegs").querySelectorAll("input")].map(i=>i.value):[],
     km:value("tripKm"), vehicle:value("tripVehicleText"), tolls:value("tripTolls"),
@@ -3554,6 +3564,7 @@ function captureTrip() {
 }
 function applyTemplate(t) {
   $("tripPurpose").value=t.purpose||"";
+  $("tripRole").value=t.role||"";
   $("tripDirection").value=t.direction||"return";
   for (const [select,input,address] of [["tripFromPlace","tripFrom",t.from],["tripToPlace","tripTo",t.to]]) {
     $(select).value=[...$(select).options].some(o=>o.value===address)?address:"";
@@ -3637,14 +3648,14 @@ function readTrip() {
     const detailed=legInputs.length && legInputs.every(i=>Number(i.value)>0);
     const legs=points.slice(1).map((to,i)=>({from:points[i],to,...(detailed?{km:halfKm(legInputs[i].value)}:{})}));
     const circuitKm=String(closedRoute(points) ? Math.round(Number(km)) : halfKm(km));
-    return {category:mileage,purpose,route:points.join(" → "),legs,vehicle,vehicleId,basis,km:circuitKm,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+    return {category:mileage,purpose,...(value("tripRole")?{role:value("tripRole")}:{}),route:points.join(" → "),legs,vehicle,vehicleId,basis,km:circuitKm,rate,tolls,distanceSource:"",bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
   }
   const back=value("tripDirection")==="return";
   const route=from+" → "+to+(back?" → "+from:"");
   // La distance saisie est toujours celle de l’aller ; un aller-retour compte le double.
   const aller=halfKm(km);
   const total=String(aller*(back?2:1));
-  return {category:mileage,purpose,route,vehicle,vehicleId,basis,km:total,oneWayKm:String(aller),rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
+  return {category:mileage,purpose,...(value("tripRole")?{role:value("tripRole")}:{}),route,vehicle,vehicleId,basis,km:total,oneWayKm:String(aller),rate,tolls,distanceSource,bulkTrip:true,files:[],...(Number(tolls)>0?{seriesId:id()}:{})};
 }
 
 function showTripYearCounts() {
