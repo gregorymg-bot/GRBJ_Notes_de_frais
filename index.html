@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .w-table thead th{background:#e8e8e8;text-align:center;font-weight:bold}.w-table thead small{font-weight:normal;font-size:7.5pt}
 .w-table .c,.w-table .n{text-align:center}.w-table .r{text-align:right}.w-table .paid{font-style:italic;color:#1f3f8f}
 .w-table .ref{color:#555;font-size:6.5pt}.w-table .tot td{font-weight:bold}.w-table .grand td{font-weight:bold;font-size:8.5pt}
-.waiver-doc .sign{margin-top:5mm;font-size:10pt}.waiver-doc .sign-box{height:24mm;width:70mm;margin-top:2mm;border-bottom:1px dotted #999}.waiver-doc .sign-box.signed{border-bottom:0}#paper .sign-img,.sign-img{display:block;height:22mm;width:auto;max-width:70mm;object-fit:contain;object-position:left center}#paper .c-sign .sign-img{height:11mm;max-width:70mm;margin:-1mm 0}
+.waiver-doc .sign{margin-top:5mm;font-size:10pt}.waiver-doc .sign-box{height:24mm;width:70mm;margin-top:2mm;border-bottom:1px dotted #999}.waiver-doc .sign-box.signed{border-bottom:0}#paper .wpage.cont{height:262mm;position:relative;break-after:page;page-break-after:always}#paper img.paraphe{position:absolute;right:0;bottom:0;width:42mm;height:16mm;object-fit:contain;object-position:right bottom}#paper .sign-img,.sign-img{display:block;height:22mm;width:auto;max-width:70mm;object-fit:contain;object-position:left center}#paper .c-sign .sign-img{height:11mm;max-width:70mm;margin:-1mm 0}
 .claim-doc{width:277mm;min-height:190mm;padding:6mm;font-size:8pt}
 .c-head{width:100%;table-layout:fixed;background:#ccc0d9}.c-head td{padding:1.4mm 2mm!important;vertical-align:middle!important}
 .c-head .ver{font-size:6pt;color:#333}.c-head .title{font-size:12pt;font-weight:bold;text-align:center}.c-head .club{font-size:14pt;font-weight:bold;text-align:center;font-family:"Arial Black",Arial,sans-serif}.c-head .addr{font-size:7.5pt;font-weight:bold;text-align:center}
@@ -61,7 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 @page{size:A4 portrait;margin:8mm 8mm 11mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444}}
 @page claim{size:A4 landscape;margin:7mm 7mm 10mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444}}
 @media print{:root,body{background:white}header,main,#toast{display:none!important}#paper{display:block!important;padding:0;background:white}#paper button{display:none}
-  .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}.waiver-doc{page:waiver}
+  .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}
   .w-table tr,.c-table tr{break-inside:avoid}.sign,.c-foot{break-inside:avoid}
   #paper .pdf-controls{display:none!important}#paper .pdf-annex{break-before:page}#paper .pdf-attachment{break-inside:avoid;max-width:none}#paper .pdf-annex>h2{display:none}#paper .pdf-annex{max-width:none}
   #paper .att-group{display:inline-block;vertical-align:top;width:100%;padding:0 1.5mm 3mm;break-inside:avoid}#paper .att-small{width:50%}
@@ -322,7 +322,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "29 décembre 2026 (i)";
+const APP_VERSION = "29 décembre 2026 (j)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -2255,14 +2255,45 @@ function paidSplit(line) {
   return {g,paid,toll,km,paidToll,paidRest:paid-paidToll};
 }
 function struck(text,parent) { const s=el("s","",text,parent); s.style.color="#555"; return s; }
-// Signature en bas à droite de chaque page de la déclaration d’abandon (marge de page, Chrome et Edge).
-// L’image passe par un SVG à la taille voulue : une image en marge s’affiche sinon à sa taille en pixels.
-function pageSignatureCss(sig,label) {
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="42mm" height="17mm" viewBox="0 0 420 170"><image x="0" y="0" width="420" height="170" preserveAspectRatio="xMaxYMid meet" xlink:href="'+sig+'" href="'+sig+'"/></svg>';
-  const url='url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/"/g,"%22")+'")';
-  return ' @page waiver{size:A4 portrait;margin:8mm 8mm 22mm;@bottom-right{content:'+url+';vertical-align:middle;text-align:right}'+
-    '@bottom-center{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444;vertical-align:bottom}'+
-    '@bottom-left{content:"'+label+'";font:8pt Arial,sans-serif;color:#444;vertical-align:bottom}}';
+// Déclaration d’abandon sur plusieurs pages : l’appli découpe elle-même le tableau en pages A4
+// (lignes mesurées à la largeur imprimée) pour poser la signature en bas à droite de chaque page,
+// sauf la dernière qui porte la signature sous « Fait à … le … ». Fonctionne dans tous les navigateurs.
+const PAGE_MM=262, PARAPHE_MM=19;
+function paginateWaiver(sheet,dataRows,sig) {
+  const table=sheet?.querySelector(".w-table"), sign=sheet?.querySelector(".sign");
+  if (!table || !sign || !table.tBodies[0]) return;
+  const mm=96/25.4, saved=sheet.getAttribute("style")||"";
+  sheet.style.cssText+=";width:194mm;padding:0;min-height:0";
+  const rect=e=>e.getBoundingClientRect();
+  const intro=(rect(table).top-rect(sheet).top)/mm, head=rect(table.tHead).height/mm;
+  const rows=[...table.tBodies[0].rows], data=rows.slice(0,dataRows), tail=rows.slice(dataRows);
+  const tailH=tail.reduce((t,r)=>t+rect(r).height/mm,0)+(rect(sign).bottom-rect(table).bottom)/mm;
+  const pages=[[]];
+  let room=PAGE_MM-PARAPHE_MM-intro-head;
+  for (const row of data) {
+    const h=rect(row).height/mm;
+    if (h>room && pages.at(-1).length) { pages.push([]); room=PAGE_MM-PARAPHE_MM-head; }
+    pages.at(-1).push(row); room-=h;
+  }
+  if (tailH>room+PARAPHE_MM) pages.push([]);
+  sheet.setAttribute("style",saved);
+  if (pages.length<2) return;
+  const before=[...sheet.children].slice(0,[...sheet.children].indexOf(table));
+  const colgroup=table.querySelector("colgroup");
+  pages.forEach((list,index)=>{
+    const page=el("div","wpage","",sheet), last=index===pages.length-1;
+    if (!index) page.append(...before);
+    const part=table.cloneNode(false);
+    if (colgroup) part.append(colgroup.cloneNode(true));
+    part.append(table.tHead.cloneNode(true));
+    const body=el("tbody","","",part);
+    body.append(...list);
+    if (last) body.append(...tail);
+    page.append(part);
+    if (last) page.append(sign);
+    else { page.classList.add("cont"); const img=el("img","paraphe","",page); img.src=sig; img.alt="Signature"; }
+  });
+  table.remove();
 }
 // Signature enregistrée dans le profil du déclarant, posée dans la case de signature (retirable à l’aperçu).
 function signatureImage(note,box) {
@@ -2504,11 +2535,11 @@ async function printNote(note,onMarks) {
   if (signs.length) {
     const sigLabel=node("label","",controls); sigLabel.className="inline";
     const box=node("input","",sigLabel); box.type="checkbox"; box.checked=true;
-    sigLabel.append("Apposer ma signature (en bas de chaque page et sous « Fait à »)");
-    const base=footer.textContent, sig=signs[0].src;
-    const paraphe=()=>{ footer.textContent=base+(note.type==="waiver"&&box.checked?pageSignatureCss(sig,label):""); };
-    box.onchange=()=>{ signs.forEach(img=>{ img.hidden=!box.checked; img.parentElement.classList.toggle("signed",box.checked); }); paraphe(); };
-    paraphe();
+    sigLabel.append(note.type==="waiver"?"Apposer ma signature (en bas des pages et sous « Fait à »)":"Apposer ma signature");
+    box.onchange=()=>{
+      signs.forEach(img=>{ img.hidden=!box.checked; img.parentElement.classList.toggle("signed",box.checked); });
+      wrap.querySelectorAll(".paraphe").forEach(img=>{ img.hidden=!box.checked; });
+    };
   }
   const attachments=lines.flatMap(line=>[
     ...line.files.filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name})),
@@ -2536,6 +2567,7 @@ async function printNote(note,onMarks) {
       status(failures.length+" pièce(s) non intégrée(s). Consultez la liste dans l’aperçu.");
     } else status("Aperçu du PDF prêt.");
     paper.hidden=false;
+    if (note.type==="waiver" && signs.length) paginateWaiver(wrap.querySelector(".waiver-doc"),lines.length,signs[0].src);
     printButton.disabled=false;
     close.disabled=false;
     printButton.focus();
