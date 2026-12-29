@@ -61,7 +61,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 @page{size:A4 portrait;margin:8mm 8mm 11mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444}}
 @page claim{size:A4 landscape;margin:7mm 7mm 10mm;@bottom-right{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444}}
 @media print{:root,body{background:white}header,main,#toast{display:none!important}#paper{display:block!important;padding:0;background:white}#paper button{display:none}
-  .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}
+  .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}.waiver-doc{page:waiver}
   .w-table tr,.c-table tr{break-inside:avoid}.sign,.c-foot{break-inside:avoid}
   #paper .pdf-controls{display:none!important}#paper .pdf-annex{break-before:page}#paper .pdf-attachment{break-inside:avoid;max-width:none}#paper .pdf-annex>h2{display:none}#paper .pdf-annex{max-width:none}
   #paper .att-group{display:inline-block;vertical-align:top;width:100%;padding:0 1.5mm 3mm;break-inside:avoid}#paper .att-small{width:50%}
@@ -322,7 +322,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "29 décembre 2026 (h)";
+const APP_VERSION = "29 décembre 2026 (i)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -2255,6 +2255,15 @@ function paidSplit(line) {
   return {g,paid,toll,km,paidToll,paidRest:paid-paidToll};
 }
 function struck(text,parent) { const s=el("s","",text,parent); s.style.color="#555"; return s; }
+// Signature en bas à droite de chaque page de la déclaration d’abandon (marge de page, Chrome et Edge).
+// L’image passe par un SVG à la taille voulue : une image en marge s’affiche sinon à sa taille en pixels.
+function pageSignatureCss(sig,label) {
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="42mm" height="17mm" viewBox="0 0 420 170"><image x="0" y="0" width="420" height="170" preserveAspectRatio="xMaxYMid meet" xlink:href="'+sig+'" href="'+sig+'"/></svg>';
+  const url='url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/"/g,"%22")+'")';
+  return ' @page waiver{size:A4 portrait;margin:8mm 8mm 22mm;@bottom-right{content:'+url+';vertical-align:middle;text-align:right}'+
+    '@bottom-center{content:"Page " counter(page) " / " counter(pages);font:8pt Arial,sans-serif;color:#444;vertical-align:bottom}'+
+    '@bottom-left{content:"'+label+'";font:8pt Arial,sans-serif;color:#444;vertical-align:bottom}}';
+}
 // Signature enregistrée dans le profil du déclarant, posée dans la case de signature (retirable à l’aperçu).
 function signatureImage(note,box) {
   const owner=profiles.find(p=>p.id===note.profileId) || (!note.profileId && profiles.find(p=>p.signature && p.name && addressKey(p.name)===addressKey(note.person)));
@@ -2493,10 +2502,13 @@ async function printNote(note,onMarks) {
   wrap.append(note.type==="waiver" ? waiverSheet(note,lines) : claimSheet(note,lines));
   const signs=[...wrap.querySelectorAll("[data-signature]")];
   if (signs.length) {
-    const label=node("label","",controls); label.className="inline";
-    const box=node("input","",label); box.type="checkbox"; box.checked=true;
-    label.append("Apposer ma signature");
-    box.onchange=()=>signs.forEach(img=>{ img.hidden=!box.checked; img.parentElement.classList.toggle("signed",box.checked); });
+    const sigLabel=node("label","",controls); sigLabel.className="inline";
+    const box=node("input","",sigLabel); box.type="checkbox"; box.checked=true;
+    sigLabel.append("Apposer ma signature (en bas de chaque page et sous « Fait à »)");
+    const base=footer.textContent, sig=signs[0].src;
+    const paraphe=()=>{ footer.textContent=base+(note.type==="waiver"&&box.checked?pageSignatureCss(sig,label):""); };
+    box.onchange=()=>{ signs.forEach(img=>{ img.hidden=!box.checked; img.parentElement.classList.toggle("signed",box.checked); }); paraphe(); };
+    paraphe();
   }
   const attachments=lines.flatMap(line=>[
     ...line.files.filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name})),
