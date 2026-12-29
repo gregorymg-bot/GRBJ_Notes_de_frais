@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 .w-table thead th{background:#e8e8e8;text-align:center;font-weight:bold}.w-table thead small{font-weight:normal;font-size:7.5pt}
 .w-table .c,.w-table .n{text-align:center}.w-table .r{text-align:right}.w-table .paid{font-style:italic;color:#1f3f8f}
 .w-table .ref{color:#555;font-size:6.5pt}.w-table .tot td{font-weight:bold}.w-table .grand td{font-weight:bold;font-size:8.5pt}
-.waiver-doc .sign{margin-top:5mm;font-size:10pt}.waiver-doc .sign-box{height:24mm;width:70mm;margin-top:2mm;border-bottom:1px dotted #999}
+.waiver-doc .sign{margin-top:5mm;font-size:10pt}.waiver-doc .sign-box{height:24mm;width:70mm;margin-top:2mm;border-bottom:1px dotted #999}.waiver-doc .sign-box.signed{border-bottom:0}#paper .sign-img,.sign-img{display:block;height:22mm;width:auto;max-width:70mm;object-fit:contain;object-position:left center}#paper .c-sign .sign-img{height:11mm;max-width:70mm;margin:-1mm 0}
 .claim-doc{width:277mm;min-height:190mm;padding:6mm;font-size:8pt}
 .c-head{width:100%;table-layout:fixed;background:#ccc0d9}.c-head td{padding:1.4mm 2mm!important;vertical-align:middle!important}
 .c-head .ver{font-size:6pt;color:#333}.c-head .title{font-size:12pt;font-weight:bold;text-align:center}.c-head .club{font-size:14pt;font-weight:bold;text-align:center;font-family:"Arial Black",Arial,sans-serif}.c-head .addr{font-size:7.5pt;font-weight:bold;text-align:center}
@@ -203,6 +203,9 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label>Fait à (commune de signature)<input id="pPlace" data-profile="place" placeholder="Commune"></label>
 </div>
 </section>
+<section id="mySignature"><h2>Ma signature</h2><div id="mySigPreview" class="sig-preview"></div>
+<div class="actions"><button type="button" id="mySigDraw">✍️ Signer au doigt ou à la souris</button><button type="button" id="mySigImport">Importer une image de ma signature</button><button type="button" id="mySigClear">Retirer</button><input id="mySigFile" type="file" accept="image/*" hidden></div>
+<p class="hint compact">Apposée sous « Fait à … le … » de vos notes de frais et déclarations d’abandon. À l’aperçu du PDF, vous pouvez la retirer pour signer à la main. Elle reste sur cet appareil (et dans « Transférer mes données »).</p></section>
 <section><h2>Mes adresses</h2><div class="grid">
 <label class="wide">🏠 Domicile actuel<textarea id="pAddress" data-profile="address" rows="2" autocomplete="street-address" placeholder="N° et rue, puis code postal et commune"></textarea></label>
 <div id="homeHistory" class="wide"></div>
@@ -256,7 +259,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <p class="hint compact">La signature reste sur cet appareil. À chaque reçu, vous choisissez de l’apposer ou d’imprimer le reçu pour le signer à la main.</p>
 <div class="actions"><button type="button" class="primary" id="rcSave">Enregistrer</button></div>
 </section>
-<dialog id="sigDialog" class="sig-dialog"><h2>Signature du trésorier</h2><canvas id="sigPad" width="900" height="360"></canvas><div class="actions"><button type="button" id="sigPadClear">Effacer</button><button type="button" id="sigPadCancel">Annuler</button><button type="button" class="primary" id="sigPadSave">Enregistrer la signature</button></div></dialog>
+<dialog id="sigDialog" class="sig-dialog"><h2 id="sigTitle">Signature du trésorier</h2><canvas id="sigPad" width="900" height="360"></canvas><div class="actions"><button type="button" id="sigPadClear">Effacer</button><button type="button" id="sigPadCancel">Annuler</button><button type="button" class="primary" id="sigPadSave">Enregistrer la signature</button></div></dialog>
 <section><h2>Logo du club</h2><label>Charger le nouveau logo pour ce navigateur<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.ai"></label><p class="hint">Formats PNG, JPEG, WebP ou Illustrator avec aperçu PDF.</p></section>
 </div>
 <p class="hint" id="appVersion" style="text-align:center;margin:1rem 0 6rem"></p>
@@ -319,7 +322,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "29 décembre 2026 (g)";
+const APP_VERSION = "29 décembre 2026 (h)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -2252,6 +2255,14 @@ function paidSplit(line) {
   return {g,paid,toll,km,paidToll,paidRest:paid-paidToll};
 }
 function struck(text,parent) { const s=el("s","",text,parent); s.style.color="#555"; return s; }
+// Signature enregistrée dans le profil du déclarant, posée dans la case de signature (retirable à l’aperçu).
+function signatureImage(note,box) {
+  const owner=profiles.find(p=>p.id===note.profileId) || (!note.profileId && profiles.find(p=>p.signature && p.name && addressKey(p.name)===addressKey(note.person)));
+  const sig=owner?.signature;
+  if (!sig) return;
+  const img=el("img","sign-img","",box); img.src=sig; img.alt="Signature"; img.dataset.signature="";
+  box.classList.add("signed");
+}
 function waiverSheet(note,lines) {
   const sheet=el("section","sheet waiver-doc");
   el("h1","","Déclaration de frais engagés dans le cadre d’une activité bénévole - Année "+note.year,sheet);
@@ -2343,7 +2354,8 @@ function waiverSheet(note,lines) {
   cell(tr,"Total des frais engagés sur la période","c",5); cell(tr,money(sum(note)),"r");
   const sign=el("div","sign","",sheet);
   el("p","","Fait à "+(note.place||"………………………")+" le "+longDate(note.signDate),sign);
-  el("div","sign-box","",sign);
+  const box=el("div","sign-box","",sign);
+  signatureImage(note,box);
   return sheet;
 }
 function claimSheet(note,lines) {
@@ -2434,7 +2446,7 @@ function claimSheet(note,lines) {
   const left=el("div","","",footer);
   el("p","","Fait à "+(note.place||"………………………")+" le "+longDate(note.signDate),left).style.marginBottom="2mm";
   const sign=el("table","c-sign","",left);
-  for (const label of ["Signature","Visa du trésorier","Date de paiement - n° CB"]) { const row=el("tr","","",sign); cell(row,label); cell(row,""); }
+  for (const label of ["Signature","Visa du trésorier","Date de paiement - n° CB"]) { const row=el("tr","","",sign); cell(row,label); const c=cell(row,""); if (label==="Signature") signatureImage(note,c); }
   const right=el("div","","",footer);
   const part=note.type==="employee" ? fiscalPart(note) : null;
   if (part?.applies) el("p","",part.label+" : "+money(part.cents),right).style.cssText="text-align:right;margin-bottom:2mm";
@@ -2479,6 +2491,13 @@ async function printNote(note,onMarks) {
   const wrap=node("div","",paper);
   wrap.className="sheet-wrap";
   wrap.append(note.type==="waiver" ? waiverSheet(note,lines) : claimSheet(note,lines));
+  const signs=[...wrap.querySelectorAll("[data-signature]")];
+  if (signs.length) {
+    const label=node("label","",controls); label.className="inline";
+    const box=node("input","",label); box.type="checkbox"; box.checked=true;
+    label.append("Apposer ma signature");
+    box.onchange=()=>signs.forEach(img=>{ img.hidden=!box.checked; img.parentElement.classList.toggle("signed",box.checked); });
+  }
   const attachments=lines.flatMap(line=>[
     ...line.files.filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name})),
     ...(line.paidFiles||[]).filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · justificatif du remboursement"+(line.paidBy?" ("+shortPayer(line.paidBy)+")":"")+" · "+file.name}))]);
@@ -2669,22 +2688,38 @@ async function storeSignature(blob) {
 $("sigClear").onclick=async()=>{ if (confirm("Retirer la signature enregistrée sur cet appareil ?")) { await storeSignature(null); status("Signature retirée."); } };
 $("sigImport").onclick=()=>$("sigFile").click();
 // Image importée : le fond clair devient transparent pour que la signature se pose proprement sur le reçu.
+async function signatureFromImage(file) {
+  const image=await loadImage(file);
+  const canvas=imageCanvas(image,900), ctx=canvas.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const data=ctx.getImageData(0,0,canvas.width,canvas.height);
+  for (let i=0;i<data.data.length;i+=4) { const l=Math.min(data.data[i],data.data[i+1],data.data[i+2]); if (l>200) data.data[i+3]=0; else if (l>150) data.data[i+3]=Math.round(255*(200-l)/50); }
+  ctx.putImageData(data,0,0);
+  return trimSignature(canvas);
+}
+// Recadre la signature sur son tracé (marges transparentes retirées).
+async function trimSignature(canvas) {
+  const ctx=canvas.getContext("2d",{willReadFrequently:true}), {width:w,height:h}=canvas, d=ctx.getImageData(0,0,w,h).data;
+  let x0=w,y0=h,x1=-1,y1=-1;
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++) if (d[(y*w+x)*4+3]>20) { if (x<x0) x0=x; if (x>x1) x1=x; if (y<y0) y0=y; if (y>y1) y1=y; }
+  if (x1<0) return new Promise(r=>canvas.toBlob(r,"image/png"));
+  const m=8, out=document.createElement("canvas");
+  x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(w-1,x1+m); y1=Math.min(h-1,y1+m);
+  out.width=x1-x0+1; out.height=y1-y0+1;
+  out.getContext("2d").drawImage(canvas,x0,y0,out.width,out.height,0,0,out.width,out.height);
+  return new Promise(r=>out.toBlob(r,"image/png"));
+}
 $("sigFile").onchange=async event=>{
   const file=event.target.files[0]; event.target.value="";
   if (!file) return;
-  try {
-    const image=await loadImage(file);
-    const canvas=imageCanvas(image,900), ctx=canvas.getContext("2d",{willReadFrequently:true});
-    ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    const data=ctx.getImageData(0,0,canvas.width,canvas.height);
-    for (let i=0;i<data.data.length;i+=4) { const l=Math.min(data.data[i],data.data[i+1],data.data[i+2]); if (l>200) data.data[i+3]=0; else if (l>150) data.data[i+3]=Math.round(255*(200-l)/50); }
-    ctx.putImageData(data,0,0);
-    await storeSignature(await new Promise(r=>canvas.toBlob(r,"image/png")));
-    status("Signature enregistrée.");
-  } catch { status("Image illisible. Choisissez une photo ou un scan de la signature."); }
+  try { await storeSignature(await signatureFromImage(file)); status("Signature enregistrée."); }
+  catch { status("Image illisible. Choisissez une photo ou un scan de la signature."); }
 };
-$("sigDraw").onclick=()=>{
+$("sigDraw").onclick=()=>drawSignature("Signature du trésorier",async blob=>{ await storeSignature(blob); });
+function drawSignature(title,onSave) {
+  $("sigTitle").textContent=title;
   const dialog=$("sigDialog"), pad=$("sigPad"), ctx=pad.getContext("2d");
+  if (dialog.parentElement!==document.body) document.body.append(dialog);
   ctx.clearRect(0,0,pad.width,pad.height); ctx.lineCap=ctx.lineJoin="round"; ctx.lineWidth=5; ctx.strokeStyle="#102a6b";
   let drawing=false, drawn=false;
   const at=e=>{ const b=pad.getBoundingClientRect(); return [(e.clientX-b.left)*pad.width/b.width,(e.clientY-b.top)*pad.height/b.height]; };
@@ -2695,11 +2730,36 @@ $("sigDraw").onclick=()=>{
   $("sigPadCancel").onclick=()=>dialog.close();
   $("sigPadSave").onclick=async()=>{
     if (!drawn) { status("Tracez la signature avant de l’enregistrer."); return; }
-    await storeSignature(await new Promise(r=>pad.toBlob(r,"image/png")));
+    await onSave(await trimSignature(pad));
     dialog.close(); status("Signature enregistrée.");
   };
   dialog.showModal();
+}
+// Signature du bénévole ou du salarié : gardée dans son profil (image PNG en data URL, transférable).
+const blobToDataUrl = blob => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(blob); });
+function showMySignature() {
+  const box=$("mySigPreview"); clear(box);
+  const sig=activeProfile()?.signature;
+  if (sig) { const img=node("img","",box); img.src=sig; img.alt="Ma signature"; }
+  else node("p","Aucune signature enregistrée : les PDF seront à signer à la main.",box).className="hint compact";
+  $("mySigClear").disabled=!sig;
+}
+async function storeMySignature(blob) {
+  const profile=activeProfile()||ensureProfile();
+  if (!profile) { status("Indiquez d’abord votre nom en haut de « Mon profil »."); return; }
+  if (blob) profile.signature=await blobToDataUrl(blob); else delete profile.signature;
+  await storeProfile(profile);
+  showMySignature();
+}
+$("mySigDraw").onclick=()=>{ if (!(activeProfile()||ensureProfile())) { status("Indiquez d’abord votre nom en haut de « Mon profil »."); return; } drawSignature("Ma signature",storeMySignature); };
+$("mySigImport").onclick=()=>$("mySigFile").click();
+$("mySigFile").onchange=async event=>{
+  const file=event.target.files[0]; event.target.value="";
+  if (!file) return;
+  try { await storeMySignature(await signatureFromImage(file)); status("Signature enregistrée."); }
+  catch { status("Image illisible. Choisissez une photo ou un scan de la signature."); }
 };
+$("mySigClear").onclick=async()=>{ if (confirm("Retirer votre signature de cet appareil ?")) { await storeMySignature(null); status("Signature retirée."); } };
 // Montant en toutes lettres (orthographe traditionnelle).
 function frenchWords(n) {
   const units=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"];
@@ -2905,6 +2965,7 @@ $("syncFile").onchange=async event=>{
         trips:mergeList(local.trips,p.trips,v=>v.id||v.label),
         homes:mergeList(addressHistory(local,"home"),addressHistory(structuredClone(p),"home"),v=>(v.from||"")+"|"+addressKey(v.address)),
         works:mergeList(addressHistory(local,"work"),addressHistory(structuredClone(p),"work"),v=>(v.from||"")+"|"+addressKey(v.address)), id:local.id} : structuredClone(p);
+      if (merged.signature && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(merged.signature)) delete merged.signature;
       await put("config",[merged]);
       profileChanges++;
     }
@@ -3337,6 +3398,7 @@ function showProfileTrips() {
   });
 }
 function renderIdentity() {
+  showMySignature();
   const profile=activeProfile();
   const name=working.person?.trim();
   const summary=$("identitySummary");
