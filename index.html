@@ -127,7 +127,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <label id="monthField">Mois (facultatif)<select name="month"><option value="">Toute l’année</option><option value="01">Janvier</option><option value="02">Février</option><option value="03">Mars</option><option value="04">Avril</option><option value="05">Mai</option><option value="06">Juin</option><option value="07">Juillet</option><option value="08">Août</option><option value="09">Septembre</option><option value="10">Octobre</option><option value="11">Novembre</option><option value="12">Décembre</option></select></label>
 <label id="imputationField">Imputation<input name="imputation" list="imputations" placeholder="Compétition, stage, formation…"></label>
 <datalist id="roles"><option value="Juge"><option value="Membre du comité directeur"><option value="Président(e)"><option value="Vice-président(e)"><option value="Trésorier(ère)"><option value="Secrétaire"><option value="Entraîneur(e)"><option value="Aide entraîneur(e)"><option value="Animateur(trice)"><option value="Accompagnateur(trice)"><option value="Bénévole d’organisation"></datalist>
-<datalist id="payers"><option value="Comité départemental de l’Isère (FFGym)"><option value="Comité régional Auvergne-Rhône-Alpes (FFGym)"><option value="Club GRBJ"><option value="FFGym"><option value="Ligue / comité FFSA"></datalist>
+<datalist id="payers"><option value="Comité Isère"><option value="Comité AURA"><option value="Club GRBJ"><option value="FFGym"><option value="Ligue / comité FFSA"></datalist>
 <datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"><option value="Événement"><option value="Voyage"></datalist>
 <label>Date de signature<input name="signDate" type="date"></label>
 <div class="wide transfer" id="transferBox" hidden><button type="button" id="transferWaiver">Transférer en abandon de frais</button><span class="hint compact">Vous renoncez au remboursement de ces frais au profit du club (réduction d’impôt). Les dépenses passent dans votre déclaration d’abandon de la même année.</span></div>
@@ -319,7 +319,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "29 décembre 2026 (e)";
+const APP_VERSION = "29 décembre 2026 (g)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1260,13 +1260,13 @@ function addRow(line) {
     const other = cents(line.paid) > 0 && String(line.paidBy||"").trim() && !isClubPayer(line.paidBy);
     otherPayer.hidden = !other;
     if (other) {
-      const solde = money(memoSolde(line)), who = String(line.paidBy).trim();
+      const solde = money(memoSolde(line)), who = shortPayer(line.paidBy);
       row.querySelector("[data-other-text]").textContent = line.clubBalance
         ? "Le club prend en charge le solde de "+solde+". À réserver à une mission que le club vous a confiée par écrit, sans autre demande à l’organisme ("+who+") pour ce trajet."
         : "Ce déplacement relève de l’organisme qui l’a remboursé ("+who+"). Le club ne peut ni rembourser le solde ni délivrer de reçu fiscal dessus : la ligne reste pour mémoire, avec 0,00 € à la charge du club."+(memoSolde(line)?" Le solde de "+solde+" est à demander à cet organisme.":"");
     }
     const date = line.date ? line.date.split("-").reverse().join("/") : "Date ?";
-    row.querySelector("h3").textContent = [date, objectText(line), money(net(line))+(memoLine(line)?" (pour mémoire)":"")].join(" · ");
+    row.querySelector("h3").textContent = [date, pmText(line)+objectText(line), money(net(line))].join(" · ");
     // Justificatif exigé seulement pour une dépense d’un montant supérieur à 0 €.
     const missing = (!isMileage && !isFixed && cents(line.amount) > 0 && !hasProof(line,working.lines)) || !tollProofOk(line, working.lines);
     const shared=sharedFiles(line,working.lines).length;
@@ -2109,6 +2109,19 @@ async function rememberRole(role) {
   try { await storeProfile(profile); } catch {}
   refreshRoles();
 }
+// Nom court de l’organisme qui a remboursé, pour les PDF (« Comité AURA », « Comité Isère »).
+function shortPayer(who) {
+  const t=String(who||"").trim(), k=t.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+  if (/auvergne|rhone.?alpes|\baura\b/.test(k) && /comite|ligue|region/.test(k)) return "Comité AURA";
+  if (/isere/.test(k) && /comite|depart/.test(k)) return "Comité Isère";
+  return t.replace(/\s*\((FFGym|FFG)\)\s*$/i,"");
+}
+// Ligne « pour mémoire » : préfixe PM devant l’objet (comme dans les déclarations des années précédentes).
+// Dans l’abandon, une ligne entièrement remboursée (par le club ou un comité) s’écrit aussi « PM », à 0,00 €.
+const pmLine = (line,waiver) => memoLine(line) || (waiver && cents(line.paid)>0 && net(line)===0);
+const pmText = (line,waiver) => pmLine(line,waiver) && !/^PM\b/i.test(String(line.purpose||"").trim()) ? "PM " : "";
+// Mention courte « (remboursé par Comité AURA) », sauf si l’objet le dit déjà.
+const pmNote = line => /rembours/i.test(String(line.purpose||"")) ? "" : "(remboursé par "+(shortPayer(line.paidBy)||"?")+")";
 const objectText = line => [line.purpose||line.category, line.role?"("+line.role+")":""].filter(Boolean).join(" ");
 const frDate = iso => iso ? iso.split("-").reverse().join("/") : "";
 const longDate = iso => new Date((iso||today())+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
@@ -2291,17 +2304,18 @@ function waiverSheet(note,lines) {
     tr=el("tr",cents(line.paid)?"paid":"","",body);
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
-    const what=cell(tr,objectText(line));
+    const pm=pmLine(line,true);
+    const what=cell(tr,pmText(line,true)+objectText(line));
     const split=paidSplit(line);
-    if (split.paid) what.append(el("br"),"(déjà remboursé"+(line.paidBy?" par "+line.paidBy:"")+" : "+money(split.paid)+")");
-    const memo=memoLine(line);
-    if (memo) { what.append(el("br")); el("i","","Pour mémoire : frais relevant de l’organisme qui a remboursé ("+line.paidBy+"), solde non abandonné au club",what); }
+    if (pm) { if (pmNote(line)) what.append(" "+pmNote(line)); }
+    else if (split.paid) what.append(el("br"),"(remboursé"+(line.paidBy?" par "+shortPayer(line.paidBy):"")+" : "+money(split.paid)+")");
     const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
     cell(tr,isMileage ? routeText(line.route,note) : [line.category===fixed?"Allocation forfaitaire":line.category,line.place,line.vendor].filter(Boolean).join(" – "));
     const kmCell=cell(tr,"","c");
-    if (isMileage && Number(line.km)>0) { if (memo) struck(kmText(line.km),kmCell); else kmCell.append(kmText(line.km)); }
+    if (isMileage && Number(line.km)>0 && !pm) kmCell.append(kmText(line.km));
     const tollCell=cell(tr,"","r");
+    if (pm) { cell(tr,money(0),"r"); continue; }
     if (split.toll) {
       if (split.paidToll) {
         struck(money(split.toll),tollCell);
@@ -2313,7 +2327,6 @@ function waiverSheet(note,lines) {
       const normal=isMileage?split.km:split.g, paidHere=isMileage?split.paidRest:split.paid;
       if (normal) struck(money(normal),amountCell);
       if (paidHere) amountCell.append(el("br"),"déjà payé "+money(paidHere));
-      if (memo && memoSolde(line)) { amountCell.append(el("br")); struck("solde "+money(memoSolde(line)),amountCell); }
       const solde=el("b","",money(net(line)),null); amountCell.append(el("br"),solde);
     } else amountCell.append(money(net(line)));
   }
@@ -2375,12 +2388,14 @@ function claimSheet(note,lines) {
     const isMileage=line.category===mileage;
     cell(tr,frDate(line.date),"c");
     cell(tr,isMileage?routeText(line.route,note):line.place);
-    const what=cell(tr,[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.role?"("+line.role+")":"",line.vendor?"– "+line.vendor:""].filter(Boolean).join(" "));
+    const what=cell(tr,pmText(line)+[line.category===fixed?"Allocation forfaitaire":"",line.purpose,line.role?"("+line.role+")":"",line.vendor?"– "+line.vendor:""].filter(Boolean).join(" "));
     if (line.category===fixed && line.basis) what.append(" – "+line.basis);
-    if (cents(line.paid)) what.append(el("br"),"Déjà remboursé : "+money(cents(line.paid))+(line.paidBy?" par "+line.paidBy:""));
-    if (memoLine(line)) { what.append(el("br")); el("i","","Pour mémoire : frais relevant de l’organisme qui a remboursé ("+line.paidBy+"), solde "+money(memoSolde(line))+" non pris en charge par le club → 0,00 €",what); }
+    const pm=memoLine(line);
+    if (pm) { if (pmNote(line)) what.append(" "+pmNote(line)); }
+    else if (cents(line.paid)) what.append(el("br"),"(remboursé"+(line.paidBy?" par "+shortPayer(line.paidBy):"")+" : "+money(cents(line.paid))+")");
     const refs=pieceRefs(line,index,lines);
     if (refs) { what.append(el("br")); el("span","ref",refs,what); }
+    if (pm) { cell(tr,"","c"); for (const _ of columns) cell(tr,"","r"); continue; }
     const values={};
     if (isMileage) {
       km+=Number(line.km)||0;
@@ -2425,11 +2440,9 @@ function claimSheet(note,lines) {
   if (part?.applies) el("p","",part.label+" : "+money(part.cents),right).style.cssText="text-align:right;margin-bottom:2mm";
   if (paid) {
     const payers=new Map();
-    for (const l of lines) if (cents(l.paid)) { const who=String(l.paidBy||"non précisé").trim(); payers.set(who,(payers.get(who)||0)+Math.min(cents(l.paid),gross(l))); }
+    for (const l of lines) if (cents(l.paid) && !memoLine(l)) { const who=shortPayer(l.paidBy)||"non précisé"; payers.set(who,(payers.get(who)||0)+Math.min(cents(l.paid),gross(l))); }
     el("p","","Déjà remboursé : "+money(paid)+(payers.size?" ("+[...payers].map(([who,c])=>who+" : "+money(c)).join(" ; ")+")":""),right).style.cssText="text-align:right;margin-bottom:2mm";
   }
-  const memo=lines.filter(memoLine).reduce((t,l)=>t+memoSolde(l),0);
-  if (memo) el("p","","Solde des frais relevant d’un autre organisme, non pris en charge par le club : "+money(memo),right).style.cssText="text-align:right;margin-bottom:2mm";
   const netBox=el("div","c-net","",right);
   el("span","","Net à rembourser",netBox);
   el("output","",money(sum(note)),netBox);
@@ -2468,7 +2481,7 @@ async function printNote(note,onMarks) {
   wrap.append(note.type==="waiver" ? waiverSheet(note,lines) : claimSheet(note,lines));
   const attachments=lines.flatMap(line=>[
     ...line.files.filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · "+file.name})),
-    ...(line.paidFiles||[]).filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · justificatif du remboursement"+(line.paidBy?" ("+line.paidBy+")":"")+" · "+file.name}))]);
+    ...(line.paidFiles||[]).filter(pieceNumber).map(file=>({file,caption:"Pièce "+pieceNumber(file)+" · "+frDate(line.date)+" · "+line.purpose+" · justificatif du remboursement"+(line.paidBy?" ("+shortPayer(line.paidBy)+")":"")+" · "+file.name}))]);
   const failures=[];
   try {
     if (attachments.length) {
@@ -2531,7 +2544,7 @@ function nextRef(note) {
   const used=register.map(n=>String(n.ref||"")).filter(r=>r.startsWith(prefix)).map(r=>Number(r.slice(prefix.length))||0);
   return prefix+String((used.length?Math.max(...used):0)+1).padStart(3,"0");
 }
-const paidText = lines => { const parts=lines.filter(l=>cents(l.paid)).map(l=>money(Math.min(cents(l.paid),gross(l)))+" par "+(l.paidBy||"?")+(memoLine(l)?" (solde hors club)":"")); return parts.length?" · déjà remboursé : "+parts.join(", "):""; };
+const paidText = lines => { const parts=lines.filter(l=>cents(l.paid)).map(l=>money(Math.min(cents(l.paid),gross(l)))+" par "+(shortPayer(l.paidBy)||"?")+(memoLine(l)?" (PM)":"")); return parts.length?" · déjà remboursé : "+parts.join(", "):""; };
 const missingProof = (lines,all=lines) => lines.some(l=>(l.category!==mileage && l.category!==fixed && cents(l.amount)>0 && !hasProof(l,all)) || !tollProofOk(l,all));
 // Une ligne de classeur par groupe (événement) pour une note de frais ; une seule ligne par abandon (onglet SPONSORING & DONS).
 function bilanRows(note) {
@@ -2577,8 +2590,8 @@ function showDetail(key) {
   numberPieces(ordered);
   for (const l of ordered) {
     const card=node("article","",panel); card.className="card";
-    node("h3",l.date+" · "+l.purpose+" · "+money(net(l))+(memoLine(l)?" (pour mémoire : relève de "+l.paidBy+")":""),card);
-    node("p",[legacyCategories[l.category]||l.category,l.vendor,l.place,l.route,l.vehicle,l.km?l.km+" km × "+l.rate+" €/km":"",cents(l.tolls)?"péage "+money(cents(l.tolls)):"",l.basis,l.distanceSource,cents(l.paid)?"déjà remboursé "+money(cents(l.paid))+(l.paidBy?" par "+l.paidBy:""):""].filter(Boolean).join(" · "),card);
+    node("h3",l.date+" · "+l.purpose+" · "+money(net(l))+(memoLine(l)?" (PM · "+shortPayer(l.paidBy)+")":""),card);
+    node("p",[legacyCategories[l.category]||l.category,l.vendor,l.place,l.route,l.vehicle,l.km?l.km+" km × "+l.rate+" €/km":"",cents(l.tolls)?"péage "+money(cents(l.tolls)):"",l.basis,l.distanceSource,cents(l.paid)?"déjà remboursé "+money(cents(l.paid))+(l.paidBy?" par "+shortPayer(l.paidBy):""):""].filter(Boolean).join(" · "),card);
     (l.paidFiles||[]).forEach(f=>{
       const row=node("div","",card); row.className="file";
       node("span",pieceNumber(f)?"Remboursement · pièce "+pieceNumber(f):"Remboursement · pour mémoire, hors PDF",row).className="chip";
