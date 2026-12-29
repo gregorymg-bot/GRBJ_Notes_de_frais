@@ -129,7 +129,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <datalist id="roles"><option value="Juge"><option value="Membre du comité directeur"><option value="Président(e)"><option value="Vice-président(e)"><option value="Trésorier(ère)"><option value="Secrétaire"><option value="Entraîneur(e)"><option value="Aide entraîneur(e)"><option value="Animateur(trice)"><option value="Accompagnateur(trice)"><option value="Bénévole d’organisation"></datalist>
 <datalist id="payers"><option value="Comité Isère"><option value="Comité AURA"><option value="Club GRBJ"><option value="FFGym"><option value="Ligue / comité FFSA"></datalist>
 <datalist id="imputations"><option value="Compétition"><option value="Tournoi"><option value="Stage"><option value="Entraînement"><option value="Forum des associations"><option value="Achat matériel"><option value="Formation"><option value="Gala"><option value="Loto"><option value="Opération spéciale"><option value="Fournitures adm"><option value="Réception"><option value="Cadeau"><option value="Événement"><option value="Voyage"></datalist>
-<label>Date de signature<input name="signDate" type="date"></label>
+<label>Date de signature<input name="signDate" type="date"><span class="hint compact" id="signDateHint" style="display:block;font-weight:normal"></span></label>
 <div class="wide transfer" id="transferBox" hidden><button type="button" id="transferWaiver">Transférer en abandon de frais</button><span class="hint compact">Vous renoncez au remboursement de ces frais au profit du club (réduction d’impôt). Les dépenses passent dans votre déclaration d’abandon de la même année.</span></div>
 <details class="wide tools-panel"><summary>Organisme bénéficiaire</summary><label>Organisme<input name="org" required value="Gymnastique Rythmique de Bourgoin-Jallieu (GRBJ)"></label></details>
 </div><p id="employeeHint" class="hint" hidden>Frais professionnels au réel sur justificatifs. Pour une allocation forfaitaire, renseignez la base retenue par le club et soumettez-la à la comptabilité. <a href="https://www.urssaf.fr/accueil/employeur/beneficier-exonerations/frais-professionnels.html" target="_blank" rel="noopener">Règles Urssaf</a></p></section>
@@ -322,7 +322,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "29 décembre 2026 (j)";
+const APP_VERSION = "29 décembre 2026 (l)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -904,6 +904,10 @@ async function autosave() {
     $("autosave").textContent = "Enregistré automatiquement à " + new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
   } catch { $("autosave").textContent = "Enregistrement automatique impossible dans ce navigateur."; }
 }
+function showSignDateHint() {
+  const fixed=working?.signDateFixed && working.signDate;
+  $("signDateHint").textContent=fixed ? "Date choisie, gardée sur le PDF. Videz le champ pour revenir à la date du jour." : "Mise à la date du jour à chaque PDF. Saisissez une date pour la forcer.";
+}
 function renderNote(note) {
   working = structuredClone(note);
   working.lines.forEach(normalizeLine);
@@ -913,6 +917,7 @@ function renderNote(note) {
     else input.value = working[input.name] ?? "";
   }
   groupOpen.clear(); targetGroup="";
+  showSignDateHint();
   renderLines();
   update();
 }
@@ -920,6 +925,8 @@ form.oninput = event => {
   const {name, type, value, checked} = event.target;
   if (!name) return;
   working[name] = type === "checkbox" ? checked : value;
+  // Date de signature choisie à la main : elle est gardée ; vide, le PDF prend la date du jour.
+  if (name === "signDate") { if (value) working.signDateFixed=true; else delete working.signDateFixed; showSignDateHint(); }
   if (name === "type") {
     const changed=rebaseRates(working.lines,working.type,working.year);
     if (changed) { renderLines(); status(changed+" trajet(s) recalculé(s) au barème "+(working.type==="employee"?"salarié":"bénévoles")+"."); }
@@ -2576,6 +2583,8 @@ async function printNote(note,onMarks) {
 }
 $("print").onclick=async()=>{
   if (!validate()) return;
+  // Le PDF est daté du jour où il est établi (« Fait à … le … »).
+  if (!working.signDateFixed && working.signDate!==today()) { working.signDate=today(); form.elements.signDate.value=working.signDate; update(); }
   try {
     await printNote(structuredClone(working),file=>{
       const target=working.lines.flatMap(l=>[...l.files,...(l.paidFiles||[])]).find(f=>f.id===file.id);
