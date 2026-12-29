@@ -26,7 +26,8 @@ button,.button{border:1px solid #c8bdce;border-radius:.55rem;background:white;co
 [hidden]{display:none!important}.summary{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}.total{font-size:1.8rem;font-weight:800;color:var(--accent)}.file{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;overflow-wrap:anywhere;margin:.45rem 0}
 table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;padding:.45rem;border-bottom:1px solid var(--line);vertical-align:top}#paper{overflow-wrap:anywhere}#paper img{width:70px}#status{min-height:1.5em;color:var(--accent);font-weight:600}
 @media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:1rem}main{padding:.75rem}}
-#paper{max-width:none;background:#ecebf0}#paper .pdf-controls{margin-bottom:1rem}#paper .pdf-attachment{margin:1rem auto 0;padding:0;max-width:190mm;background:white}#paper .pdf-attachment figcaption{font-size:.875rem;margin-bottom:.5rem}#paper .pdf-attachment img{display:block;width:auto;max-width:100%;height:auto;margin:auto}#paper .pdf-warning{font-weight:600}
+#paper{max-width:none;background:#ecebf0}#paper .pdf-controls{margin-bottom:1rem}#paper .pdf-attachment{margin:1rem auto 0;padding:0;max-width:190mm;background:white}#paper .pdf-attachment figcaption{font-size:.875rem;margin-bottom:.5rem}#paper .pdf-attachment img{display:block;width:auto;max-width:100%;height:auto;margin:auto}
+#paper .att-group{display:inline-block;vertical-align:top;width:100%;box-sizing:border-box;padding:0 .5rem}#paper .att-small{width:50%}#paper .att-small img{max-height:70vh}#paper .pdf-annex{max-width:190mm;margin:auto}#paper .pdf-warning{font-weight:600}
 #paper .pdf-mark-tools{margin:.5rem 0}#paper .pdf-mark-tools select{width:auto}#paper .pdf-attachment canvas{display:block;width:auto;max-width:100%;height:auto;margin:auto}#paper canvas[data-drawing]{touch-action:none;cursor:crosshair}
 #paper .controls-bar{position:sticky;top:0;z-index:2;background:#ecebf0;padding:.5rem 0}
 /* Feuilles imprimables : reprises des modèles GMG 2025 et « Note de frais – Bénévoles » */
@@ -62,7 +63,11 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 @media print{:root,body{background:white}header,main,#toast{display:none!important}#paper{display:block!important;padding:0;background:white}#paper button{display:none}
   .sheet-wrap{overflow:visible;padding:0}.sheet{box-shadow:none;margin:0;min-height:0}.waiver-doc{width:auto;padding:0}.claim-doc{width:auto;padding:0;page:claim}
   .w-table tr,.c-table tr{break-inside:avoid}.sign,.c-foot{break-inside:avoid}
-  #paper .pdf-controls{display:none!important}#paper .pdf-annex{break-before:page}#paper .pdf-attachment{break-inside:avoid;max-width:none}#paper .pdf-attachment+.pdf-attachment{break-before:page}#paper .pdf-attachment figcaption{max-height:24mm;overflow:hidden}#paper .pdf-attachment img,#paper .pdf-attachment canvas{max-height:240mm;object-fit:contain}}
+  #paper .pdf-controls{display:none!important}#paper .pdf-annex{break-before:page}#paper .pdf-attachment{break-inside:avoid;max-width:none}#paper .pdf-annex>h2{display:none}#paper .pdf-annex{max-width:none}
+  #paper .att-group{display:inline-block;vertical-align:top;width:100%;padding:0 1.5mm 3mm;break-inside:avoid}#paper .att-small{width:50%}
+  #paper .att-page .pdf-attachment{break-before:page;margin:0}#paper .att-small .pdf-attachment,#paper .att-wide .pdf-attachment{margin:0}
+  #paper .pdf-attachment figcaption{max-height:24mm;overflow:hidden;font-size:7.5pt;margin-bottom:1mm}
+  #paper .att-page img{max-height:262mm}#paper .att-wide img{max-height:95mm}#paper .att-small img{max-height:118mm}#paper .pdf-attachment img{object-fit:contain}}
 /* Ergonomie mobile */
 .savebar{position:sticky;bottom:0;z-index:3;box-shadow:0 -4px 14px #24193a1f}
 @media(max-width:600px){nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.35rem}nav button{padding:.45rem .2rem;font-size:.85rem}.row-head h3{font-size:.88rem}}
@@ -291,7 +296,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;
 <script type="module">
 // Logo publié à côté de index.html sur GitHub Pages (remplacé par une image intégrée dans la version fichier unique).
 const DEFAULT_LOGO = "logo-grbj.webp";
-const APP_VERSION = "28 décembre 2026 (p)";
+const APP_VERSION = "29 décembre 2026 (a)";
 const cdn = "https://cdn.jsdelivr.net/npm/";
 let pdfEngine;
 async function pdfDocument(file) {
@@ -1664,9 +1669,9 @@ async function pack(notes,kind) {
     const lines=[];
     for (const line of note.lines) {
       const files=[];
-      for (const file of line.files) files.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),data:await dataUrl(file.blob)});
+      for (const file of line.files) files.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),...(file.layout?{layout:file.layout}:{}),data:await dataUrl(file.blob)});
       const paidFiles=[];
-      for (const file of line.paidFiles||[]) paidFiles.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),data:await dataUrl(file.blob)});
+      for (const file of line.paidFiles||[]) paidFiles.push({id:file.id||id(),name:file.name,marks:sanitizeMarks(file.marks),...(file.layout?{layout:file.layout}:{}),data:await dataUrl(file.blob)});
       lines.push({...line,files,...(paidFiles.length?{paidFiles}:{})});
     }
     clean.push({...note,lines});
@@ -1941,20 +1946,42 @@ async function editMarks(file,title) {
 }
 
 // Annexe du PDF : chaque page avec ses annotations, et un bouton pour les modifier depuis l’aperçu.
+// Annexe du PDF, allégée : chaque page devient une image JPEG à résolution suffisante pour la lecture (≈ 200 ppp),
+// et les petites pièces (tickets, photos, captures) sont regroupées à deux par ligne au lieu d’une par page.
+const attachmentLimits={page:1800,wide:1600,small:1400};
+// Une image « document » (scan ou capture d’une page A4, surtout du blanc) reste en pleine page pour rester lisible.
+function looksLikeDocument(image) {
+  const ratio=image.naturalWidth/Math.max(1,image.naturalHeight);
+  if (ratio<0.55 || ratio>0.85 || image.naturalWidth<500) return false;
+  const probe=document.createElement("canvas"); probe.width=60; probe.height=80;
+  const ctx=probe.getContext("2d",{willReadFrequently:true}); ctx.drawImage(image,0,0,60,80);
+  const data=ctx.getImageData(0,0,60,80).data;
+  let white=0; for (let i=0;i<data.length;i+=4) if (Math.min(data[i],data[i+1],data[i+2])>225) white++;
+  return white/(60*80)>0.6;
+}
+function canvasJpeg(canvas,quality=0.82) { return new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality)); }
 async function renderAttachment(group,file,caption,onEdit) {
   clear(group);
   const pages=await filePages(file);
   const marks=sanitizeMarks(file.marks);
+  let kind=null;
   for (const [index,blob] of pages.entries()) {
     const image=await loadImage(blob);
+    if (!kind) {
+      const ratio=image.naturalWidth/Math.max(1,image.naturalHeight);
+      kind=file.layout==="page" || isPdf(file) || (file.layout!=="small" && looksLikeDocument(image)) ? "page" : ratio>1.25 ? "wide" : "small";
+      group.className="att-group att-"+kind;
+    }
     const figure=node("figure","",group);
     figure.className="pdf-attachment";
     node("figcaption",caption+(pages.length>1?" · page "+(index+1)+"/"+pages.length:""),figure);
-    const canvas=imageCanvas(image);
-    canvas.setAttribute("role","img");
-    canvas.setAttribute("aria-label",caption);
+    const canvas=imageCanvas(image,attachmentLimits[kind]);
     paintPage(canvas,image,marks[index+1]||[]);
-    figure.append(canvas);
+    const jpeg=await canvasJpeg(canvas);
+    canvas.width=canvas.height=0;
+    const img=node("img","",figure);
+    img.alt=caption;
+    if (jpeg) { const url=URL.createObjectURL(jpeg); img.src=url; img.dataset.objectUrl=url; await img.decode().catch(()=>{}); }
   }
   if (onEdit) {
     const tools=node("div","",group);
@@ -1964,6 +1991,11 @@ async function renderAttachment(group,file,caption,onEdit) {
         await onEdit(file);
         await renderAttachment(group,file,caption,onEdit);
       }
+    });
+    if (!isPdf(file)) button(kind==="page"?"Réduire (regrouper avec d’autres pièces)":"Afficher en pleine page",tools,async()=>{
+      file.layout=kind==="page"?"small":"page";
+      await onEdit(file);
+      await renderAttachment(group,file,caption,onEdit);
     });
   }
 }
@@ -2376,6 +2408,7 @@ $("print").onclick=async()=>{
       const target=working.lines.flatMap(l=>[...l.files,...(l.paidFiles||[])]).find(f=>f.id===file.id);
       if (!target) return;
       target.marks=file.marks;
+      if (file.layout) target.layout=file.layout; else delete target.layout;
       allRows().forEach(row=>row.showFiles?.());
       update();
     });
@@ -2503,7 +2536,7 @@ async function unpackPaid(list) {
   const out=[];
   for (const f of Array.isArray(list)?list:[]) {
     if (typeof f?.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data)) continue;
-    out.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:String(f.name||"remboursement"),marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
+    out.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:String(f.name||"remboursement"),marks:sanitizeMarks(f.marks),...(["page","small"].includes(f.layout)?{layout:f.layout}:{}),blob:await (await fetch(f.data)).blob()});
   }
   return out.length?{paidFiles:out}:{};
 }
@@ -2520,7 +2553,7 @@ async function unpackNote(source) {
     for (const f of l.files) {
       if (typeof f.name!=="string" || typeof f.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data))
         throw new Error("Une pièce jointe est illisible.");
-      files.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:f.name,marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
+      files.push({id:typeof f.id==="string"&&f.id.length<=64?f.id:id(),name:f.name,marks:sanitizeMarks(f.marks),...(["page","small"].includes(f.layout)?{layout:f.layout}:{}),blob:await (await fetch(f.data)).blob()});
     }
     const {paidFiles,...rest}=l;
     lines.push({...rest,files,...await unpackPaid(paidFiles)});
@@ -2567,7 +2600,7 @@ $("syncFile").onchange=async event=>{
         const files=[];
         for (const f of l.files||[]) {
           if (typeof f.data!=="string" || !/^data:(?:application\/(?:pdf|octet-stream)|image\/[\w.+-]+)?;base64,/i.test(f.data)) continue;
-          files.push({id:typeof f.id==="string"?f.id:id(),name:String(f.name||"piece"),marks:sanitizeMarks(f.marks),blob:await (await fetch(f.data)).blob()});
+          files.push({id:typeof f.id==="string"?f.id:id(),name:String(f.name||"piece"),marks:sanitizeMarks(f.marks),...(["page","small"].includes(f.layout)?{layout:f.layout}:{}),blob:await (await fetch(f.data)).blob()});
         }
         const {paidFiles,...rest}=l;
         lines.push({...rest,files,...await unpackPaid(paidFiles)});
